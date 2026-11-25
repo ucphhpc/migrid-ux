@@ -106,8 +106,6 @@ export class AccountRequestsApp extends AppBase {
         editNamespace.peers_email_error("");
         editNamespace.comment(data.comment);
         editNamespace.comment_error("");
-        editNamespace.auth_access("");
-        editNamespace.auth_access_error("");
         editNamespace.unchanged(true);
         editNamespace.changed_old_data(this.editData()); // store data for change comparison
 
@@ -158,7 +156,6 @@ export class AccountRequestsApp extends AppBase {
       peers_full_name: editNamespace.peers_full_name(),
       peers_email: editNamespace.peers_email(),
       comment: editNamespace.comment(),
-      auth_access: "",
     };
   }
 
@@ -600,7 +597,6 @@ export const App = AccountRequestsApp;
         col_peers_full_name: true,
         col_peers_email: true,
         col_comment: false,
-        col_auth_access: false,
         col_created: true,
         changed_column: (state, namespace) => {
           return anyChangeValue([
@@ -610,7 +606,6 @@ export const App = AccountRequestsApp;
             namespace.col_peers_full_name,
             namespace.col_peers_email,
             namespace.col_comment,
-            namespace.col_auth_access,
             namespace.col_created,
           ]);
         },
@@ -665,8 +660,6 @@ export const App = AccountRequestsApp;
         peers_email_error: "",
         comment: "",
         comment_error: "",
-        auth_access: "",
-        auth_access_error: "",
 
         unchanged: true,
         changed_old_data: null,

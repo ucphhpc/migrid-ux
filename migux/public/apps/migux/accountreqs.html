@@ -41,11 +41,11 @@
               data-bind-component="Tabs"
               data-bind-component-observe="selected_tab_index"
             >
-              <li class="TabsItem">Created users</li>
-              <li class="TabsItem">Requested accounts</li>
-              <li class="TabsItem">Pending accounts</li>
-              <li class="TabsItem">Accepted accounts</li>
-              <li class="TabsItem">Mismatched accounts</li>
+              <li class="TabsItem">Created</li>
+              <li class="TabsItem">Requested</li>
+              <li class="TabsItem">Pending</li>
+              <li class="TabsItem">Accepted</li>
+              <li class="TabsItem">Invalid peer contact</li>
             </ul>
             <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users">
               <h5>Created users</h5>
@@ -102,7 +102,6 @@
                     <th data-bind-show="col_peers_full_name">Contact Name</th>
                     <th data-bind-show="col_peers_email">Contact Email</th>
                     <th data-bind-show="col_comment">Comment</th>
-                    <th data-bind-show="col_auth_access">Auth Access</th>
                     <th data-bind-show="col_created">Created At</th>
                     <th class="col-settings table-settings" data-bind-onclick="tableSettingsToggle">
                       <span class="table-settings_button"></span>
@@ -118,7 +117,6 @@
                           Name</label>
                         <label><input type="checkbox" data-bind-checked="col_peers_email" />Contact Email</label>
                         <label><input type="checkbox" data-bind-checked="col_comment" />Comment</label>
-                        <label><input type="checkbox" data-bind-checked="col_auth_access" />Auth Access</label>
                         <label><input type="checkbox" data-bind-checked="col_created" />Created At</label>
                       </div>
                     </th>
@@ -273,23 +271,6 @@
                   <span
                     class="form-label__error form-label__error--compensate"
                     data-bind-observe="comment_error"
-                  ></span>
-                </div>
-
-                <div>
-                  <label class="form-label">Auth Access</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Auth Access"
-                    name="auth_access"
-                    placeholder="Auth access"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="auth_access"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="auth_access_error"
                   ></span>
                 </div>
               </div>
