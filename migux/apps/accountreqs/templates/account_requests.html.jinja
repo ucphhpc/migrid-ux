@@ -9,7 +9,11 @@
     <td>{{ field_content }}</td>
     {% endfor %}
     <td>
-      <span class="sel-edit" data-bind-onclick="editOpen"></span>
+      <span class="row-menu-button" tabindex="0">
+        <ul class="row-menu-content">
+          <li><a tabindex="0" data-bind-onclick="accountRequestView" data-bind-onclick-argument="{{entry.account_request_id}}">View account request</a></li>
+        </ul>
+      </span>
     </td>
   </tr>
   {% endfor %}

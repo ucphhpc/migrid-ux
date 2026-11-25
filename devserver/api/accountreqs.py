@@ -100,6 +100,41 @@ def account_requests():
     )
 
 
+@blueprint.post("/view")
+def view():
+    """
+    Request handler: POST /accountreqs/view
+    """
+    template_route = TEMPLATE_ROUTES["POST /view"]
+    payload = request.json
+    expected_token = make_csrf_token("POST", "/accountreqs/view")
+
+    is_valid, error = validate_csrf_token(payload, expected_token)
+    if not is_valid:
+        return create_handler_response(403, error=error)
+
+    accreq_id = payload.get("account_request_id")
+    if accreq_id is None:
+        return create_handler_response(
+            422, error="No account request specified for viewing"
+        )
+
+    accreq = next(
+        (
+            item
+            for item in EXAMPLE_DATA["GET /"]
+            if item["account_request_id"] == accreq_id
+        ),
+        None,
+    )
+    if accreq is None:
+        return create_handler_response(404, error="Not found")
+
+    return server_common.render_app_template(
+        template_route, request_info=SimpleNamespace(), data=accreq
+    )
+
+
 @blueprint.post("/reject")
 def reject():
     """

@@ -78,8 +78,22 @@ def list_csrf_tokens(_request, data=None):
     }
 
 
+def view_account_request(_request, data=None):
+    """
+    Generate render_info for the listing of tokens.
+    """
+
+    return {
+        "template_args": {
+            "account_request": data,
+        },
+        "template_name": "view",
+    }
+
+
 TEMPLATE_FOLDER = os.path.join(os.path.dirname(__file__), "templates")
 TEMPLATE_ROUTES = {
     "GET /": {"generate_args": list_account_requests},
     "GET /csrf_tokens": {"generate_args": list_csrf_tokens},
+    "POST /view": {"generate_args": view_account_request},
 }

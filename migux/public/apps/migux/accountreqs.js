@@ -352,6 +352,44 @@ export class AccountRequestsApp extends AppBase {
       });
   }
 
+  closeAccountRequestContextMenu() {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  accountRequestView(_detail, _namespace, _inputEl, accreqID) {
+    console.log("accountRequestView", accreqID);
+    this.closeAccountRequestContextMenu();
+
+    let requestOptions = {
+      method: "POST",
+      data: { account_request_id: accreqID },
+    };
+
+    const csrfToken = this.getCsrfToken("POST", "/accountreqs/view");
+    if (csrfToken) {
+      requestOptions.data.csrf_token = csrfToken.csrf_token();
+    }
+
+    const namespace = this.state.formState("view_account_request");
+    return this.request("/accountreqs/view", requestOptions)
+      .then(async (res) => {
+        const result = await res.text();
+        namespace.viewed_account_request(result);
+        this.rebind(namespace, "html", "viewed_account_request");
+      })
+      .catch((error) => {
+        namespace.viewed_account_request("");
+        console.error(error);
+      });
+  }
+
+  viewClose() {
+    const namespace = this.state.formState("view_account_request");
+    namespace.viewed_account_request("");
+  }
+
   rejectRequest() {
     const namespace = this.state.formState("account_requests");
     const account_request_ids_to_remove =
@@ -408,7 +446,9 @@ export class AccountRequestsApp extends AppBase {
 
   onInitialize() {
     this.summaryRequest();
-    this.searchRequest("");
+    // this is done implicitly inside _initializeAccountRequestsTable, by change
+    // event handler being called when added, which may be a bug
+    // this.searchRequest("");
     this._initializeAccountRequestsTable();
     this._initializeSearchStateHandling();
     this._initializeSummaryLabels();
@@ -485,6 +525,7 @@ AccountRequestsApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
 
 AccountRequestsApp.CONST_STATE_CHANGE_REQUESTS = [
   "method=POST&operation=/accountreqs/create_user",
+  "method=POST&operation=/accountreqs/view",
   "method=POST&operation=/accountreqs/fetch",
   "method=POST&operation=/accountreqs/forward",
   "method=POST&operation=/accountreqs/reject",
@@ -543,6 +584,9 @@ export const App = AccountRequestsApp;
       edit_account_request_show: false,
     },
     forms: {
+      view_account_request: {
+        viewed_account_request: observedHtml("<strong>hej</strong>"),
+      },
       account_requests: {
         all: false,
         // column chooser
@@ -576,7 +620,7 @@ export const App = AccountRequestsApp;
         account_request_state_selected_requested: true,
         account_request_state_selected_pending: false,
         account_request_state_selected_accepted: false,
-        // results handling
+        // table results handling
         count: 0,
         summary_total: 0,
         summary_requested: 0,

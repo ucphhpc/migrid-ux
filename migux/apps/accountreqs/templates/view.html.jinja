@@ -1,0 +1,47 @@
+<div class="modal fade show">
+  <div class="capture-user-clicks">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">
+            <div class="modal-title-msg">
+              <h2>View Account Request</h2>
+            </div>
+            <div class="modal-title-buttons">
+              <button class="modal-close CloseButton" data-bind-onclick="viewClose"
+                aria-label="Close"></button>
+            </div>
+          </div>
+          <div class="modal-subtitle">
+            <p class="modal-subtitle">
+              Inspect the selected account request.
+            </p>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div><strong>Account request ID:</strong> {{account_request.account_request_id}}</div>
+          <div><strong>Comment:</strong> {{account_request.comment}}</div>
+          <div><strong>Country:</strong> {{account_request.country}}</div>
+          <div><strong>Created:</strong> {{account_request.created}}</div>
+          <div><strong>Distinguished_name:</strong> {{account_request.distinguished_name}}</div>
+          <div><strong>E-mail:</strong> {{account_request.email}}</div>
+          <div><strong>Expire:</strong> {{account_request.expire}}</div>
+          <div><strong>Full Name:</strong> {{account_request.full_name}}</div>
+          <div><strong>Locality:</strong> {{account_request.locality}}</div>
+          <div><strong>OpenID names:</strong> {{account_request.openid_names}}</div>
+          <div><strong>Organization:</strong> {{account_request.organization}}</div>
+          <div><strong>Organizational unit:</strong> {{account_request.organizational_unit}}</div>
+          <div><strong>State:</strong> {{account_request.state}}</div>
+          <div><strong>Peer's Full Name:</strong> {{account_request.peers_full_name}}</div>
+          <div><strong>Peer's E-mail:</strong> {{account_request.peers_email}}</div>
+          <div><strong>State:</strong> {{account_request.account_request_state}}</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bind-onclick="viewClose" type="button">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

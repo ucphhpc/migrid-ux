@@ -161,4 +161,37 @@
   .show {
     display: unset;
   }
+
+  .row-menu-button {
+    position: relative;
+
+    &::before {
+      content: "⋯";
+    }
+
+    ul.row-menu-content {
+      display: none;
+      position: absolute;
+      padding: 0.5em;
+      list-style: none;
+      background-color: white;
+      border: 1px solid black;
+      right: 0;
+      width: 200px;
+
+      a {
+        cursor: pointer;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    &:focus-within {
+      .row-menu-content {
+        display: block;
+      }
+    }
+  }
 }

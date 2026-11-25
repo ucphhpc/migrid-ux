@@ -226,7 +226,9 @@ describe("apps/accountreqs", function () {
     it("should show a placeholder with no search", () => {
       bootstrap(document);
 
-      const tbodyEl = document.querySelector('[data-bind-observe-html="results"]');
+      const tbodyEl = document.querySelector(
+        '[data-bind-observe-html="results"]',
+      );
       assertEqual(tbodyEl.children.length, 0);
       const placeholderEl = document.querySelector(
         '[data-bind-observe-html="results_placeholder"]',
