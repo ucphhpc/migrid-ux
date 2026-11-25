@@ -584,7 +584,7 @@ export const App = AccountRequestsApp;
     },
     forms: {
       view_account_request: {
-        viewed_account_request: observedHtml("<strong>hej</strong>"),
+        viewed_account_request: observedHtml(NO_VALUE),
       },
       account_requests: {
         all: false,
