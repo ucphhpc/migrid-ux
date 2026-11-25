@@ -199,7 +199,7 @@ export class AccountRequestsApp extends AppBase {
     const requestOptions = {
       query: {
         query: namespace.search_query(),
-        state: namespace.search_state(),
+        state: this.searchState(),
         fields: includeColumns,
       },
     };
@@ -451,55 +451,56 @@ export class AccountRequestsApp extends AppBase {
     // this.searchRequest("");
     this._initializeAccountRequestsTable();
     this._initializeSearchStateHandling();
-    this._initializeSummaryLabels();
 
     // Get the initial csrf tokens for the available operations
     this.refreshCsrfTokens();
   }
 
-  _initializeSummaryLabel(stateEntry, labelEntry, label) {
-    asObservable(stateEntry).addEventListener("change", () => {
-      labelEntry(`${label} (${stateEntry()})`);
-    });
+  searchState() {
+    const selectedTabIndex = this.state.namespace("__app__").selected_tab_index()
+    switch (selectedTabIndex) {
+      case 0:
+        return undefined;
+      case 1:
+        return "requested"
+      case 2:
+        return "pending"
+      case 3:
+        return "accepted"
+      case 4:
+        return "invalid_peer_contact"
+    }
   }
 
-  _initializeSummaryLabels() {
-    const namespace = this.state.formState("account_requests");
-    this._initializeSummaryLabel(
-      namespace.summary_total,
-      namespace.summary_all_label,
-      "All",
-    );
-    this._initializeSummaryLabel(
-      namespace.summary_requested,
-      namespace.summary_requested_label,
-      "Requested",
-    );
-    this._initializeSummaryLabel(
-      namespace.summary_pending,
-      namespace.summary_pending_label,
-      "Peer Pending",
-    );
-    this._initializeSummaryLabel(
-      namespace.summary_accepted,
-      namespace.summary_accepted_label,
-      "Peer Accepted",
-    );
-    this._initializeSummaryLabel(
-      namespace.summary_invalid_peer_contact,
-      namespace.summary_invalid_peer_contact_label,
-      "Invalid Peer Contact",
-    );
+  tabLabel() {
+    const selectedTabIndex = this.state.namespace("__app__").selected_tab_index()
+    switch (selectedTabIndex) {
+      case 1:
+        return "Requested"
+      case 2:
+        return "Pending"
+      case 3:
+        return "Accepted"
+      case 4:
+        return "Invalid Peer Contact"
+      default:
+        return "Unknown";
+    }
   }
 
   _initializeSearchStateHandling() {
+    const appNamespace = this.state.namespace("__app__")
     const namespace = this.state.formState("account_requests");
-    asObservable(namespace.search_state).addEventListener("change", () => {
-      const state = namespace.search_state();
-      namespace.account_request_state_selected_any(state == "");
-      namespace.account_request_state_selected_requested(state == "requested");
-      namespace.account_request_state_selected_pending(state == "pending");
-      namespace.account_request_state_selected_accepted(state == "accepted");
+    asObservable(appNamespace.selected_tab_index).addEventListener("change", () => {
+      const state = this.searchState();
+      if (state !== undefined) {
+        namespace.account_request_tab_label(this.tabLabel())
+      }
+      namespace.account_request_tab_selected_requested(state == "requested");
+      namespace.account_request_tab_selected_pending(state == "pending");
+      namespace.account_request_tab_selected_accepted(state == "accepted");
+      namespace.account_request_tab_selected_invalid_peer_contact(state == "invalid_peer_contact")
+      this.searchRequest()
     });
   }
 
@@ -582,6 +583,7 @@ export const App = AccountRequestsApp;
       },
       disable_edit_close: false,
       edit_account_request_show: false,
+      selected_tab_index: 1,
     },
     forms: {
       view_account_request: {
@@ -614,12 +616,12 @@ export const App = AccountRequestsApp;
         },
         // search
         search_query: "",
-        search_state: "requested",
-        // current state filtering
-        account_request_state_selected_any: false,
-        account_request_state_selected_requested: true,
-        account_request_state_selected_pending: false,
-        account_request_state_selected_accepted: false,
+        // current tab filtering
+        account_request_tab_label: "Requested",
+        account_request_tab_selected_requested: true,
+        account_request_tab_selected_pending: false,
+        account_request_tab_selected_accepted: false,
+        account_request_tab_selected_invalid_peer_contact: false,
         // table results handling
         count: 0,
         summary_total: 0,
@@ -627,11 +629,6 @@ export const App = AccountRequestsApp;
         summary_pending: 0,
         summary_accepted: 0,
         summary_invalid_peer_contact: 0,
-        summary_all_label: "All (?)",
-        summary_requested_label: "Requested (?)",
-        summary_pending_label: "Pending (?)",
-        summary_accepted_label: "Accepted (?)",
-        summary_invalid_peer_contact_label: "Invalid Peer Contact (?)",
         results: observedHtml(NO_VALUE, {
           select: "tbody",
           decodeHtml: (subtreeEl) => {

@@ -3,6 +3,7 @@
   @import "../components/modal.scss";
   @import "../components/form.scss";
   @import "../components/MiguxTooltip.scss";
+  @import "../components/Tabs.scss";
 
   [data-bind-observe="results_placeholder"] {
     flex-grow: 1;
@@ -193,5 +194,12 @@
         display: block;
       }
     }
+  }
+
+  .account-request-view {
+    display: grid !important;
+    grid-template-columns: auto auto;
+    column-gap: 1em;
+    row-gap: 0.2em;
   }
 }

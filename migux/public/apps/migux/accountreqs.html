@@ -36,10 +36,24 @@
             </div>
           </div>
           <div class="modal-body" id="accountreqs-modal-body">
-            <form name="account_requests" data-bind-form="DEFINED" class="account_requests" id="account_requests">
+            <ul
+              class="Tabs"
+              data-bind-component="Tabs"
+              data-bind-component-observe="selected_tab_index"
+            >
+              <li class="TabsItem">Created users</li>
+              <li class="TabsItem">Requested accounts</li>
+              <li class="TabsItem">Pending accounts</li>
+              <li class="TabsItem">Accepted accounts</li>
+              <li class="TabsItem">Mismatched accounts</li>
+            </ul>
+            <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users">
+              <h5>Created users</h5>
+              <p>Not yet implemented.</p>
+            </form>
+            <form class="TabsPanel account_requests" id="account_requests" data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index" name="account_requests" data-bind-form="DEFINED">
               <h5>
-                Account Requests (<span data-bind-observe="count"></span> of
-                <span data-bind-observe="summary_total"></span>)
+                <span data-bind-observe="account_request_tab_label"></span> Account Requests (<span data-bind-observe="count"></span> of <span data-bind-show="account_request_tab_selected_requested" data-bind-observe="summary_requested"></span><span data-bind-show="account_request_tab_selected_pending" data-bind-observe="summary_pending"></span><span data-bind-show="account_request_tab_selected_accepted" data-bind-observe="summary_accepted"></span><span data-bind-show="account_request_tab_selected_invalid_peer_contact" data-bind-observe="summary_invalid_peer_contact"></span>)
                 <span
                   class="tooltip-button"
                   data-bind-onfocus="tooltipShow"
@@ -71,36 +85,6 @@
                   <input type="text" class="form-control" id="account_requests_query" name="query"
                     placeholder="Type to search..." data-bind-observe="search_query"
                     data-bind-onenter="searchRequest" />
-                </span>
-
-                <span class="form-label">Account Request State
-                  <span
-                    class="tooltip-button"
-                    data-bind-onfocus="tooltipShow"
-                    data-bind-onfocusout="tooltipHide"
-                    tabindex="0"
-                  >
-                    <i>&quest;</i>
-                    <div class="MiguxTooltip" style="display: none">
-                      An account request can be either:<br />
-                      <strong>Requested</strong> if an external user has created
-                      it, but it has not been forwarded yet.<br />
-                      <strong>Pending</strong> if it has been forwarded, but not
-                      yet accepted by the peer contact.<br />
-                      <strong>Accepted</strong> if it has been accepted by the
-                      peer contact, but not yet created by a supporter or
-                      operator.
-                    </div>
-                  </span>
-
-                  <select data-bind-observe="search_state" data-bind-onchange="searchRequest">
-                    <option value="" data-bind-observe="summary_all_label"></option>
-                    <option value="requested" data-bind-observe="summary_requested_label"></option>
-                    <option value="pending" data-bind-observe="summary_pending_label"></option>
-                    <option value="accepted" data-bind-observe="summary_accepted_label"></option>
-                    <option value="invalid_peer_contact" data-bind-observe="summary_invalid_peer_contact_label">
-                    </option>
-                  </select>
                 </span>
               </div>
               <table class="migux-table migux-table--striped fields-table" id="account_requests_table">
@@ -154,13 +138,13 @@
                   </button>
                   <button
                     class="btn btn-primary"
-                    data-bind-show="account_request_state_selected_requested"
+                    data-bind-show="account_request_tab_selected_requested"
                     data-bind-onclick="forwardRequest">
                     Forward
                   </button>
                   <button
                     class="btn btn-primary"
-                    data-bind-show="account_request_state_selected_accepted"
+                    data-bind-show="account_request_tab_selected_accepted"
                     data-bind-onclick="createUserRequest">
                     Create user
                   </button>

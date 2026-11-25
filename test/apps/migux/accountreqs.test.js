@@ -138,40 +138,40 @@ describe("apps/accountreqs", function () {
     describe("to any", () => {
       it("it updates expected indicators", () => {
         namespace.search_state("");
-        assertTrue(namespace.account_request_state_selected_any());
-        assertFalse(namespace.account_request_state_selected_requested());
-        assertFalse(namespace.account_request_state_selected_pending());
-        assertFalse(namespace.account_request_state_selected_accepted());
+        assertTrue(namespace.account_request_tab_selected_any());
+        assertFalse(namespace.account_request_tab_selected_requested());
+        assertFalse(namespace.account_request_tab_selected_pending());
+        assertFalse(namespace.account_request_tab_selected_accepted());
       });
     });
 
     describe("to requested", () => {
       it("it updates expected indicators", () => {
         namespace.search_state("requested");
-        assertFalse(namespace.account_request_state_selected_any());
-        assertTrue(namespace.account_request_state_selected_requested());
-        assertFalse(namespace.account_request_state_selected_pending());
-        assertFalse(namespace.account_request_state_selected_accepted());
+        assertFalse(namespace.account_request_tab_selected_any());
+        assertTrue(namespace.account_request_tab_selected_requested());
+        assertFalse(namespace.account_request_tab_selected_pending());
+        assertFalse(namespace.account_request_tab_selected_accepted());
       });
     });
 
     describe("to pending", () => {
       it("it updates expected indicators", () => {
         namespace.search_state("pending");
-        assertFalse(namespace.account_request_state_selected_any());
-        assertFalse(namespace.account_request_state_selected_requested());
-        assertTrue(namespace.account_request_state_selected_pending());
-        assertFalse(namespace.account_request_state_selected_accepted());
+        assertFalse(namespace.account_request_tab_selected_any());
+        assertFalse(namespace.account_request_tab_selected_requested());
+        assertTrue(namespace.account_request_tab_selected_pending());
+        assertFalse(namespace.account_request_tab_selected_accepted());
       });
     });
 
     describe("to accepted", () => {
       it("it updates expected indicators", () => {
         namespace.search_state("accepted");
-        assertFalse(namespace.account_request_state_selected_any());
-        assertFalse(namespace.account_request_state_selected_requested());
-        assertFalse(namespace.account_request_state_selected_pending());
-        assertTrue(namespace.account_request_state_selected_accepted());
+        assertFalse(namespace.account_request_tab_selected_any());
+        assertFalse(namespace.account_request_tab_selected_requested());
+        assertFalse(namespace.account_request_tab_selected_pending());
+        assertTrue(namespace.account_request_tab_selected_accepted());
       });
     });
   });
