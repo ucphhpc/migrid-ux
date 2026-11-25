@@ -211,7 +211,7 @@ export class AccountRequestsApp extends AppBase {
         namespace.count(rowCount);
         if (rowCount === 0) {
           namespace.results_rows([]);
-          namespace.results_placeholder("Found no Account Requests.");
+          namespace.results_placeholder("Found no account requests.");
         } else {
           namespace.results_rows(resultRows);
           namespace.results_placeholder("");
