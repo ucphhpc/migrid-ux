@@ -444,51 +444,60 @@ export class AccountRequestsApp extends AppBase {
   }
 
   searchState() {
-    const selectedTabIndex = this.state.namespace("__app__").selected_tab_index()
+    const selectedTabIndex = this.state
+      .namespace("__app__")
+      .selected_tab_index();
     switch (selectedTabIndex) {
       case 0:
         return undefined;
       case 1:
-        return "requested"
+        return "requested";
       case 2:
-        return "pending"
+        return "pending";
       case 3:
-        return "accepted"
+        return "accepted";
       case 4:
-        return "invalid_peer_contact"
+        return "invalid_peer_contact";
     }
   }
 
   tabLabel() {
-    const selectedTabIndex = this.state.namespace("__app__").selected_tab_index()
+    const selectedTabIndex = this.state
+      .namespace("__app__")
+      .selected_tab_index();
     switch (selectedTabIndex) {
       case 1:
-        return "Requested"
+        return "Requested";
       case 2:
-        return "Pending"
+        return "Pending";
       case 3:
-        return "Accepted"
+        return "Accepted";
       case 4:
-        return "Invalid Peer Contact"
+        return "Invalid Peer Contact";
       default:
         return "Unknown";
     }
   }
 
   _initializeSearchStateHandling() {
-    const appNamespace = this.state.namespace("__app__")
+    const appNamespace = this.state.namespace("__app__");
     const namespace = this.state.formState("account_requests");
-    asObservable(appNamespace.selected_tab_index).addEventListener("change", () => {
-      const state = this.searchState();
-      if (state !== undefined) {
-        namespace.account_request_tab_label(this.tabLabel())
-      }
-      namespace.account_request_tab_selected_requested(state == "requested");
-      namespace.account_request_tab_selected_pending(state == "pending");
-      namespace.account_request_tab_selected_accepted(state == "accepted");
-      namespace.account_request_tab_selected_invalid_peer_contact(state == "invalid_peer_contact")
-      this.searchRequest()
-    });
+    asObservable(appNamespace.selected_tab_index).addEventListener(
+      "change",
+      () => {
+        const state = this.searchState();
+        if (state !== undefined) {
+          namespace.account_request_tab_label(this.tabLabel());
+        }
+        namespace.account_request_tab_selected_requested(state == "requested");
+        namespace.account_request_tab_selected_pending(state == "pending");
+        namespace.account_request_tab_selected_accepted(state == "accepted");
+        namespace.account_request_tab_selected_invalid_peer_contact(
+          state == "invalid_peer_contact",
+        );
+        this.searchRequest();
+      },
+    );
   }
 }
 
