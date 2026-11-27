@@ -5,7 +5,7 @@
   @import "../components/MiguxTooltip.scss";
   @import "../components/Tabs.scss";
 
-  [data-bind-observe="results_placeholder"] {
+  [data-bind-observe-html="results_placeholder"] {
     flex-grow: 1;
     /* fill the height */
     width: 100%;

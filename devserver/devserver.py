@@ -23,6 +23,7 @@ Local server supporting the development of applications.
 
 import logging
 import os
+from datetime import datetime
 
 from flask import Flask
 from flask_cors import CORS as cors
@@ -66,6 +67,10 @@ def create_app():
 
     app = Flask(__name__)
     cors(app)
+
+    @app.template_filter()
+    def format_timestamp(ts: float, format: str = "%Y/%m/%d %H:%M") -> str:
+        return datetime.fromtimestamp(ts).strftime(format)
 
     @app.route("/apps")
     def list_apps():

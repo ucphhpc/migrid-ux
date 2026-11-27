@@ -5,9 +5,32 @@
       <input type="hidden" name="account_request_id" value="{{ entry.account_request_id }}" data-bind-observe="account_request_id">
       <input type="checkbox" data-bind-checked="selected">
     </td>
-    {% for field_content in entry %}
-    <td>{{ field_content }}</td>
-    {% endfor %}
+    <td>
+      <div>{{ entry.full_name }}</div>
+      <div>&#8627; {{ entry.peers_full_name }}</div>
+    </td>
+    <td>
+      <div>{{ entry.email }}</div>
+      <div>&#8627; {{ entry.peers_email }}</div>
+    </td>
+    <td>
+      <div>{{ entry.organization }}</div>
+      <div>{{ entry.organizational_unit }}</div>
+    </td>
+    <td>
+      <div>{{ entry.country }}</div>
+      {% if not entry.state or entry.state != "NA" %}<div>{{ entry.state }}</div>{% endif %}
+    </td>
+    <td>
+      <div>{{ entry.created|format_timestamp("%Y/%m/%d") }}</div>
+      <div>{{ entry.created|format_timestamp("%H:%M") }}</div>
+    </td>
+    <td>
+      {% if entry.expire %}{{ entry.expire|format_timestamp("%d") }}{% endif %}
+    </td>
+    <td style="max-width: 10em; overflow: hidden; text-overflow: ellipsis;" tabindex="0" >
+      {{ entry.comment }}
+    </td>
     <td>
       <span class="row-menu-button" tabindex="0">
         <ul class="row-menu-content">

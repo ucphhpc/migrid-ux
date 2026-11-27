@@ -184,20 +184,11 @@ export class AccountRequestsApp extends AppBase {
 
   searchRequest() {
     const namespace = this.state.formState("account_requests");
-    const includeColumns = ["full_name", "email"];
-
-    for (const colName of AccountRequestsApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES) {
-      const columnIsShown = namespace[`col_${colName}`];
-      if (columnIsShown()) {
-        includeColumns.push(colName);
-      }
-    }
 
     const requestOptions = {
       query: {
         query: namespace.search_query(),
         state: this.searchState(),
-        fields: includeColumns,
       },
     };
 
@@ -446,7 +437,6 @@ export class AccountRequestsApp extends AppBase {
     // this is done implicitly inside _initializeAccountRequestsTable, by change
     // event handler being called when added, which may be a bug
     // this.searchRequest("");
-    this._initializeAccountRequestsTable();
     this._initializeSearchStateHandling();
 
     // Get the initial csrf tokens for the available operations
@@ -498,15 +488,6 @@ export class AccountRequestsApp extends AppBase {
       namespace.account_request_tab_selected_accepted(state == "accepted");
       namespace.account_request_tab_selected_invalid_peer_contact(state == "invalid_peer_contact")
       this.searchRequest()
-    });
-  }
-
-  _initializeAccountRequestsTable() {
-    const namespace = this.state.formState("account_requests");
-    // update table when column selection is changed
-    asObservable(namespace.changed_column).addEventListener("change", () => {
-      namespace.results("");
-      this.searchRequest();
     });
   }
 }
@@ -587,28 +568,7 @@ export const App = AccountRequestsApp;
         viewed_account_request: observedHtml(NO_VALUE),
       },
       account_requests: {
-        all: false,
-        // column chooser
-        show_toggles: false,
-        // columns to show
-        col_organization: true,
-        col_country: false,
-        col_state: false,
-        col_peers_full_name: true,
-        col_peers_email: true,
-        col_comment: false,
-        col_created: true,
-        changed_column: (state, namespace) => {
-          return anyChangeValue([
-            namespace.col_organization,
-            namespace.col_country,
-            namespace.col_state,
-            namespace.col_peers_full_name,
-            namespace.col_peers_email,
-            namespace.col_comment,
-            namespace.col_created,
-          ]);
-        },
+        select_all: false,
         // search
         search_query: "",
         // current tab filtering

@@ -81,7 +81,6 @@ def account_requests():
         args={
             "query": request.values.get("query"),
             "state": request.values.get("state"),
-            "fields": unconcatify(request.values.get("fields", ""), ","),
         },
     )
 
