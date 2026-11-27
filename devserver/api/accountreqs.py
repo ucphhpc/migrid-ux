@@ -13,7 +13,6 @@ from devserver.common import (
     create_handler_response,
     extract_csrf_tokens_from_request,
     make_csrf_token,
-    unconcatify,
     validate_csrf_token,
 )
 from migux.apps.accountreqs import TEMPLATE_FOLDER, TEMPLATE_ROUTES

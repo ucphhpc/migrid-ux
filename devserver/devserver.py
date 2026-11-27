@@ -69,8 +69,10 @@ def create_app():
     cors(app)
 
     @app.template_filter()
-    def format_timestamp(ts: float, format: str = "%Y/%m/%d %H:%M") -> str:
-        return datetime.fromtimestamp(ts).strftime(format)
+    def format_timestamp(
+        ts: float, timestamp_format: str = "%Y/%m/%d %H:%M"
+    ) -> str:
+        return datetime.fromtimestamp(ts).strftime(timestamp_format)
 
     @app.route("/apps")
     def list_apps():
