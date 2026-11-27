@@ -26,9 +26,10 @@ function arrangeAppInstance() {
     body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
   });
   const state = createState(AppBase.definition(AccountRequestsApp));
+  const appNamespace = state.namespace("__app__");
   const accountRequestsNamespace = state.formState("account_requests");
   const instance = new AccountRequestsApp(state, { _fetch: fakeFetch });
-  return { instance, state, accountRequestsNamespace, fakeFetch };
+  return { instance, state, appNamespace, accountRequestsNamespace, fakeFetch };
 }
 
 describe("apps/accountreqs", function () {
@@ -46,7 +47,7 @@ describe("apps/accountreqs", function () {
     assertFalse(state.namespace("__app__").disable_close());
   });
 
-  describe("when searching account requests", () => {
+  describe("when issuing a search request", () => {
     it("should issue a request for an empty search term", async () => {
       const { instance, fakeFetch } = arrangeAppInstance();
 
@@ -57,31 +58,11 @@ describe("apps/accountreqs", function () {
       assertEqual(queryParams.query, "");
     });
 
-    describe("and search state is empty", () => {
-      it("should issue a request with empty state", async () => {
-        const {
-          instance,
-          fakeFetch,
-          accountRequestsNamespace: namespace,
-        } = arrangeAppInstance();
-        namespace.search_state("");
-
-        await instance.searchRequest();
-
-        assertTrue(fakeFetch.calledOnce);
-        const queryParams = fakeFetch.getCallQueryArgs(0);
-        assertEqual(queryParams.state, "");
-      });
-    });
-
-    describe("and search state is requested", () => {
+    describe("and requested tab is selected", () => {
       it("should issue a request with requested state", async () => {
-        const {
-          instance,
-          fakeFetch,
-          accountRequestsNamespace: namespace,
-        } = arrangeAppInstance();
-        namespace.search_state("requested");
+        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(1);
 
         await instance.searchRequest();
 
@@ -91,14 +72,11 @@ describe("apps/accountreqs", function () {
       });
     });
 
-    describe("and search state is pending", () => {
+    describe("and pending tab is selected", () => {
       it("should issue a request with pending state", async () => {
-        const {
-          instance,
-          fakeFetch,
-          accountRequestsNamespace: namespace,
-        } = arrangeAppInstance();
-        namespace.search_state("pending");
+        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(2);
 
         await instance.searchRequest();
 
@@ -108,14 +86,11 @@ describe("apps/accountreqs", function () {
       });
     });
 
-    describe("and search state is accepted", () => {
+    describe("and accepted tab is selected", () => {
       it("should issue a request with accepted state", async () => {
-        const {
-          instance,
-          fakeFetch,
-          accountRequestsNamespace: namespace,
-        } = arrangeAppInstance();
-        namespace.search_state("accepted");
+        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(3);
 
         await instance.searchRequest();
 
@@ -126,29 +101,20 @@ describe("apps/accountreqs", function () {
     });
   });
 
-  describe("when changing search state", () => {
+  describe("when changing tab", () => {
     let namespace;
+    let appNamespace;
 
     beforeEach(() => {
-      const { instance, accountRequestsNamespace } = arrangeAppInstance();
-      instance._initializeSearchStateHandling();
-      namespace = accountRequestsNamespace;
-    });
-
-    describe("to any", () => {
-      it("it updates expected indicators", () => {
-        namespace.search_state("");
-        assertTrue(namespace.account_request_tab_selected_any());
-        assertFalse(namespace.account_request_tab_selected_requested());
-        assertFalse(namespace.account_request_tab_selected_pending());
-        assertFalse(namespace.account_request_tab_selected_accepted());
-      });
+      const arranged = arrangeAppInstance();
+      arranged.instance._initializeSearchStateHandling();
+      namespace = arranged.accountRequestsNamespace;
+      appNamespace = arranged.appNamespace;
     });
 
     describe("to requested", () => {
       it("it updates expected indicators", () => {
-        namespace.search_state("requested");
-        assertFalse(namespace.account_request_tab_selected_any());
+        appNamespace.selected_tab_index(1);
         assertTrue(namespace.account_request_tab_selected_requested());
         assertFalse(namespace.account_request_tab_selected_pending());
         assertFalse(namespace.account_request_tab_selected_accepted());
@@ -157,8 +123,7 @@ describe("apps/accountreqs", function () {
 
     describe("to pending", () => {
       it("it updates expected indicators", () => {
-        namespace.search_state("pending");
-        assertFalse(namespace.account_request_tab_selected_any());
+        appNamespace.selected_tab_index(2);
         assertFalse(namespace.account_request_tab_selected_requested());
         assertTrue(namespace.account_request_tab_selected_pending());
         assertFalse(namespace.account_request_tab_selected_accepted());
@@ -167,8 +132,7 @@ describe("apps/accountreqs", function () {
 
     describe("to accepted", () => {
       it("it updates expected indicators", () => {
-        namespace.search_state("accepted");
-        assertFalse(namespace.account_request_tab_selected_any());
+        appNamespace.selected_tab_index(3);
         assertFalse(namespace.account_request_tab_selected_requested());
         assertFalse(namespace.account_request_tab_selected_pending());
         assertTrue(namespace.account_request_tab_selected_accepted());
