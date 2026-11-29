@@ -28,8 +28,17 @@
     <td>
       {% if entry.expire %}{{ entry.expire|format_timestamp("%d") }}{% endif %}
     </td>
-    <td style="max-width: 10em; overflow: hidden; text-overflow: ellipsis;" tabindex="0" >
-      {{ entry.comment }}
+    <td>
+      <div class="comment"
+        data-bind-onfocus="tooltipShow"
+        data-bind-onfocusout="tooltipHide"
+        tabindex="0"
+      >
+        <div class="comment-text">
+        {{ entry.comment }}
+        </di>
+        <div class="MiguxTooltip" style="display: none">{{ entry.comment }}</div>
+      </div>
     </td>
     <td>
       <span class="row-menu-button" tabindex="0">
