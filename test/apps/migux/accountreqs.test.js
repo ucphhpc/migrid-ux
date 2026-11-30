@@ -32,6 +32,29 @@ function arrangeAppInstance() {
   return { instance, state, appNamespace, accountRequestsNamespace, fakeFetch };
 }
 
+function querySelectorTimeout(selectors, timeout) {
+  const startNow = Date.now();
+  return new Promise((resolve, reject) => {
+    const intervalHandle = setInterval(() => {
+      const _clearInterval = () => {
+        clearInterval(intervalHandle);
+      };
+
+      if (Date.now() - startNow > timeout) {
+        reject(new Error("query selector timed out"));
+        _clearInterval();
+        return;
+      }
+
+      const res = document.querySelector(selectors);
+      if (res !== null) {
+        resolve(res);
+        _clearInterval();
+      }
+    }, 10);
+  });
+}
+
 describe("apps/accountreqs", function () {
   before(async () => {
     // Disable the refreshCsrfTokens that is for instance used during initialization
@@ -219,6 +242,104 @@ describe("apps/accountreqs", function () {
       await searchRequestSpy.returnValues[0];
 
       assertFalse(namespace.submitted());
+    });
+
+    it("can forward selected account request", async () => {
+      const searchFetch = makeFakeFetch({
+        body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
+      });
+      const forwardFetch = makeFakeFetch({
+        body: JSON.stringify({
+          status: 200,
+          error: null,
+          data: {
+            errors: {},
+            successes: ["tmp111111"],
+          },
+        }),
+        contentType: "application/json",
+      });
+
+      const app = bootstrap(document, { _fetch: searchFetch });
+
+      // find select checkbox element
+      const idSelEl = await querySelectorTimeout(
+        "[name='account_request_id'][value='tmp111111']",
+        1000,
+      );
+      const selCell = idSelEl.parentElement;
+      const selEl = selCell.querySelector("input[type='checkbox']");
+
+      // select account request
+      selEl.click();
+
+      // find and click forward button
+      app._fetch = forwardFetch; // swap fake fetch
+      const forwardEl = document.querySelector(
+        "button[data-bind-onclick='forwardRequest']",
+      );
+      forwardEl.click();
+
+      // assert that expected forward request was sent
+      assertTrue(forwardFetch.calledOnce);
+      const forwardFetchCall = forwardFetch.getCall(0);
+      assertEqual(forwardFetchCall.args, [
+        "/accountreqs/forward",
+        {
+          method: "POST",
+          body: JSON.stringify({ account_request_ids: ["tmp111111"] }),
+          headers: { "Content-Type": "application/json" },
+        },
+      ]);
+    });
+
+    it("can reject selected account request", async () => {
+      const searchFetch = makeFakeFetch({
+        body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
+      });
+      const rejectFetch = makeFakeFetch({
+        body: JSON.stringify({
+          status: 200,
+          error: null,
+          data: {
+            errors: {},
+            successes: ["tmp111111"],
+          },
+        }),
+        contentType: "application/json",
+      });
+
+      const app = bootstrap(document, { _fetch: searchFetch });
+
+      // find select checkbox element
+      const idSelEl = await querySelectorTimeout(
+        "[name='account_request_id'][value='tmp111111']",
+        1000,
+      );
+      const selCell = idSelEl.parentElement;
+      const selEl = selCell.querySelector("input[type='checkbox']");
+
+      // select account request
+      selEl.click();
+
+      // find and click reject button
+      app._fetch = rejectFetch; // swap fake fetch
+      const rejectEl = document.querySelector(
+        "button[data-bind-onclick='rejectRequest']",
+      );
+      rejectEl.click();
+
+      // assert that expected reject request was sent
+      assertTrue(rejectFetch.calledOnce);
+      const rejectFetchCall = rejectFetch.getCall(0);
+      assertEqual(rejectFetchCall.args, [
+        "/accountreqs/reject",
+        {
+          method: "POST",
+          body: JSON.stringify({ account_request_ids: ["tmp111111"] }),
+          headers: { "Content-Type": "application/json" },
+        },
+      ]);
     });
   });
 });
