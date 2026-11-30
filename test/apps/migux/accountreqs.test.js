@@ -17,7 +17,14 @@ import {
 } from "../../../public/apps/migux/accountreqs.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
-const TEST_SEARCH_ACCOUNT_REQUESTS_RESULT = loadTextualFixture(
+const TEST_SUMMARY_RESULT = {
+  total: 4,
+  invalid_peer_contact: 1,
+  requested: 1,
+  pending: 1,
+  accepted: 1,
+};
+const TEST_SEARCH_ACCOUNT_REQUESTS_RESULT = await loadTextualFixture(
   "accountreqs/fragment_requested.html",
 );
 
@@ -32,27 +39,66 @@ function arrangeAppInstance() {
   return { instance, state, appNamespace, accountRequestsNamespace, fakeFetch };
 }
 
-function querySelectorTimeout(selectors, timeout) {
+/**
+ * Helper function to easily lift a value to an async value, equal to creating a
+ * resolving promise.
+ * @template T The type of the given value.
+ * @param {T} value The value to lift.
+ * @returns Promise<T> A promise that resolves to the given value.
+ */
+async function resolve(value) {
+  return value;
+}
+
+/**
+ * Options for the awaitResult function.
+ * @typedef AwaitResultOptions
+ * @property {number} timeout
+ * @property {number} interval
+ */
+
+/**
+ * Await a result, calling resultFn every interval, and resolving the
+ * return value if it returns non-null. Rejects if the timeout expires.
+ * @template T The type of the value returned by resultFn.
+ * @param {() => T | null} resultFn
+ * @param {AwaitResultOptions} options
+ * @returns The result value returned before the timeout expired.
+ */
+function awaitResult(resultFn, { timeout = 1000, interval = 10 }) {
   const startNow = Date.now();
   return new Promise((resolve, reject) => {
     const intervalHandle = setInterval(() => {
-      const _clearInterval = () => {
-        clearInterval(intervalHandle);
-      };
+      const elapsed = Date.now() - startNow;
 
-      if (Date.now() - startNow > timeout) {
-        reject(new Error("query selector timed out"));
-        _clearInterval();
+      if (elapsed > timeout) {
+        reject(new Error("awaitResult timeout"));
+        clearInterval(intervalHandle);
         return;
       }
 
-      const res = document.querySelector(selectors);
+      const res = resultFn();
       if (res !== null) {
         resolve(res);
-        _clearInterval();
+        clearInterval(intervalHandle);
       }
-    }, 10);
+    }, interval);
   });
+}
+
+/**
+ * Query an element, and return it if found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function querySelectorTimeout(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      return document.querySelector(selectors);
+    },
+    { timeout: timeout },
+  );
 }
 
 describe("apps/accountreqs", function () {
@@ -242,6 +288,45 @@ describe("apps/accountreqs", function () {
       await searchRequestSpy.returnValues[0];
 
       assertFalse(namespace.submitted());
+    });
+
+    describe("when initializing", () => {
+      const fetch = sinon.stub();
+      this.beforeEach(() => {
+        fetch.reset();
+        fetch
+          .onCall(0)
+          .returns(resolve({ json: async () => TEST_SUMMARY_RESULT }));
+        fetch
+          .onCall(1)
+          .returns(
+            resolve({ text: async () => TEST_SEARCH_ACCOUNT_REQUESTS_RESULT }),
+          );
+      });
+
+      it("searches requested account requests", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 2);
+        assertEqual(fetch.getCall(1).args, [
+          "/accountreqs/?query=&state=requested",
+          { method: "GET" },
+        ]);
+      });
+
+      it("fetches summary", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 2);
+        assertEqual(fetch.getCall(0).args, [
+          "/accountreqs/summary",
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            body: undefined,
+          },
+        ]);
+      });
     });
 
     it("can forward selected account request", async () => {
