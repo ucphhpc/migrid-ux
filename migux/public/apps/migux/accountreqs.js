@@ -448,7 +448,7 @@ export class AccountRequestsApp extends AppBase {
       .selected_tab_index();
     switch (selectedTabIndex) {
       case 0:
-        return undefined;
+        return "created";
       case 1:
         return "requested";
       case 2:
@@ -494,6 +494,11 @@ export class AccountRequestsApp extends AppBase {
         namespace.account_request_tab_selected_invalid_peer_contact(
           state == "invalid_peer_contact",
         );
+
+        if (state == "created") {
+          return;
+        }
+
         this.searchRequest();
       },
     );

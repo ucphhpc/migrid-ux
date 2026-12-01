@@ -17,26 +17,42 @@ import {
 } from "../../../public/apps/migux/accountreqs.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
-const TEST_SUMMARY_RESULT = {
+const FETCH_SUMMARY_RESULT = {
   total: 4,
   invalid_peer_contact: 1,
   requested: 1,
   pending: 1,
   accepted: 1,
 };
-const TEST_SEARCH_ACCOUNT_REQUESTS_RESULT = await loadTextualFixture(
+
+const FETCH_REQUESTED_HTML = await loadTextualFixture(
   "accountreqs/fragment_requested.html",
 );
 
-function arrangeAppInstance() {
-  const fakeFetch = makeFakeFetch({
-    body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
-  });
+const FETCH_PENDING_HTML = await loadTextualFixture(
+  "accountreqs/fragment_pending.html",
+);
+
+const FETCH_ACCEPTED_HTML = await loadTextualFixture(
+  "accountreqs/fragment_accepted.html",
+);
+
+const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
+  "accountreqs/fragment_invalid_peer_contact.html",
+);
+
+function arrangeAppInstance({ fetch = null }) {
+  if (fetch === null) {
+    fetch = makeFakeFetch({
+      body: FETCH_REQUESTED_HTML,
+    });
+  }
+
   const state = createState(AppBase.definition(AccountRequestsApp));
   const appNamespace = state.namespace("__app__");
   const accountRequestsNamespace = state.formState("account_requests");
-  const instance = new AccountRequestsApp(state, { _fetch: fakeFetch });
-  return { instance, state, appNamespace, accountRequestsNamespace, fakeFetch };
+  const instance = new AccountRequestsApp(state, { _fetch: fetch });
+  return { instance, state, appNamespace, accountRequestsNamespace, fetch };
 }
 
 /**
@@ -92,10 +108,29 @@ function awaitResult(resultFn, { timeout = 1000, interval = 10 }) {
  * @param {number} timeout
  * @returns The first element matched by the query selector.
  */
-function querySelectorTimeout(selectors, timeout = 1000) {
+function awaitQuerySelector(selectors, timeout = 1000) {
   return awaitResult(
     () => {
       return document.querySelector(selectors);
+    },
+    { timeout: timeout },
+  );
+}
+/**
+ * Query all elements, and return them if found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitQuerySelectorAll(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      const res = document.querySelectorAll(selectors);
+      if (res.length > 0) {
+        return res;
+      } else {
+        return null;
+      }
     },
     { timeout: timeout },
   );
@@ -272,7 +307,7 @@ describe("apps/accountreqs", function () {
 
     it("should toggle submitted when searching", async () => {
       const app = bootstrap(document);
-      app._fetch = makeFakeFetch({ body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT });
+      app._fetch = makeFakeFetch({ body: FETCH_REQUESTED_HTML });
       const searchRequestSpy = sinon.spy(app, "searchRequest");
       const namespace = app.state.formState("account_requests");
 
@@ -292,16 +327,14 @@ describe("apps/accountreqs", function () {
 
     describe("when initializing", () => {
       const fetch = sinon.stub();
-      this.beforeEach(() => {
+      beforeEach(() => {
         fetch.reset();
         fetch
           .onCall(0)
-          .returns(resolve({ json: async () => TEST_SUMMARY_RESULT }));
+          .returns(resolve({ json: async () => FETCH_SUMMARY_RESULT }));
         fetch
           .onCall(1)
-          .returns(
-            resolve({ text: async () => TEST_SEARCH_ACCOUNT_REQUESTS_RESULT }),
-          );
+          .returns(resolve({ text: async () => FETCH_REQUESTED_HTML }));
       });
 
       it("searches requested account requests", async () => {
@@ -331,7 +364,7 @@ describe("apps/accountreqs", function () {
 
     it("can forward selected account request", async () => {
       const searchFetch = makeFakeFetch({
-        body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
+        body: FETCH_REQUESTED_HTML,
       });
       const forwardFetch = makeFakeFetch({
         body: JSON.stringify({
@@ -348,7 +381,7 @@ describe("apps/accountreqs", function () {
       const app = bootstrap(document, { _fetch: searchFetch });
 
       // find select checkbox element
-      const idSelEl = await querySelectorTimeout(
+      const idSelEl = await awaitQuerySelector(
         "[name='account_request_id'][value='tmp11111111']",
         1000,
       );
@@ -380,7 +413,7 @@ describe("apps/accountreqs", function () {
 
     it("can reject selected account request", async () => {
       const searchFetch = makeFakeFetch({
-        body: TEST_SEARCH_ACCOUNT_REQUESTS_RESULT,
+        body: FETCH_REQUESTED_HTML,
       });
       const rejectFetch = makeFakeFetch({
         body: JSON.stringify({
@@ -397,7 +430,7 @@ describe("apps/accountreqs", function () {
       const app = bootstrap(document, { _fetch: searchFetch });
 
       // find select checkbox element
-      const idSelEl = await querySelectorTimeout(
+      const idSelEl = await awaitQuerySelector(
         "[name='account_request_id'][value='tmp11111111']",
         1000,
       );
@@ -425,6 +458,205 @@ describe("apps/accountreqs", function () {
           headers: { "Content-Type": "application/json" },
         },
       ]);
+    });
+
+    describe("when initialized", () => {
+      const fetch = sinon.stub();
+
+      beforeEach(() => {
+        fetch.reset();
+        fetch
+          .onCall(0)
+          .returns(
+            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+          );
+        fetch
+          .onCall(1)
+          .returns(
+            resolve({ ok: true, text: async () => FETCH_REQUESTED_HTML }),
+          );
+
+        bootstrap(document, { _fetch: fetch });
+      });
+
+      describe("when listing created users", () => {
+        beforeEach(() => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(1)",
+          );
+          assertEqual(tab.textContent, "Created");
+
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(1)",
+          );
+          assertEqual(tab.textContent, "Created");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("does not perform a request, because it is not implemented", () => {
+          assertEqual(fetch.callCount, 2);
+        });
+      });
+
+      describe("when listing requested account requests", () => {
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(2)",
+          );
+          assertEqual(tab.textContent, "Requested");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches requested account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/accountreqs/?query=&state=requested",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Requested Peer User");
+        });
+      });
+
+      describe("when listing pending account requests", () => {
+        beforeEach(() => {
+          fetch
+            .onCall(2)
+            .returns(
+              resolve({ ok: true, text: async () => FETCH_PENDING_HTML }),
+            );
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(tab.textContent, "Pending");
+
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(tab.textContent, "Pending");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches pending account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/accountreqs/?query=&state=pending",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Pending Peer");
+        });
+      });
+
+      describe("when listing accepted account requests", () => {
+        beforeEach(() => {
+          fetch
+            .onCall(2)
+            .returns(
+              resolve({ ok: true, text: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(4)",
+          );
+          assertEqual(tab.textContent, "Accepted");
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(4)",
+          );
+          assertEqual(tab.textContent, "Accepted");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches accepted account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/accountreqs/?query=&state=accepted",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Accepted Peer");
+        });
+      });
+
+      describe("when listing accepted invalid_peer_contact requests", () => {
+        beforeEach(() => {
+          fetch.onCall(2).returns(
+            resolve({
+              ok: true,
+              text: async () => FETCH_INVALID_PEER_CONTACT_HTML,
+            }),
+          );
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(5)",
+          );
+          assertEqual(tab.textContent, "Invalid peer contact");
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(5)",
+          );
+          assertEqual(tab.textContent, "Invalid peer contact");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches invalid_peer_contact account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/accountreqs/?query=&state=invalid_peer_contact",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Invalid Peer Contact Peer");
+        });
+      });
     });
   });
 });
