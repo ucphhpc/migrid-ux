@@ -80,7 +80,7 @@ async function resolve(value) {
  * @template T The type of the value returned by resultFn.
  * @param {() => T | null} resultFn
  * @param {AwaitResultOptions} options
- * @returns The result value returned before the timeout expired.
+ * @returns {Promise<T>) The result value returned before the timeout expired.
  */
 function awaitResult(resultFn, { timeout = 1000, interval = 10 }) {
   const startNow = Date.now();
@@ -364,104 +364,6 @@ describe("apps/accountreqs", function () {
       });
     });
 
-    it("can forward selected account request", async () => {
-      const searchFetch = makeFakeFetch({
-        body: FETCH_REQUESTED_HTML,
-      });
-      const forwardFetch = makeFakeFetch({
-        body: JSON.stringify({
-          status: 200,
-          error: null,
-          data: {
-            errors: {},
-            successes: ["tmp11111111"],
-          },
-        }),
-        contentType: "application/json",
-      });
-
-      const app = bootstrap(document, { _fetch: searchFetch });
-
-      // find select checkbox element
-      const idSelEl = await awaitQuerySelector(
-        "[name='account_request_id'][value='tmp11111111']",
-        1000,
-      );
-      const selCell = idSelEl.parentElement;
-      const selEl = selCell.querySelector("input[type='checkbox']");
-
-      // select account request
-      selEl.click();
-
-      // find and click forward button
-      app._fetch = forwardFetch; // swap fake fetch
-      const forwardEl = document.querySelector(
-        "button[data-bind-onclick='forwardRequest']",
-      );
-      forwardEl.click();
-
-      // assert that expected forward request was sent
-      assertTrue(forwardFetch.calledOnce);
-      const forwardFetchCall = forwardFetch.getCall(0);
-      assertEqual(forwardFetchCall.args, [
-        "/accountreqs/forward",
-        {
-          method: "POST",
-          body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
-          headers: { "Content-Type": "application/json" },
-        },
-      ]);
-    });
-
-    it("can reject selected account request", async () => {
-      const searchFetch = makeFakeFetch({
-        body: FETCH_REQUESTED_HTML,
-      });
-      const rejectFetch = makeFakeFetch({
-        body: JSON.stringify({
-          status: 200,
-          error: null,
-          data: {
-            errors: {},
-            successes: ["tmp11111111"],
-          },
-        }),
-        contentType: "application/json",
-      });
-
-      const app = bootstrap(document, { _fetch: searchFetch });
-
-      // find select checkbox element
-      const idSelEl = await awaitQuerySelector(
-        "[name='account_request_id'][value='tmp11111111']",
-        1000,
-      );
-      const selCell = idSelEl.parentElement;
-      const selEl = selCell.querySelector("input[type='checkbox']");
-
-      // select account request
-      selEl.click();
-
-      // find and click reject button
-      app._fetch = rejectFetch; // swap fake fetch
-      const rejectEl = document.querySelector(
-        "button[data-bind-onclick='rejectRequest']",
-      );
-      rejectEl.click();
-
-      // assert that expected reject request was sent
-      assertTrue(rejectFetch.calledOnce);
-      const rejectFetchCall = rejectFetch.getCall(0);
-      assertEqual(rejectFetchCall.args, [
-        "/accountreqs/reject",
-        {
-          method: "POST",
-          body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
-          headers: { "Content-Type": "application/json" },
-        },
-      ]);
-    });
-
     describe("when initialized", () => {
       const fetch = sinon.stub();
 
@@ -530,6 +432,132 @@ describe("apps/accountreqs", function () {
           ).textContent;
           assertEqual(fullName, "Requested Peer User");
         });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has visible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("can forward selected account request", async () => {
+          fetch.onCall(2).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: { errors: {}, successes: ["tmp11111111"] },
+              }),
+            }),
+          );
+          fetch
+            .onCall(3)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp11111111']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          // assert that expected forward request was sent
+          const forwardFetchCall = fetch.getCall(2);
+          assertEqual(forwardFetchCall.args, [
+            "/accountreqs/forward",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(2).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp11111111"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(3)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp11111111']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = fetch.getCall(2);
+          assertEqual(rejectFetchCall.args, [
+            "/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
       });
 
       describe("when listing pending account requests", () => {
@@ -573,6 +601,81 @@ describe("apps/accountreqs", function () {
           ).textContent;
           assertEqual(fullName, "Pending Peer");
         });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(3).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp22222222"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(5)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp22222222']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = fetch.getCall(3);
+          assertEqual(rejectFetchCall.args, [
+            "/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp22222222"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
       });
 
       describe("when listing accepted account requests", () => {
@@ -614,6 +717,134 @@ describe("apps/accountreqs", function () {
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
           assertEqual(fullName, "Accepted Peer");
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has visible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(3).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp33333333"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(5)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp33333333']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = fetch.getCall(3);
+          assertEqual(rejectFetchCall.args, [
+            "/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp33333333"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("can create user for selected account request", async () => {
+          fetch.onCall(3).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp33333333"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(5)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp33333333']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          // assert that expected create user request was sent
+          const createUserFetchCall = fetch.getCall(3);
+          assertEqual(createUserFetchCall.args, [
+            "/accountreqs/create_user",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp33333333"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
         });
       });
 
@@ -657,6 +888,81 @@ describe("apps/accountreqs", function () {
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
           assertEqual(fullName, "Invalid Peer Contact Peer");
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(3).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp44444444"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            );
+          fetch
+            .onCall(5)
+            .returns(
+              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='account_request_id'][value='tmp44444444']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = fetch.getCall(3);
+          assertEqual(rejectFetchCall.args, [
+            "/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({ account_request_ids: ["tmp44444444"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
         });
       });
     });
