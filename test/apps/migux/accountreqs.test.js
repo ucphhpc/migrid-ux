@@ -41,7 +41,8 @@ const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
   "accountreqs/fragment_invalid_peer_contact.html",
 );
 
-function arrangeAppInstance({ fetch = null }) {
+function arrangeAppInstance(options = { fetch: null }) {
+  let fetch = options.fetch
   if (fetch === null) {
     fetch = makeFakeFetch({
       body: FETCH_REQUESTED_HTML,
@@ -153,53 +154,53 @@ describe("apps/accountreqs", function () {
 
   describe("when issuing a search request", () => {
     it("should issue a request for an empty search term", async () => {
-      const { instance, fakeFetch } = arrangeAppInstance();
+      const { instance, fetch } = arrangeAppInstance();
 
       await instance.searchRequest();
 
-      assertTrue(fakeFetch.calledOnce);
-      const queryParams = fakeFetch.getCallQueryArgs(0);
+      assertTrue(fetch.calledOnce);
+      const queryParams = fetch.getCallQueryArgs(0);
       assertEqual(queryParams.query, "");
     });
 
     describe("and requested tab is selected", () => {
       it("should issue a request with requested state", async () => {
-        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(1);
 
         await instance.searchRequest();
 
-        assertTrue(fakeFetch.calledOnce);
-        const queryParams = fakeFetch.getCallQueryArgs(0);
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
         assertEqual(queryParams.state, "requested");
       });
     });
 
     describe("and pending tab is selected", () => {
       it("should issue a request with pending state", async () => {
-        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(2);
 
         await instance.searchRequest();
 
-        assertTrue(fakeFetch.calledOnce);
-        const queryParams = fakeFetch.getCallQueryArgs(0);
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
         assertEqual(queryParams.state, "pending");
       });
     });
 
     describe("and accepted tab is selected", () => {
       it("should issue a request with accepted state", async () => {
-        const { instance, fakeFetch, appNamespace } = arrangeAppInstance();
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(3);
 
         await instance.searchRequest();
 
-        assertTrue(fakeFetch.calledOnce);
-        const queryParams = fakeFetch.getCallQueryArgs(0);
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
         assertEqual(queryParams.state, "accepted");
       });
     });
