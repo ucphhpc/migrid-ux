@@ -42,7 +42,7 @@ const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
 );
 
 function arrangeAppInstance(options = { fetch: null }) {
-  let fetch = options.fetch
+  let fetch = options.fetch;
   if (fetch === null) {
     fetch = makeFakeFetch({
       body: FETCH_REQUESTED_HTML,
@@ -328,6 +328,7 @@ describe("apps/accountreqs", function () {
 
     describe("when initializing", () => {
       const fetch = sinon.stub();
+
       beforeEach(() => {
         fetch.reset();
         fetch
