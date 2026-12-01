@@ -1,5 +1,5 @@
 """
-Development facing implementation of a admin API.
+Development facing implementation of a account requests API.
 """
 
 from collections import defaultdict
