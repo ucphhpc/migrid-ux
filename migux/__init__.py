@@ -23,6 +23,7 @@ MIG_PLUGIN = "migux"
 
 TEMPLATE_PACKAGES = [
     "migux.apps.peers",
+    "migux.apps.accountreqs",
 ]
 
 INIT_JAVASCRIPT_LOADER = "migappBootstrap.js"

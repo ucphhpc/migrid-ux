@@ -1,0 +1,44 @@
+<table>
+  {% for user in users %}
+  <tr>
+    <td>
+      {{ user.full_name }}
+    </td>
+    <td>
+      {{ user.email }}
+    </td>
+    <td>
+      {{ user.organization }}
+    </td>
+    <td>
+      {{ user.country }}
+    </td>
+    <td>
+      {{ user.created|format_timestamp("%Y/%m/%d %H:%M") }}</div>
+    </td>
+    <td>
+      {% if user.expire %}{{ user.expire|format_timestamp("%Y/%m/%d %H:%M") }}{% endif %}
+    </td>
+    <td>
+      <div class="comment"
+        data-bind-onfocus="tooltipShow"
+        data-bind-onfocusout="tooltipHide"
+        tabindex="0"
+      >
+        <div class="comment-text">
+        {{ user.comment }}
+        </di>
+        <div class="MiguxTooltip" style="display: none">{{ user.comment }}</div>
+      </div>
+    </td>
+    <td>
+      <span class="row-menu-button" tabindex="0">
+        <ul class="row-menu">
+          <li><a tabindex="0" data-bind-onclick="userPopup" data-bind-onclick-argument="{{user.unique_id}}">View user</a></li>
+          <li><a tabindex="0" data-bind-onclick="userResetTwoFactorKey" data-bind-onclick-argument="{{user.unique_id}}">Reset two-factor key</a></li>
+        </ul>
+      </span>
+    </td>
+  </tr>
+  {% endfor %}
+</table>

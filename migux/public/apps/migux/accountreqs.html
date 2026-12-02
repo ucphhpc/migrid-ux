@@ -1,0 +1,314 @@
+<!doctype html>
+<html>
+
+<head>
+  <title>apps/accountreqs</title>
+  <link href="../build/reset.css" rel="stylesheet" />
+  <link href="../build/main.css" rel="stylesheet" />
+  <link href="./accountreqs.css" rel="stylesheet" />
+</head>
+
+<body data-migrole="app" data-migapp="accountreqs">
+  <div name="csrf_tokens" data-bind-observe-html="csrf_tokens" data-bind-array="csrf_tokens_entries"
+    data-bind-array-each="div">
+  </div>
+
+  <div class="modal fade show" tabindex="-1" id="accountreqs-modal" aria-labelledby="accountreqs-modal-label"
+    style="display: block" aria-modal="true" role="dialog">
+    <div class="capture-user-clicks">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="modal-title">
+              <div class="modal-title-msg">
+                <h1 id="accountreqs-modal-label">Users and Accounts Management</h1>
+              </div>
+              <div class="modal-title-buttons">
+                <button class="modal-close CloseButton" data-bind-disabled="disable_close" data-bind-onclick="onClose"
+                  aria-label="Close"></button>
+              </div>
+            </div>
+            <div class="modal-subtitle">
+              <p class="modal-subtitle">
+                Here you can search users, reset their two-factor keys, and manage account requests. Account requests
+                can be rejected, forwarded to their peer contact, and finally the user can be created.
+              </p>
+            </div>
+          </div>
+          <div class="modal-body" id="accountreqs-modal-body">
+            <ul
+              class="Tabs"
+              data-bind-component="Tabs"
+              data-bind-component-observe="selected_tab_index"
+            >
+              <li class="TabsItem">Created</li>
+              <li class="TabsItem">Requested</li>
+              <li class="TabsItem">Pending</li>
+              <li class="TabsItem">Accepted</li>
+              <li class="TabsItem">Invalid peer contact</li>
+            </ul>
+            <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users" data-bind-form="DEFINED">
+              <h5>
+                Created User Accounts (<span data-bind-observe="count"></span> of <span data-bind-observe="summary_created"></span>)
+                <span
+                  class="tooltip-button"
+                  data-bind-onfocus="tooltipShow"
+                  data-bind-onfocusout="tooltipHide"
+                  tabindex="0"
+                >
+                  <i>&quest;</i>
+                  <div class="MiguxTooltip" style="display: none">
+                    The number of <strong>current visible</strong> user accounts out of the
+                    <strong>total number</strong> of user accounts.
+                  </div>
+                </span>
+              </h5>
+
+              <table class="migux-table migux-table--striped fields-table" id="created_users_table">
+                <thead>
+                  <tr>
+                    <th>Full name</th>
+                    <th>Email</th>
+                    <th>Organization</th>
+                    <th>Country</th>
+                    <th>Created at</th>
+                    <th>Expires at</th>
+                    <th>Comment</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-bind-observe-html="results" data-bind-array="results_rows" data-bind-array-each="tr"></tbody>
+              </table>
+              <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
+              <div class="tab-actions">
+                <span class="tab-actions__grabheight"></span>
+                <span class="tab-actions__error"></span>
+              </div>
+            </form>
+            <form class="TabsPanel account_requests" id="account_requests" data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index" name="account_requests" data-bind-form="DEFINED">
+              <h5>
+                <span data-bind-observe="account_request_tab_label"></span> Account Requests (<span data-bind-observe="count"></span> of <span data-bind-show="account_request_tab_selected_requested" data-bind-observe="summary_requested"></span><span data-bind-show="account_request_tab_selected_pending" data-bind-observe="summary_pending"></span><span data-bind-show="account_request_tab_selected_accepted" data-bind-observe="summary_accepted"></span><span data-bind-show="account_request_tab_selected_invalid_peer_contact" data-bind-observe="summary_invalid_peer_contact"></span>)
+                <span
+                  class="tooltip-button"
+                  data-bind-onfocus="tooltipShow"
+                  data-bind-onfocusout="tooltipHide"
+                  tabindex="0"
+                >
+                  <i>&quest;</i>
+                  <div class="MiguxTooltip" style="display: none">
+                    The number of <strong>currently visible</strong> account requests out of the
+                    <strong>total number</strong> of account requests.
+                  </div>
+                </span>
+              </h5>
+
+              <div class="fields-horizontal">
+                <span class="form-label">Account Request Query
+                  <span
+                    class="tooltip-button"
+                    data-bind-onfocus="tooltipShow"
+                    data-bind-onfocusout="tooltipHide"
+                    tabindex="0"
+                  >
+                    <i>&quest;</i>
+                    <div class="MiguxTooltip" style="display: none">
+                      Case insensitive free text search of account requests
+                      applied to every field.
+                    </div>
+                  </span>
+                  <input type="text" class="form-control" id="account_requests_query" name="query"
+                    placeholder="Type to search..." data-bind-observe="search_query"
+                    data-bind-onenter="accountRequestsRequest" />
+                </span>
+              </div>
+              <table class="migux-table migux-table--striped fields-table" id="account_requests_table">
+                <thead>
+                  <tr>
+                    <th>
+                      <input type="checkbox" class="form-check-input" data-bind-checked="select_all"
+                        data-bind-onchange="accountRequestsSelectAll" />
+                    </th>
+                    <th>Full name</th>
+                    <th>Email</th>
+                    <th>Organization</th>
+                    <th>Country</th>
+                    <th>Created at</th>
+                    <th>Expires at</th>
+                    <th>Comment</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-bind-observe-html="results" data-bind-array="results_rows" data-bind-array-each="tr"></tbody>
+              </table>
+              <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
+              <div class="tab-actions">
+                <span class="tab-actions__grabheight"></span>
+                <span class="tab-actions__error"></span>
+                <div class="tab-actions__controls">
+                  <button
+                    class="btn btn-secondary"
+                    data-bind-onclick="rejectRequest">
+                    Reject
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    data-bind-show="account_request_tab_selected_requested"
+                    data-bind-onclick="forwardRequest">
+                    Forward
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    data-bind-show="account_request_tab_selected_accepted"
+                    data-bind-onclick="createUserRequest">
+                    Create user
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer" id="accountreqs-modal-footer">
+            <button class="btn btn-light" data-bind-disabled="disable_close" data-bind-onclick="onClose" type="button">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form name="account_request_popup" data-bind-form="DEFINED">
+    <div data-bind-observe-html="viewed_account_request"></div>
+  </form>
+
+  <form name="user_popup" data-bind-form="DEFINED">
+    <div data-bind-observe-html="viewed_user"></div>
+  </form>
+
+  <div class="modal fade show" data-bind-show="edit_account_request_show">
+    <form name="edit_account_request" data-bind-form="DEFINED">
+      <div class="capture-user-clicks">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div class="modal-title">
+                <div class="modal-title-msg">
+                  <h2>Edit Account Request</h2>
+                </div>
+                <div class="modal-title-buttons">
+                  <button class="modal-close CloseButton" data-bind-onclick="editCancel"
+                    aria-label="Cancel"></button>
+                </div>
+              </div>
+              <div class="modal-subtitle">
+                <p class="modal-subtitle">
+                  Edit the selected account request.
+                </p>
+              </div>
+            </div>
+            <div class="modal-body">
+              <div class="fields-grid">
+                <div>
+                  <label class="form-label">Full Name</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    aria-label="Full Name"
+                    name="full_name"
+                    placeholder="Full name (Required)"
+                    data-bind-onchange="editInputChanged"
+                    data-bind-observe="full_name"
+                  />
+                  <span
+                    class="form-label__error form-label__error--compensate"
+                    data-bind-observe="full_name_error"
+                  ></span>
+                </div>
+
+                <div>
+                  <label class="form-label">E-mail</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    aria-label="E-mail"
+                    name="email"
+                    placeholder="E-mail (Required)"
+                    data-bind-onchange="editInputChanged"
+                    data-bind-observe="email"
+                  />
+                  <span
+                    class="form-label__error form-label__error--compensate"
+                    data-bind-observe="email_error"
+                  ></span>
+                </div>
+
+                <div>
+                  <label class="form-label">Peer's Full Name</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    aria-label="Peer's Full Name"
+                    name="peers_full_name"
+                    placeholder="Peer's full name (Required)"
+                    data-bind-onchange="editInputChanged"
+                    data-bind-observe="peers_full_name"
+                  />
+                  <span
+                    class="form-label__error form-label__error--compensate"
+                    data-bind-observe="peers_full_name_error"
+                  ></span>
+                </div>
+
+                <div>
+                  <label class="form-label">Peer's E-mail</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    aria-label="Peer's E-mail"
+                    name="peers_email"
+                    placeholder="Peer's e-mail (Required)"
+                    data-bind-onchange="editInputChanged"
+                    data-bind-observe="peers_email"
+                  />
+                  <span
+                    class="form-label__error form-label__error--compensate"
+                    data-bind-observe="peers_email_error"
+                  ></span>
+                </div>
+
+                <div>
+                  <label class="form-label">Comment</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    aria-label="Comment"
+                    name="comment"
+                    placeholder="Comment"
+                    data-bind-onchange="editInputChanged"
+                    data-bind-observe="comment"
+                  />
+                  <span
+                    class="form-label__error form-label__error--compensate"
+                    data-bind-observe="comment_error"
+                  ></span>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-light" data-bind-onclick="editCancel" type="button">
+                Cancel
+              </button>
+              <button
+                class="btn btn-primary"
+                data-bind-disabled="unchanged"
+                data-bind-onclick="editSave">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</body>
+
+</html>
