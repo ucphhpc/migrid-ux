@@ -190,7 +190,7 @@ local: development
 	@echo "the CSS source files for change."
 	@echo
 	@echo "The result will be accessible at http://localhost:8880"
-	@parallel make ::: local-frontend local-backend watch-css
+	@parallel -u make ::: local-frontend local-backend watch-css
 
 .PHONY: local-backend
 local-backend: ./envhelp/local.depends
