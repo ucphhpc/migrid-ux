@@ -23,7 +23,16 @@ const FETCH_SUMMARY_RESULT = {
   requested: 1,
   pending: 1,
   accepted: 1,
+  created: 3,
 };
+
+const FETCH_USERS_HTML = await loadTextualFixture(
+  "accountreqs/fragment_users.html",
+);
+
+const FETCH_USER_VIEW_HTML = await loadTextualFixture(
+  "accountreqs/fragment_user_view.html",
+);
 
 const FETCH_REQUESTED_HTML = await loadTextualFixture(
   "accountreqs/fragment_requested.html",
@@ -156,7 +165,7 @@ describe("apps/accountreqs", function () {
     it("should issue a request for an empty search term", async () => {
       const { instance, fetch } = arrangeAppInstance();
 
-      await instance.searchRequest();
+      await instance.accountRequestsRequest();
 
       assertTrue(fetch.calledOnce);
       const queryParams = fetch.getCallQueryArgs(0);
@@ -169,7 +178,7 @@ describe("apps/accountreqs", function () {
 
         appNamespace.selected_tab_index(1);
 
-        await instance.searchRequest();
+        await instance.accountRequestsRequest();
 
         assertTrue(fetch.calledOnce);
         const queryParams = fetch.getCallQueryArgs(0);
@@ -183,7 +192,7 @@ describe("apps/accountreqs", function () {
 
         appNamespace.selected_tab_index(2);
 
-        await instance.searchRequest();
+        await instance.accountRequestsRequest();
 
         assertTrue(fetch.calledOnce);
         const queryParams = fetch.getCallQueryArgs(0);
@@ -197,7 +206,7 @@ describe("apps/accountreqs", function () {
 
         appNamespace.selected_tab_index(3);
 
-        await instance.searchRequest();
+        await instance.accountRequestsRequest();
 
         assertTrue(fetch.calledOnce);
         const queryParams = fetch.getCallQueryArgs(0);
@@ -309,7 +318,10 @@ describe("apps/accountreqs", function () {
     it("should toggle submitted when searching", async () => {
       const app = bootstrap(document);
       app._fetch = makeFakeFetch({ body: FETCH_REQUESTED_HTML });
-      const searchRequestSpy = sinon.spy(app, "searchRequest");
+      const accountRequestsRequestSpy = sinon.spy(
+        app,
+        "accountRequestsRequest",
+      );
       const namespace = app.state.formState("account_requests");
 
       const queryEl = document.querySelector("#account_requests_query");
@@ -321,7 +333,7 @@ describe("apps/accountreqs", function () {
 
       assertTrue(namespace.submitted());
 
-      await searchRequestSpy.returnValues[0];
+      await accountRequestsRequestSpy.returnValues[0];
 
       assertFalse(namespace.submitted());
     });
@@ -333,26 +345,28 @@ describe("apps/accountreqs", function () {
         fetch.reset();
         fetch
           .onCall(0)
-          .returns(resolve({ json: async () => FETCH_SUMMARY_RESULT }));
+          .returns(
+            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+          );
         fetch
           .onCall(1)
-          .returns(resolve({ text: async () => FETCH_REQUESTED_HTML }));
+          .returns(
+            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+          );
+        fetch
+          .onCall(2)
+          .returns(resolve({ ok: true, text: async () => FETCH_USERS_HTML }));
+        fetch
+          .onCall(3)
+          .returns(
+            resolve({ ok: true, text: async () => FETCH_REQUESTED_HTML }),
+          );
       });
 
-      it("searches requested account requests", async () => {
+      it("fetches summary twice for users and requests tabs", async () => {
         bootstrap(document, { _fetch: fetch });
 
-        assertEqual(fetch.callCount, 2);
-        assertEqual(fetch.getCall(1).args, [
-          "/accountreqs/?query=&state=requested",
-          { method: "GET" },
-        ]);
-      });
-
-      it("fetches summary", async () => {
-        bootstrap(document, { _fetch: fetch });
-
-        assertEqual(fetch.callCount, 2);
+        assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(0).args, [
           "/accountreqs/summary",
           {
@@ -360,6 +374,38 @@ describe("apps/accountreqs", function () {
             headers: { "Content-Type": "application/json" },
             body: undefined,
           },
+        ]);
+        assertEqual(fetch.getCall(1).args, [
+          "/accountreqs/summary",
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            body: undefined,
+          },
+        ]);
+      });
+
+      it("fetches users", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(2).args, [
+          "/accountreqs/users",
+          { method: "GET" },
+        ]);
+
+        await new Promise((resolve) => {
+          setTimeout(() => resolve(), 200);
+        });
+      });
+
+      it("fetches requested account requests", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(3).args, [
+          "/accountreqs/?query=&state=requested",
+          { method: "GET" },
         ]);
       });
     });
@@ -376,6 +422,14 @@ describe("apps/accountreqs", function () {
           );
         fetch
           .onCall(1)
+          .returns(
+            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+          );
+        fetch
+          .onCall(2)
+          .returns(resolve({ ok: true, text: async () => FETCH_USERS_HTML }));
+        fetch
+          .onCall(3)
           .returns(
             resolve({ ok: true, text: async () => FETCH_REQUESTED_HTML }),
           );
@@ -401,8 +455,54 @@ describe("apps/accountreqs", function () {
           assertTrue(tab.classList.contains("TabsItem--active"));
         });
 
-        it("does not perform a request, because it is not implemented", () => {
-          assertEqual(fetch.callCount, 2);
+        it("can view user popup", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, text: async () => FETCH_USER_VIEW_HTML }),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const userPopupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          userPopupButton.click();
+          const userPopupItems = await awaitQuerySelectorAll(
+            "form[name='user_popup'] > div > div .modal-body.view > div",
+          );
+
+          // create an object with the popup labels as keys, and the popup
+          // values as values
+          const actual = {};
+          for (let i = 0; i < userPopupItems.length; i += 2) {
+            actual[userPopupItems[i].textContent] =
+              userPopupItems[i + 1].textContent;
+          }
+
+          const expected = {
+            "User unique ID:":
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "Comment:": "a comment about user a",
+            "Country:": "DK",
+            "Created:": "1727434813.0792377",
+            "Distinguished name:":
+              "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
+            "E-mail:": "aa@au.dk",
+            "Expires at:": "",
+            "Full name:": "Anders Andersen",
+            "Locality:": "",
+            "OpenID names:": "[]",
+            "Organization:": "Aarhus Universitet",
+            "Organizational unit:": "Antropologisk Enhed",
+            "State:": "NA",
+          };
+          assertEqual(userPopupButton.textContent, "View user");
+          assertEqual(
+            JSON.stringify(actual, null, 2),
+            JSON.stringify(expected, null, 2),
+          );
         });
       });
 
@@ -416,7 +516,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("searches requested account requests", () => {
-          assertEqual(fetch.lastCall.args, [
+          assertEqual(fetch.getCall(3).args, [
             "/accountreqs/?query=&state=requested",
             { method: "GET" },
           ]);
@@ -455,7 +555,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can forward selected account request", async () => {
-          fetch.onCall(2).returns(
+          fetch.onCall(4).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -466,12 +566,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(3)
+            .onCall(5)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -479,7 +579,6 @@ describe("apps/accountreqs", function () {
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
             "[name='account_request_id'][value='tmp11111111']",
-            1000,
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -494,7 +593,7 @@ describe("apps/accountreqs", function () {
           forwardEl.click();
 
           // assert that expected forward request was sent
-          const forwardFetchCall = fetch.getCall(2);
+          const forwardFetchCall = fetch.getCall(4);
           assertEqual(forwardFetchCall.args, [
             "/accountreqs/forward",
             {
@@ -506,7 +605,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can reject selected account request", async () => {
-          fetch.onCall(2).returns(
+          fetch.onCall(4).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -520,12 +619,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(3)
+            .onCall(5)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -548,7 +647,7 @@ describe("apps/accountreqs", function () {
           rejectEl.click();
 
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(2);
+          const rejectFetchCall = fetch.getCall(4);
           assertEqual(rejectFetchCall.args, [
             "/accountreqs/reject",
             {
@@ -563,7 +662,7 @@ describe("apps/accountreqs", function () {
       describe("when listing pending account requests", () => {
         beforeEach(() => {
           fetch
-            .onCall(2)
+            .onCall(4)
             .returns(
               resolve({ ok: true, text: async () => FETCH_PENDING_HTML }),
             );
@@ -624,7 +723,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can reject selected account request", async () => {
-          fetch.onCall(3).returns(
+          fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -638,12 +737,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(5)
+            .onCall(7)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -651,7 +750,6 @@ describe("apps/accountreqs", function () {
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
             "[name='account_request_id'][value='tmp22222222']",
-            1000,
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -666,7 +764,7 @@ describe("apps/accountreqs", function () {
           rejectEl.click();
 
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(3);
+          const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
             "/accountreqs/reject",
             {
@@ -681,7 +779,7 @@ describe("apps/accountreqs", function () {
       describe("when listing accepted account requests", () => {
         beforeEach(() => {
           fetch
-            .onCall(2)
+            .onCall(4)
             .returns(
               resolve({ ok: true, text: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -741,7 +839,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can reject selected account request", async () => {
-          fetch.onCall(3).returns(
+          fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -755,12 +853,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(5)
+            .onCall(7)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -768,7 +866,6 @@ describe("apps/accountreqs", function () {
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
             "[name='account_request_id'][value='tmp33333333']",
-            1000,
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -783,7 +880,7 @@ describe("apps/accountreqs", function () {
           rejectEl.click();
 
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(3);
+          const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
             "/accountreqs/reject",
             {
@@ -795,7 +892,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can create user for selected account request", async () => {
-          fetch.onCall(3).returns(
+          fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -809,12 +906,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(5)
+            .onCall(7)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -836,7 +933,7 @@ describe("apps/accountreqs", function () {
           createUserEl.click();
 
           // assert that expected create user request was sent
-          const createUserFetchCall = fetch.getCall(3);
+          const createUserFetchCall = fetch.getCall(5);
           assertEqual(createUserFetchCall.args, [
             "/accountreqs/create_user",
             {
@@ -850,7 +947,7 @@ describe("apps/accountreqs", function () {
 
       describe("when listing accepted invalid_peer_contact requests", () => {
         beforeEach(() => {
-          fetch.onCall(2).returns(
+          fetch.onCall(4).returns(
             resolve({
               ok: true,
               text: async () => FETCH_INVALID_PEER_CONTACT_HTML,
@@ -912,7 +1009,7 @@ describe("apps/accountreqs", function () {
         });
 
         it("can reject selected account request", async () => {
-          fetch.onCall(3).returns(
+          fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -926,12 +1023,12 @@ describe("apps/accountreqs", function () {
             }),
           );
           fetch
-            .onCall(4)
+            .onCall(6)
             .returns(
               resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
             );
           fetch
-            .onCall(5)
+            .onCall(7)
             .returns(
               resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
             );
@@ -954,7 +1051,7 @@ describe("apps/accountreqs", function () {
           rejectEl.click();
 
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(3);
+          const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
             "/accountreqs/reject",
             {

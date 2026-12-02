@@ -18,44 +18,6 @@
     padding-top: 16px;
   }
 
-  .table-settings {
-    position: relative;
-    display: flex;
-    justify-content: right;
-
-    &_button {
-      cursor: pointer;
-
-      &::before {
-        content: "\2699";
-      }
-    }
-
-    &_toggles {
-      width: 120px;
-      background-color: white;
-      border: 1px solid black;
-      z-index: 6;
-
-      position: absolute;
-      right: 30px;
-      top: -50%;
-
-      display: flex;
-      flex-direction: column;
-      justify-content: left;
-      padding: 5px;
-
-      label {
-        font-size: 12px;
-      }
-
-      input {
-        margin-right: 3px;
-      }
-    }
-  }
-
   form.account_requests {
     h5 {
       padding-bottom: 24px;
@@ -81,6 +43,20 @@
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       line-clamp: 2;
+    }
+  }
+
+  form[name="created_users"] {
+    .comment-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+    }
+  }
+
+  tbody {
+    .comment-text {
       max-width: 10em;
       text-overflow: ellipsis;
       overflow: hidden;
@@ -190,7 +166,7 @@
       content: "⋯";
     }
 
-    ul.row-menu-content {
+    ul.row-menu {
       display: none;
       position: absolute;
       padding: 0.5em;
@@ -200,6 +176,7 @@
       right: 0;
       width: 200px;
       cursor: default;
+      z-index: 1;
 
       a {
         cursor: pointer;
@@ -211,13 +188,13 @@
     }
 
     &:focus-within {
-      .row-menu-content {
+      .row-menu {
         display: block;
       }
     }
   }
 
-  .account-request-view {
+  .view {
     display: grid !important;
     grid-template-columns: auto auto;
     column-gap: 1em;

@@ -21,6 +21,7 @@ EXAMPLE_DATA = {
     "GET /": server_common.import_example_data(
         "accountreqs/account_requests.json"
     ),
+    "GET /users": server_common.import_example_data("accountreqs/users.json"),
 }
 
 
@@ -50,6 +51,7 @@ def summary():
         "requested": len(_accountreqs_of_state("requested")),
         "pending": len(_accountreqs_of_state("pending")),
         "accepted": len(_accountreqs_of_state("accepted")),
+        "created": len(EXAMPLE_DATA["GET /users"]),
     }
 
 
@@ -70,7 +72,7 @@ def csrf_tokens():
 
 @blueprint.get("")
 @blueprint.get("/")
-def account_requests():
+def accountreqs():
     """
     Request handler: GET /
     """
@@ -98,8 +100,59 @@ def account_requests():
     )
 
 
+@blueprint.get("/users")
+def accountreqs_users():
+    """
+    Request handler: GET /users
+    """
+
+    template_route = TEMPLATE_ROUTES["GET /users"]
+    request_info = SimpleNamespace()
+
+    example_data = EXAMPLE_DATA["GET /users"]
+
+    return server_common.render_app_template(
+        template_route, request_info=request_info, data=example_data
+    )
+
+
+@blueprint.post("/users/view")
+def accountreqs_users_view():
+    """
+    Request handler: POST /accountreqs/users/view
+    """
+    template_route = TEMPLATE_ROUTES["POST /users/view"]
+    payload = request.json
+    expected_token = make_csrf_token("POST", "/accountreqs/users/view")
+
+    is_valid, error = validate_csrf_token(payload, expected_token)
+    if not is_valid:
+        return create_handler_response(403, error=error)
+
+    user_unique_id = payload.get("user_unique_id")
+    if user_unique_id is None:
+        return create_handler_response(
+            422, error="No user specified for viewing"
+        )
+
+    user = next(
+        (
+            item
+            for item in EXAMPLE_DATA["GET /users"]
+            if item["unique_id"] == user_unique_id
+        ),
+        None,
+    )
+    if user is None:
+        return create_handler_response(404, error="Not found")
+
+    return server_common.render_app_template(
+        template_route, request_info=SimpleNamespace(), data=user
+    )
+
+
 @blueprint.post("/view")
-def view():
+def accountreqs_view():
     """
     Request handler: POST /accountreqs/view
     """

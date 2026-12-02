@@ -21,7 +21,7 @@ export class AccountRequestsApp extends AppBase {
     namespace.show_toggles(!namespace.show_toggles());
   }
 
-  summaryRequest() {
+  accountRequestsSummaryRequest() {
     const namespace = this.state.formState("account_requests");
     const requestOptions = {
       headers: {
@@ -43,6 +43,28 @@ export class AccountRequestsApp extends AppBase {
         namespace.summary_invalid_peer_contact(
           result.data.invalid_peer_contact,
         );
+      })
+      .catch(() => {
+        // ignore
+      });
+  }
+
+  createdUsersSummaryRequest() {
+    const namespace = this.state.formState("created_users");
+    const requestOptions = {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    };
+
+    this.request("/accountreqs/summary", requestOptions, namespace)
+      .then(async (resp) => {
+        const result = await resp.json();
+        if (typeof result.error === "string" && result.error) {
+          throw new Error(result.error);
+        }
+
+        namespace.summary_created(result.data.created);
       })
       .catch(() => {
         // ignore
@@ -139,7 +161,7 @@ export class AccountRequestsApp extends AppBase {
         }
 
         this.editClose();
-        await this.searchRequest();
+        await this.accountRequestsRequest();
       })
       .catch((error) => {
         console.error(error);
@@ -181,7 +203,68 @@ export class AccountRequestsApp extends AppBase {
     return false;
   }
 
-  searchRequest() {
+  userPopup(_detail, _namespace, _inputEl, uniqueId) {
+    this.closeContextMenu();
+
+    let requestOptions = {
+      method: "POST",
+      data: { user_unique_id: uniqueId },
+    };
+
+    const csrfToken = this.getCsrfToken("POST", "/accountreqs/users/view");
+    if (csrfToken) {
+      requestOptions.data.csrf_token = csrfToken.csrf_token();
+    }
+
+    const namespace = this.state.formState("user_popup");
+    return this.request("/accountreqs/users/view", requestOptions)
+      .then(async (res) => {
+        const result = await res.text();
+        namespace.viewed_user(result);
+        this.rebind(namespace, "html", "viewed_user");
+      })
+      .catch((error) => {
+        namespace.viewed_user("");
+        console.error(error);
+      });
+  }
+
+  userPopupClose() {
+    const namespace = this.state.formState("user_popup");
+    namespace.viewed_user("");
+  }
+
+  userResetTwoFactorKey() {
+    this.closeContextMenu();
+    window.alert(`User reset two-factor key not yet implemented`);
+  }
+
+  createdUsersRequest() {
+    const namespace = this.state.formState("created_users");
+
+    const requestOptions = {};
+
+    namespace.results("");
+    namespace.results_placeholder("Fetching created user accounts...");
+
+    this.request("/accountreqs/users", requestOptions, namespace)
+      .then(async (resp) => {
+        const html = await resp.text();
+        const { rowCount } = namespace.results(html);
+        namespace.count(rowCount);
+        if (rowCount === 0) {
+          namespace.results_placeholder("Found no created user accounts.");
+        } else {
+          namespace.results_placeholder("");
+          this.rebind(namespace, "html", "results");
+        }
+      })
+      .catch((error) => {
+        namespace.results_placeholder(error.message);
+      });
+  }
+
+  accountRequestsRequest() {
     const namespace = this.state.formState("account_requests");
 
     const requestOptions = {
@@ -297,8 +380,8 @@ export class AccountRequestsApp extends AppBase {
         }
 
         // update total
-        this.summaryRequest();
-        await this.searchRequest();
+        this.accountRequestsSummaryRequest();
+        await this.accountRequestsRequest();
       })
       .catch((error) => {
         console.error(error);
@@ -331,23 +414,22 @@ export class AccountRequestsApp extends AppBase {
         }
 
         // update total
-        this.summaryRequest();
-        await this.searchRequest();
+        this.accountRequestsSummaryRequest();
+        await this.accountRequestsRequest();
       })
       .catch((error) => {
         console.error(error);
       });
   }
 
-  closeAccountRequestContextMenu() {
-    if (document.activeElement instanceof HTMLElement) {
+  closeContextMenu() {
+    if (document.activeElement !== null) {
       document.activeElement.blur();
     }
   }
 
-  accountRequestView(_detail, _namespace, _inputEl, accreqID) {
-    console.log("accountRequestView", accreqID);
-    this.closeAccountRequestContextMenu();
+  accountRequestPopup(_detail, _namespace, _inputEl, accreqID) {
+    this.closeContextMenu();
 
     let requestOptions = {
       method: "POST",
@@ -359,7 +441,7 @@ export class AccountRequestsApp extends AppBase {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    const namespace = this.state.formState("view_account_request");
+    const namespace = this.state.formState("account_request_popup");
     return this.request("/accountreqs/view", requestOptions)
       .then(async (res) => {
         const result = await res.text();
@@ -372,8 +454,8 @@ export class AccountRequestsApp extends AppBase {
       });
   }
 
-  viewClose() {
-    const namespace = this.state.formState("view_account_request");
+  accountRequestPopupClose() {
+    const namespace = this.state.formState("account_request_popup");
     namespace.viewed_account_request("");
   }
 
@@ -403,8 +485,8 @@ export class AccountRequestsApp extends AppBase {
         }
 
         // update total
-        this.summaryRequest();
-        await this.searchRequest();
+        this.accountRequestsSummaryRequest();
+        await this.accountRequestsRequest();
       })
       .catch((error) => {
         console.error(error);
@@ -432,10 +514,12 @@ export class AccountRequestsApp extends AppBase {
   }
 
   onInitialize() {
-    this.summaryRequest();
+    this.accountRequestsSummaryRequest();
+    this.createdUsersSummaryRequest();
     // this is done implicitly inside _initializeAccountRequestsTable, by change
     // event handler being called when added, which may be a bug
-    // this.searchRequest("");
+    // this.accountRequestsRequest("");
+    this.createdUsersRequest();
     this._initializeSearchStateHandling();
 
     // Get the initial csrf tokens for the available operations
@@ -499,7 +583,7 @@ export class AccountRequestsApp extends AppBase {
           return;
         }
 
-        this.searchRequest();
+        this.accountRequestsRequest();
       },
     );
   }
@@ -518,6 +602,7 @@ AccountRequestsApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
 AccountRequestsApp.CONST_STATE_CHANGE_REQUESTS = [
   "method=POST&operation=/accountreqs/create_user",
   "method=POST&operation=/accountreqs/view",
+  "method=POST&operation=/accountreqs/users/view",
   "method=POST&operation=/accountreqs/fetch",
   "method=POST&operation=/accountreqs/forward",
   "method=POST&operation=/accountreqs/reject",
@@ -577,8 +662,22 @@ export const App = AccountRequestsApp;
       selected_tab_index: 1,
     },
     forms: {
-      view_account_request: {
+      created_users: {
+        count: 0,
+        summary_created: 0,
+        results: observedHtml(NO_VALUE, {
+          select: "tbody",
+          decodeHtml: (subtreeEl) => ({
+            rowCount: Array.from(subtreeEl.querySelectorAll("tr")).length,
+          }),
+        }),
+        results_placeholder: observedHtml(NO_VALUE),
+      },
+      account_request_popup: {
         viewed_account_request: observedHtml(NO_VALUE),
+      },
+      user_popup: {
+        viewed_user: observedHtml(NO_VALUE),
       },
       account_requests: {
         select_all: false,

@@ -47,9 +47,43 @@
               <li class="TabsItem">Accepted</li>
               <li class="TabsItem">Invalid peer contact</li>
             </ul>
-            <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users">
-              <h5>Created users</h5>
-              <p>Not yet implemented.</p>
+            <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users" data-bind-form="DEFINED">
+              <h5>
+                Created User Accounts (<span data-bind-observe="count"></span> of <span data-bind-observe="summary_created"></span>)
+                <span
+                  class="tooltip-button"
+                  data-bind-onfocus="tooltipShow"
+                  data-bind-onfocusout="tooltipHide"
+                  tabindex="0"
+                >
+                  <i>&quest;</i>
+                  <div class="MiguxTooltip" style="display: none">
+                    The number of <strong>current visible</strong> user accounts out of the
+                    <strong>total number</strong> of user accounts.
+                  </div>
+                </span>
+              </h5>
+
+              <table class="migux-table migux-table--striped fields-table" id="created_users_table">
+                <thead>
+                  <tr>
+                    <th>Full name</th>
+                    <th>Email</th>
+                    <th>Organization</th>
+                    <th>Country</th>
+                    <th>Created at</th>
+                    <th>Expires at</th>
+                    <th>Comment</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-bind-observe-html="results" data-bind-array="results_rows" data-bind-array-each="tr"></tbody>
+              </table>
+              <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
+              <div class="tab-actions">
+                <span class="tab-actions__grabheight"></span>
+                <span class="tab-actions__error"></span>
+              </div>
             </form>
             <form class="TabsPanel account_requests" id="account_requests" data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index" name="account_requests" data-bind-form="DEFINED">
               <h5>
@@ -84,7 +118,7 @@
                   </span>
                   <input type="text" class="form-control" id="account_requests_query" name="query"
                     placeholder="Type to search..." data-bind-observe="search_query"
-                    data-bind-onenter="searchRequest" />
+                    data-bind-onenter="accountRequestsRequest" />
                 </span>
               </div>
               <table class="migux-table migux-table--striped fields-table" id="account_requests_table">
@@ -142,8 +176,12 @@
     </div>
   </div>
 
-  <form name="view_account_request" data-bind-form="DEFINED">
+  <form name="account_request_popup" data-bind-form="DEFINED">
     <div data-bind-observe-html="viewed_account_request"></div>
+  </form>
+
+  <form name="user_popup" data-bind-form="DEFINED">
+    <div data-bind-observe-html="viewed_user"></div>
   </form>
 
   <div class="modal fade show" data-bind-show="edit_account_request_show">
