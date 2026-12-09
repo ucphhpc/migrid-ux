@@ -1,0 +1,502 @@
+@charset "UTF-8";
+.PeersApp .migux-popup-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  z-index: 1100;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+.PeersApp .migux-popup-container-content {
+  background-color: white;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  overflow: hidden;
+}
+.PeersApp .migux-popup-container-header {
+  padding: 1.5rem 1.5rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  text-align: unset;
+}
+.PeersApp .migux-popup-container-header .migux-popup-container-title {
+  margin: 0;
+}
+.PeersApp .migux-popup-container-body {
+  padding: 0.5rem 1.5rem;
+  text-align: center;
+}
+.PeersApp .migux-popup-container-footer {
+  padding: 0.5rem 1.5rem 1.5rem;
+  text-align: center;
+}
+.PeersApp .migux-popup-container-footer .popup-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+@media (min-width: 992px) {
+  .PeersApp .modal .modal-dialog {
+    min-height: 800px;
+  }
+}
+.PeersApp .modal {
+  --mig-ux-header-margin: 1.5rem;
+}
+.PeersApp .modal .modal-header {
+  display: flex;
+  flex-grow: 0;
+  flex-direction: column;
+}
+.PeersApp .modal .modal-title {
+  display: flex;
+  flex-grow: 0;
+  width: 95%;
+  justify-content: space-between;
+  margin-top: var(--mig-ux-header-margin);
+}
+.PeersApp .modal .modal-subtitle {
+  margin-top: 0.5rem;
+  width: 95%;
+  font-size: 1rem;
+  color: var(--bs-secondary-color);
+  line-height: 1.5;
+}
+.PeersApp .modal .modal-footer {
+  flex-grow: 0;
+}
+.PeersApp .modal .modal-content {
+  height: 100%;
+}
+.PeersApp .modal .modal-body {
+  /*min-height: 500px;*/
+  flex-grow: 1;
+  /*myself*/
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 992px) {
+  .PeersApp .modal .modal-body {
+    padding-top: 0;
+  }
+}
+.PeersApp .modal .modal-body .Tabs {
+  justify-content: right;
+}
+.PeersApp .modal .modal-body .tab-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.PeersApp .modal .modal-body .tab-content > .active {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.PeersApp {
+  /*
+  # --- BEGIN_HEADER ---
+  #
+  # Tabs.scss - dual licensed source code file
+  # Copyright (C) 2025 - 2026  SCIENCE HPC Center at UCPH
+  #
+  # This file is part of MiGrid-UX.
+  #
+  # MiGrid-UX is free software: you can redistribute it and/or modify it under
+  # the terms of either
+  # the MIT License (LICENSES/LICENSE.MIT or https://opensource.org/licenses/MIT)
+  # OR
+  # the GNU General Public License version 2 (LICENSES/LICENSE.GPLv2 or
+  # https://opensource.org/license/gpl-2.0) or any later version
+  # at your option. The MiGrid-UX files may NOT be copied, modified, or
+  # distributed except according to those terms.
+  #
+  # --- END_HEADER ---
+  */
+}
+.PeersApp .Tabs {
+  --bs-nav-tabs-border-width: var(--bs-border-width);
+  --bs-nav-tabs-border-color: var(--bs-border-color);
+  --bs-nav-tabs-border-radius: var(--bs-border-radius);
+  --bs-nav-tabs-link-hover-border-color: var(--bs-secondary-bg)
+    var(--bs-secondary-bg) var(--bs-border-color);
+  --bs-nav-tabs-link-active-color: var(--bs-emphasis-color);
+  --bs-nav-tabs-link-active-bg: var(--bs-body-bg);
+  --bs-nav-tabs-link-active-border-color: var(--bs-border-color)
+    var(--bs-border-color) var(--bs-body-bg);
+  border-bottom: var(--bs-nav-tabs-border-width) solid var(--bs-nav-tabs-border-color);
+  --bs-nav-link-padding-x: 1rem;
+  --bs-nav-link-padding-y: 0.5rem;
+  --bs-nav-link-font-weight: ;
+  --bs-nav-link-color: var(--bs-link-color);
+  --bs-nav-link-hover-color: var(--bs-link-hover-color);
+  --bs-nav-link-disabled-color: var(--bs-secondary-color);
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+  cursor: pointer;
+}
+@media (max-width: 992px) {
+  .PeersApp .Tabs {
+    display: block;
+  }
+}
+.PeersApp .Tabs .TabsItem {
+  border: var(--bs-nav-tabs-border-width) solid transparent;
+  display: block;
+  margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
+  padding: var(--bs-nav-link-padding-y) var(--bs-nav-link-padding-x);
+  font-size: var(--bs-nav-link-font-size);
+  font-weight: var(--bs-nav-link-font-weight);
+  color: var(--bs-nav-link-color);
+  text-decoration: none;
+  background: none;
+  border-top-width: var(--bs-nav-tabs-border-width);
+  border-left-width: var(--bs-nav-tabs-border-width);
+  border-right-width: var(--bs-nav-tabs-border-width);
+  border-top-left-radius: var(--bs-nav-tabs-border-radius);
+  border-top-right-radius: var(--bs-nav-tabs-border-radius);
+  border-color: transparent;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+.PeersApp .Tabs .TabsItem--active {
+  color: var(--bs-nav-tabs-link-active-color);
+  background-color: var(--bs-nav-tabs-link-active-bg);
+  border-bottom-color: transparent;
+  border-color: var(--bs-nav-tabs-link-active-border-color);
+}
+.PeersApp .Tabs .TabsItem:hover, .PeersApp .Tabs .TabsItem--active {
+  border-color: var(--bs-nav-tabs-link-hover-border-color);
+}
+@media (max-width: 992px) {
+  .PeersApp .Tabs .TabsItem {
+    border-radius: 0;
+  }
+  .PeersApp .Tabs .TabsItem:first-child {
+    border-top: 0;
+  }
+}
+.PeersApp .TabsPanel {
+  display: none;
+}
+.PeersApp .TabsPanel--active {
+  display: flex;
+  flex-direction: column;
+}
+.PeersApp .MiguxTooltip {
+  --tooltip-width: 300px;
+  position: absolute;
+  width: var(--tooltip-width);
+  z-index: 99;
+  border: 1px dotted black;
+  background-color: var(--bs-gray-200);
+  border-radius: 0.5rem;
+  padding: 5px;
+  font-size: 1rem;
+  text-align: justify;
+}
+.PeersApp .tooltip-button {
+  display: inline-flex;
+  position: relative;
+  height: 1.25rem;
+  width: 1.25rem;
+  cursor: pointer;
+}
+.PeersApp .tooltip-button i {
+  display: inline-flex;
+  justify-content: center;
+  font-size: 0.9rem;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid black;
+  border-radius: 50%;
+}
+.PeersApp .tooltip-button .MiguxTooltip {
+  position: absolute;
+  top: -50%;
+  left: calc(100% + 2px);
+}
+.PeersApp form {
+  --mig-ux-field-margin: 0.5rem;
+}
+.PeersApp form .form-label {
+  margin-bottom: var(--mig-ux-field-margin);
+}
+.PeersApp form .form-label__error {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-bottom: 2em;
+}
+.PeersApp form .form-label__error p {
+  display: flex;
+  justify-content: center;
+  width: 90%;
+  z-index: 1;
+  position: absolute;
+  background-color: var(--bs-warning);
+  border: var(--bs-border-width) solid var(--bs-warning);
+  border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+  margin-bottom: 0;
+}
+.PeersApp form .form-label__error--compensate p {
+  top: calc(-1 * var(--mig-ux-field-margin));
+}
+.PeersApp form .form-label {
+  /***
+    nested form fields
+    */
+}
+.PeersApp form .form-label input,
+.PeersApp form .form-label select {
+  width: calc(100% - 2 * var(--mig-ux-field-margin));
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-top: var(--mig-ux-field-margin);
+  /* align as are adjacent fields */
+}
+.PeersApp form {
+  /***
+    form fields adacent to a form label
+    */
+}
+.PeersApp form .form-label + input,
+.PeersApp form .form-label + select {
+  width: calc(100% - 2 * var(--mig-ux-field-margin));
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-bottom: var(--mig-ux-field-margin);
+  /* consistent gap between fields */
+}
+.PeersApp .fakelink {
+  display: inline-block;
+  position: relative;
+  height: 1.25rem;
+  width: 1.25rem;
+  cursor: pointer;
+}
+.PeersApp .fakelink i {
+  display: inline-flex;
+  justify-content: center;
+  font-size: 0.9rem;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid black;
+  border-radius: 50%;
+}
+.PeersApp .fakelink .MiguxTooltip {
+  position: absolute;
+  top: -50%;
+  left: calc(100% + 2px);
+}
+.PeersApp {
+  --mig-ux-field-margin: 0.5rem;
+}
+.PeersApp .form-label {
+  margin-bottom: var(--mig-ux-field-margin);
+}
+.PeersApp .form-label__error {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-bottom: 2em;
+}
+.PeersApp .form-label__error p {
+  display: flex;
+  justify-content: center;
+  width: 90%;
+  z-index: 1;
+  position: absolute;
+  background-color: var(--bs-warning);
+  border: var(--bs-border-width) solid var(--bs-warning);
+  border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+  margin-bottom: 0;
+}
+.PeersApp .form-label__error--compensate p {
+  top: calc(-1 * var(--mig-ux-field-margin));
+}
+.PeersApp .form-label {
+  /***
+    nested form fields
+    */
+}
+.PeersApp .form-label input,
+.PeersApp .form-label select {
+  width: calc(100% - 2 * var(--mig-ux-field-margin));
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-top: var(--mig-ux-field-margin); /* align as are adjacent fields */
+}
+.PeersApp {
+  /***
+    form fields adacent to a form label
+    */
+}
+.PeersApp .form-label + input,
+.PeersApp .form-label + select {
+  width: calc(100% - 2 * var(--mig-ux-field-margin));
+  margin-left: var(--mig-ux-field-margin);
+  margin-right: var(--mig-ux-field-margin);
+  margin-bottom: var(--mig-ux-field-margin); /* consistent gap between fields */
+}
+.PeersApp [data-bind-observe-html=results_placeholder] {
+  flex-grow: 1; /* fill the height */
+  width: 100%;
+  align-content: center;
+  text-align: center;
+}
+.PeersApp form {
+  padding-top: 16px;
+}
+.PeersApp .settings-aid {
+  position: relative;
+}
+.PeersApp .settings-aid_button {
+  cursor: pointer;
+}
+.PeersApp .settings-aid_button::before {
+  content: "⚙";
+}
+.PeersApp .settings-aid_toggles {
+  height: 160px;
+  width: 120px;
+  background-color: white;
+  border: 1px solid black;
+  z-index: 6;
+  position: absolute;
+  right: 30px;
+  top: -50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: left;
+  padding: 5px;
+}
+.PeersApp .settings-aid_toggles label {
+  font-size: 12px;
+}
+.PeersApp .settings-aid_toggles input {
+  margin-right: 3px;
+}
+.PeersApp form.peers_accepted h5 {
+  padding-bottom: 24px;
+}
+.PeersApp form.peers_accepted .col-settings {
+  box-sizing: border-box;
+  width: 30px;
+}
+.PeersApp form.peers_accepted .sel-edit {
+  cursor: pointer;
+  display: block;
+  transform: rotate(135deg);
+}
+.PeersApp form.peers_accepted .sel-edit::before {
+  content: "✏";
+}
+.PeersApp form.peers_requested h5 {
+  padding-bottom: 24px;
+}
+.PeersApp form.peers_requested .col-settings {
+  box-sizing: border-box;
+  width: 30px;
+}
+.PeersApp form.peers_import {
+  height: initial;
+}
+.PeersApp form.peers_import .peers_import_container {
+  grid-row: 1/4;
+  grid-column: 2/3;
+}
+.PeersApp form.peers_import .peers_import_container pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.PeersApp form.peers_import textarea.peers_import_content {
+  width: 100%;
+}
+.PeersApp {
+  /***
+    generic styles
+    */
+}
+.PeersApp .tab-actions {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: right;
+}
+.PeersApp .tab-actions__grabheight {
+  flex-grow: 1;
+}
+.PeersApp .tab-actions__error {
+  width: 100%;
+  text-align: center;
+  margin: 0.25em;
+}
+.PeersApp .tab-actions__controls {
+  display: flex;
+}
+.PeersApp .tab-actions__controls > :not(:last-child) {
+  margin-right: 1em;
+}
+.PeersApp .tab-actions__controls .form-switch {
+  display: flex;
+  align-items: center;
+  gap: 3em;
+}
+.PeersApp .fields-grid {
+  margin-top: 1em;
+  display: grid;
+  grid-template-columns: 50% 50%;
+}
+.PeersApp .fields-grid .form-label {
+  width: 100%;
+}
+@media (max-width: 992px) {
+  .PeersApp .fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.PeersApp .fields-horizontal {
+  --gutter-x: 1.5rem;
+  --gutter-y: 1.5rem;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.PeersApp .fields-horizontal > * {
+  flex-grow: 1;
+  margin-top: calc(-1 * var(--gutter-y));
+}
+@media (max-width: 992px) {
+  .PeersApp .fields-horizontal {
+    flex-direction: column;
+  }
+  .PeersApp .fields-horizontal .form-label {
+    margin-bottom: calc(3 * var(--mig-ux-field-margin));
+  }
+}
+@media (max-width: 992px) {
+  .PeersApp .fields-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/*# sourceMappingURL=peers.css.map */
