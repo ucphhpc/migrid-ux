@@ -94,12 +94,12 @@ export class AccountRequestsApp extends AppBase {
     const namespace = this.state.namespace("__app__");
 
     const editNamespace = this.state.formState("edit_account_request");
-    const accreq_id = entry.account_request_id();
+    const accreq_id = entry.accreq_id();
 
     const requestOptions = {
       method: "POST",
       data: {
-        account_request_id: accreq_id,
+        accreq_id: accreq_id,
       },
     };
 
@@ -116,7 +116,7 @@ export class AccountRequestsApp extends AppBase {
         }
         const data = result.data;
 
-        editNamespace.account_request_id(accreq_id);
+        editNamespace.accreq_id(accreq_id);
         editNamespace.full_name(data.full_name);
         editNamespace.full_name_error("");
         editNamespace.email(data.email);
@@ -143,7 +143,7 @@ export class AccountRequestsApp extends AppBase {
     let requestOptions = {
       method: "POST",
       data: {
-        account_request_id: editNamespace.account_request_id(),
+        accreq_id: editNamespace.accreq_id(),
         ...this.editData(),
       },
     };
@@ -310,7 +310,7 @@ export class AccountRequestsApp extends AppBase {
     const selected = [];
     for (const entry of resultsRows) {
       if (entry.selected()) {
-        selected.push(entry.account_request_id());
+        selected.push(entry.accreq_id());
       }
     }
     return selected;
@@ -357,14 +357,14 @@ export class AccountRequestsApp extends AppBase {
 
   forwardRequest() {
     const namespace = this.state.formState("account_requests");
-    const account_request_ids = this.getSelectedAccountRequestIDs(namespace);
-    if (account_request_ids.length === 0) {
+    const accreq_ids = this.getSelectedAccountRequestIDs(namespace);
+    if (accreq_ids.length === 0) {
       return;
     }
 
     let requestOptions = {
       method: "POST",
-      data: { account_request_ids: account_request_ids },
+      data: { accreq_ids: accreq_ids },
     };
     const csrfToken = this.getCsrfToken("POST", "/accountreqs/forward");
     if (csrfToken) {
@@ -390,14 +390,14 @@ export class AccountRequestsApp extends AppBase {
 
   createUserRequest() {
     const namespace = this.state.formState("account_requests");
-    const account_request_ids = this.getSelectedAccountRequestIDs(namespace);
-    if (account_request_ids.length === 0) {
+    const accreq_ids = this.getSelectedAccountRequestIDs(namespace);
+    if (accreq_ids.length === 0) {
       return;
     }
 
     let requestOptions = {
       method: "POST",
-      data: { account_request_ids: account_request_ids },
+      data: { accreq_ids: accreq_ids },
     };
 
     const csrfToken = this.getCsrfToken("POST", "/accountreqs/create_user");
@@ -433,7 +433,7 @@ export class AccountRequestsApp extends AppBase {
 
     let requestOptions = {
       method: "POST",
-      data: { account_request_id: accreqID },
+      data: { accreq_id: accreqID },
     };
 
     const csrfToken = this.getCsrfToken("POST", "/accountreqs/view");
@@ -461,15 +461,15 @@ export class AccountRequestsApp extends AppBase {
 
   rejectRequest() {
     const namespace = this.state.formState("account_requests");
-    const account_request_ids_to_remove =
+    const accreq_ids_to_remove =
       this.getSelectedAccountRequestIDs(namespace);
-    if (account_request_ids_to_remove.length === 0) {
+    if (accreq_ids_to_remove.length === 0) {
       return;
     }
 
     let requestOptions = {
       method: "POST",
-      data: { account_request_ids: account_request_ids_to_remove },
+      data: { accreq_ids: accreq_ids_to_remove },
     };
 
     const csrfToken = this.getCsrfToken("POST", "/accountreqs/reject");
@@ -713,14 +713,14 @@ export const App = AccountRequestsApp;
         }),
         results_rows: observedArray(NO_VALUE, {
           definition: {
-            account_request_id: NO_VALUE,
+            accreq_id: NO_VALUE,
             selected: false,
           },
         }),
         results_placeholder: observedHtml(NO_VALUE),
       },
       edit_account_request: {
-        account_request_id: null,
+        accreq_id: null,
 
         full_name: "",
         full_name_error: "",

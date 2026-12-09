@@ -578,7 +578,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp11111111']",
+            "[name='accreq_id'][value='tmp11111111']",
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -598,7 +598,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/forward",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -631,7 +631,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp11111111']",
+            "[name='accreq_id'][value='tmp11111111']",
             1000,
           );
           const selCell = idSelEl.parentElement;
@@ -652,7 +652,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp11111111"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -749,7 +749,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp22222222']",
+            "[name='accreq_id'][value='tmp22222222']",
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -769,7 +769,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp22222222"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp22222222"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -865,7 +865,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp33333333']",
+            "[name='accreq_id'][value='tmp33333333']",
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -885,7 +885,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp33333333"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -918,7 +918,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp33333333']",
+            "[name='accreq_id'][value='tmp33333333']",
           );
           const selCell = idSelEl.parentElement;
           const selEl = selCell.querySelector("input[type='checkbox']");
@@ -938,7 +938,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/create_user",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp33333333"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -1035,7 +1035,7 @@ describe("apps/accountreqs", function () {
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
-            "[name='account_request_id'][value='tmp44444444']",
+            "[name='accreq_id'][value='tmp44444444']",
             1000,
           );
           const selCell = idSelEl.parentElement;
@@ -1056,7 +1056,7 @@ describe("apps/accountreqs", function () {
             "/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ account_request_ids: ["tmp44444444"] }),
+              body: JSON.stringify({ accreq_ids: ["tmp44444444"] }),
               headers: { "Content-Type": "application/json" },
             },
           ]);

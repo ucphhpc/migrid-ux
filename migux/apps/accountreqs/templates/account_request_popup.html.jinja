@@ -15,7 +15,7 @@
         </div>
         <div class="modal-body view">
           <div><strong>Account request ID:</strong></div>
-          <div><span>{{account_request.account_request_id}}</span></div>
+          <div><span>{{account_request.accreq_id}}</span></div>
           <div><strong>Comment:</strong></div>
           <div><span>{{account_request.comment}}</span></div>
           <div><strong>Country:</strong></div>
@@ -44,8 +44,6 @@
           <div><span>{{account_request.peers_full_name}}</span></div>
           <div><strong>Peer's E-mail:</strong></div>
           <div><span>{{account_request.peers_email}}</span></div>
-          <div><strong>State:</strong></div>
-          <div><span>{{account_request.account_request_state}}</span></div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-light" data-bind-onclick="accountRequestPopupClose" type="button">

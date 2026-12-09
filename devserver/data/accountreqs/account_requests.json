@@ -1,6 +1,6 @@
 [
   {
-    "account_request_id": "tmp11111111",
+    "accreq_id": "tmp11111111",
     "comment": "an account request with the email requested@example.com",
     "country": "DK",
     "created": 1727434813.0792377,
@@ -15,10 +15,10 @@
     "state": "NA",
     "peers_full_name": "Peer Contact A",
     "peers_email": "peercontacta@ku.dk",
-    "account_request_state": "requested"
+    "__account_request_state__": "requested"
   },
   {
-    "account_request_id": "tmp22222222",
+    "accreq_id": "tmp22222222",
     "comment": "pending@example.com",
     "country": "DK",
     "created": 1727434813.0792377,
@@ -33,10 +33,10 @@
     "state": "NA",
     "peers_full_name": "Peer Contact A",
     "peers_email": "peercontacta@ku.dk",
-    "account_request_state": "pending"
+    "__account_request_state__": "pending"
   },
   {
-    "account_request_id": "tmp33333333",
+    "accreq_id": "tmp33333333",
     "comment": "accepted@example.com",
     "country": "DK",
     "created": 1727434813.0792377,
@@ -51,10 +51,10 @@
     "state": "NA",
     "peers_full_name": "Peer Contact B",
     "peers_email": "peercontactb@ku.dk",
-    "account_request_state": "accepted"
+    "__account_request_state__": "accepted"
   },
   {
-    "account_request_id": "tmp44444444",
+    "accreq_id": "tmp44444444",
     "comment": "invalid_peer_contact@example.com",
     "country": "DK",
     "created": 1727434813.0792377,
@@ -69,6 +69,6 @@
     "state": "NA",
     "peers_full_name": "Invalid Peer Contact",
     "peers_email": "invalid_peer_contact@ku.dk",
-    "account_request_state": "invalid_peer_contact"
+    "__account_request_state__": "invalid_peer_contact"
   }
 ]

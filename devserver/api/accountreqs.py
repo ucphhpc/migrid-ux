@@ -33,7 +33,7 @@ def _accountreqs_of_state(state: str) -> list[dict[str, Any]]:
     return [
         entry
         for entry in EXAMPLE_DATA["GET /"]
-        if entry["account_request_state"] == state
+        if entry["__account_request_state__"] == state
     ]
 
 
@@ -164,7 +164,7 @@ def accountreqs_view():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_id = payload.get("account_request_id")
+    accreq_id = payload.get("accreq_id")
     if accreq_id is None:
         return create_handler_response(
             422, error="No account request specified for viewing"
@@ -174,7 +174,7 @@ def accountreqs_view():
         (
             item
             for item in EXAMPLE_DATA["GET /"]
-            if item["account_request_id"] == accreq_id
+            if item["accreq_id"] == accreq_id
         ),
         None,
     )
@@ -198,7 +198,7 @@ def reject():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_ids_to_reject = payload.get("account_request_ids", [])
+    accreq_ids_to_reject = payload.get("accreq_ids", [])
     if not accreq_ids_to_reject:
         return create_handler_response(
             422, error="No account requests selected for rejecting"
@@ -211,7 +211,7 @@ def reject():
             (
                 entry
                 for entry in EXAMPLE_DATA["GET /"]
-                if entry["account_request_id"] == accreq_id
+                if entry["accreq_id"] == accreq_id
             ),
             None,
         )
@@ -225,7 +225,7 @@ def reject():
     EXAMPLE_DATA["GET /"] = [
         entry
         for entry in EXAMPLE_DATA["GET /"]
-        if entry["account_request_id"] not in successes
+        if entry["accreq_id"] not in successes
     ]
 
     return create_handler_response(
@@ -246,7 +246,7 @@ def forward():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_ids_to_forward = payload.get("account_request_ids", [])
+    accreq_ids_to_forward = payload.get("accreq_ids", [])
     if not accreq_ids_to_forward:
         return create_handler_response(
             422, error="No account requests selected for forwarding"
@@ -259,7 +259,7 @@ def forward():
             (
                 entry
                 for entry in EXAMPLE_DATA["GET /"]
-                if entry["account_request_id"] == accreq_id
+                if entry["accreq_id"] == accreq_id
             ),
             None,
         )
@@ -267,16 +267,16 @@ def forward():
             errors[accreq_id].append("account request not found")
             continue
 
-        if accreq["account_request_state"] != "requested":
+        if accreq["__account_request_state__"] != "requested":
             errors[accreq_id].append(
                 "account request is in state {!r}, only 'requested' "
                 "account requests can be forwarded".format(
-                    accreq["account_request_state"]
+                    accreq["__account_request_state__"]
                 )
             )
             continue
 
-        accreq["account_request_state"] = "pending"
+        accreq["__account_request_state__"] = "pending"
         successes.append(accreq_id)
 
     return create_handler_response(
@@ -297,7 +297,7 @@ def create_user():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_ids = payload.get("account_request_ids", [])
+    accreq_ids = payload.get("accreq_ids", [])
     if not accreq_ids:
         return create_handler_response(
             422, error="No account requests selected for user creation"
@@ -310,7 +310,7 @@ def create_user():
             (
                 entry
                 for entry in EXAMPLE_DATA["GET /"]
-                if entry["account_request_id"] == accreq_id
+                if entry["accreq_id"] == accreq_id
             ),
             None,
         )
@@ -318,11 +318,11 @@ def create_user():
             errors[accreq_id].append("account request not found")
             continue
 
-        if accreq["account_request_state"] != "accepted":
+        if accreq["__account_request_state__"] != "accepted":
             errors[accreq_id].append(
                 "account request is in state {!r}, only 'accepted' "
                 "account requests can be forwarded".format(
-                    accreq["account_request_state"]
+                    accreq["__account_request_state__"]
                 )
             )
             continue
@@ -333,7 +333,7 @@ def create_user():
     EXAMPLE_DATA["GET /"] = [
         accreq
         for accreq in EXAMPLE_DATA["GET /"]
-        if accreq["account_request_id"] not in successes
+        if accreq["accreq_id"] not in successes
     ]
 
     return create_handler_response(
@@ -354,7 +354,7 @@ def fetch():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_id = payload.get("account_request_id")
+    accreq_id = payload.get("accreq_id")
     if accreq_id is None:
         return create_handler_response(422, error="No account request selected")
 
@@ -362,7 +362,7 @@ def fetch():
         (
             entry
             for entry in EXAMPLE_DATA["GET /"]
-            if entry["account_request_id"] == accreq_id
+            if entry["accreq_id"] == accreq_id
         ),
         None,
     )
@@ -385,7 +385,7 @@ def save():
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    accreq_id = payload.get("account_request_id")
+    accreq_id = payload.get("accreq_id")
     if accreq_id is None:
         return create_handler_response(422, error="No account request selected")
 
@@ -406,7 +406,7 @@ def save():
         (
             entry
             for entry in EXAMPLE_DATA["GET /"]
-            if entry["account_request_id"] == accreq_id
+            if entry["accreq_id"] == accreq_id
         ),
         None,
     )
