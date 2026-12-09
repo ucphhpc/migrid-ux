@@ -404,7 +404,7 @@ describe("apps/accountreqs", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(3).args, [
-          "/accountreqs/?query=&state=requested",
+          "/accountreqs/table?query=&state=requested",
           { method: "GET" },
         ]);
       });
@@ -517,7 +517,7 @@ describe("apps/accountreqs", function () {
 
         it("searches requested account requests", () => {
           assertEqual(fetch.getCall(3).args, [
-            "/accountreqs/?query=&state=requested",
+            "/accountreqs/table?query=&state=requested",
             { method: "GET" },
           ]);
         });
@@ -685,7 +685,7 @@ describe("apps/accountreqs", function () {
 
         it("searches pending account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/?query=&state=pending",
+            "/accountreqs/table?query=&state=pending",
             { method: "GET" },
           ]);
         });
@@ -801,7 +801,7 @@ describe("apps/accountreqs", function () {
 
         it("searches accepted account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/?query=&state=accepted",
+            "/accountreqs/table?query=&state=accepted",
             { method: "GET" },
           ]);
         });
@@ -971,7 +971,7 @@ describe("apps/accountreqs", function () {
 
         it("searches invalid_peer_contact account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/?query=&state=invalid_peer_contact",
+            "/accountreqs/table?query=&state=invalid_peer_contact",
             { method: "GET" },
           ]);
         });

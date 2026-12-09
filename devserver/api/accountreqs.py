@@ -18,7 +18,7 @@ from devserver.common import (
 from migux.apps.accountreqs import TEMPLATE_FOLDER, TEMPLATE_ROUTES
 
 EXAMPLE_DATA = {
-    "GET /": server_common.import_example_data(
+    "GET /table": server_common.import_example_data(
         "accountreqs/account_requests.json"
     ),
     "GET /users": server_common.import_example_data("accountreqs/users.json"),
@@ -32,7 +32,7 @@ def _accountreqs_of_state(state: str) -> list[dict[str, Any]]:
     """Filters the example data for account requests of a given state."""
     return [
         entry
-        for entry in EXAMPLE_DATA["GET /"]
+        for entry in EXAMPLE_DATA["GET /table"]
         if entry["__account_request_state__"] == state
     ]
 
@@ -44,7 +44,7 @@ def summary():
     """
 
     return {
-        "total": len(EXAMPLE_DATA["GET /"]),
+        "total": len(EXAMPLE_DATA["GET /table"]),
         "invalid_peer_contact": len(
             _accountreqs_of_state("invalid_peer_contact")
         ),
@@ -70,14 +70,13 @@ def csrf_tokens():
     )
 
 
-@blueprint.get("")
-@blueprint.get("/")
-def accountreqs():
+@blueprint.get("/table")
+def accountreqs_table():
     """
-    Request handler: GET /
+    Request handler: GET /table
     """
 
-    template_route = TEMPLATE_ROUTES["GET /"]
+    template_route = TEMPLATE_ROUTES["GET /table"]
     request_info = SimpleNamespace(
         args={
             "query": request.values.get("query"),
@@ -86,7 +85,7 @@ def accountreqs():
     )
 
     query = request.values.get("query", "").lower()
-    example_data = EXAMPLE_DATA["GET /"]
+    example_data = EXAMPLE_DATA["GET /table"]
     if state := request.values.get("state"):
         example_data = _accountreqs_of_state(state)
 
@@ -173,7 +172,7 @@ def accountreqs_view():
     accreq = next(
         (
             item
-            for item in EXAMPLE_DATA["GET /"]
+            for item in EXAMPLE_DATA["GET /table"]
             if item["accreq_id"] == accreq_id
         ),
         None,
@@ -210,7 +209,7 @@ def reject():
         accreq = next(
             (
                 entry
-                for entry in EXAMPLE_DATA["GET /"]
+                for entry in EXAMPLE_DATA["GET /table"]
                 if entry["accreq_id"] == accreq_id
             ),
             None,
@@ -222,9 +221,9 @@ def reject():
         successes.append(accreq_id)
 
     # remove from exampel data
-    EXAMPLE_DATA["GET /"] = [
+    EXAMPLE_DATA["GET /table"] = [
         entry
-        for entry in EXAMPLE_DATA["GET /"]
+        for entry in EXAMPLE_DATA["GET /table"]
         if entry["accreq_id"] not in successes
     ]
 
@@ -258,7 +257,7 @@ def forward():
         accreq = next(
             (
                 entry
-                for entry in EXAMPLE_DATA["GET /"]
+                for entry in EXAMPLE_DATA["GET /table"]
                 if entry["accreq_id"] == accreq_id
             ),
             None,
@@ -309,7 +308,7 @@ def create_user():
         accreq = next(
             (
                 entry
-                for entry in EXAMPLE_DATA["GET /"]
+                for entry in EXAMPLE_DATA["GET /table"]
                 if entry["accreq_id"] == accreq_id
             ),
             None,
@@ -330,9 +329,9 @@ def create_user():
         successes.append(accreq_id)
 
     # remove account request for created user
-    EXAMPLE_DATA["GET /"] = [
+    EXAMPLE_DATA["GET /table"] = [
         accreq
-        for accreq in EXAMPLE_DATA["GET /"]
+        for accreq in EXAMPLE_DATA["GET /table"]
         if accreq["accreq_id"] not in successes
     ]
 
@@ -361,7 +360,7 @@ def fetch():
     accreq = next(
         (
             entry
-            for entry in EXAMPLE_DATA["GET /"]
+            for entry in EXAMPLE_DATA["GET /table"]
             if entry["accreq_id"] == accreq_id
         ),
         None,
@@ -405,7 +404,7 @@ def save():
     accreq = next(
         (
             entry
-            for entry in EXAMPLE_DATA["GET /"]
+            for entry in EXAMPLE_DATA["GET /table"]
             if entry["accreq_id"] == accreq_id
         ),
         None,

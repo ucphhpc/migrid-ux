@@ -277,7 +277,7 @@ export class AccountRequestsApp extends AppBase {
     namespace.results("");
     namespace.results_placeholder("Fetching account requests...");
 
-    this.request("/accountreqs/", requestOptions, namespace)
+    this.request("/accountreqs/table", requestOptions, namespace)
       .then(async (resp) => {
         const html = await resp.text();
         const { rowCount, resultRows } = namespace.results(html);
