@@ -118,9 +118,9 @@ def accountreqs_users():
 @blueprint.get("/users/view")
 def accountreqs_users_view():
     """
-    Request handler: POST /accountreqs/users/view
+    Request handler: GET /accountreqs/users/view
     """
-    template_route = TEMPLATE_ROUTES["POST /users/view"]
+    template_route = TEMPLATE_ROUTES["GET /users/view"]
     user_unique_id = request.args.get("user_unique_id")
     if user_unique_id is None:
         return create_handler_response(

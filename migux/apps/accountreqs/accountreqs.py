@@ -81,7 +81,7 @@ TEMPLATE_FOLDER = os.path.join(os.path.dirname(__file__), "templates")
 TEMPLATE_ROUTES = {
     "GET /table": {"generate_args": list_account_requests},
     "GET /users": {"generate_args": list_users},
-    "POST /users/view": {"generate_args": user_popup},
+    "GET /users/view": {"generate_args": user_popup},
     "GET /csrf_tokens": {"generate_args": list_csrf_tokens},
     "GET /view": {"generate_args": account_request_popup},
 }
