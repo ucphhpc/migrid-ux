@@ -83,5 +83,5 @@ TEMPLATE_ROUTES = {
     "GET /users": {"generate_args": list_users},
     "POST /users/view": {"generate_args": user_popup},
     "GET /csrf_tokens": {"generate_args": list_csrf_tokens},
-    "POST /view": {"generate_args": account_request_popup},
+    "GET /view": {"generate_args": account_request_popup},
 }

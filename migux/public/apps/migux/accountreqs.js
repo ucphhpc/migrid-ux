@@ -432,14 +432,9 @@ export class AccountRequestsApp extends AppBase {
     this.closeContextMenu();
 
     let requestOptions = {
-      method: "POST",
-      data: { accreq_id: accreqID },
+      method: "GET",
+      query: { accreq_id: accreqID },
     };
-
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/view");
-    if (csrfToken) {
-      requestOptions.data.csrf_token = csrfToken.csrf_token();
-    }
 
     const namespace = this.state.formState("account_request_popup");
     return this.request("/accountreqs/view", requestOptions)
