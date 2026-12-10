@@ -12,7 +12,7 @@ function _someTruthyValue(arrayOfValues) {
   return arrayOfValues.some((value) => !!value);
 }
 
-export class AccountRequestsApp extends AppBase {
+export class AdminApp extends AppBase {
   constructor(state, options) {
     super(state, options);
   }
@@ -29,7 +29,7 @@ export class AccountRequestsApp extends AppBase {
       },
     };
 
-    this.request("/accountreqs/summary", requestOptions, namespace)
+    this.request("/admin/accountreqs/summary", requestOptions, namespace)
       .then(async (resp) => {
         const result = await resp.json();
         if (typeof result.error === "string" && result.error) {
@@ -57,14 +57,14 @@ export class AccountRequestsApp extends AppBase {
       },
     };
 
-    this.request("/accountreqs/summary", requestOptions, namespace)
+    this.request("/admin/users/summary", requestOptions, namespace)
       .then(async (resp) => {
         const result = await resp.json();
         if (typeof result.error === "string" && result.error) {
           throw new Error(result.error);
         }
 
-        namespace.summary_created(result.data.created);
+        namespace.summary_total(result.data.total);
       })
       .catch(() => {
         // ignore
@@ -103,12 +103,12 @@ export class AccountRequestsApp extends AppBase {
       },
     };
 
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/fetch");
+    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/fetch");
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    this.request("/accountreqs/fetch", requestOptions, editNamespace)
+    this.request("/admin/accountreqs/fetch", requestOptions, editNamespace)
       .then(async (resp) => {
         const result = await resp.json();
         if (typeof result.error === "string" && result.error) {
@@ -148,12 +148,12 @@ export class AccountRequestsApp extends AppBase {
       },
     };
 
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/save");
+    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/save");
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    return this.request("/accountreqs/save", requestOptions)
+    return this.request("/admin/accountreqs/save", requestOptions)
       .then(async (res) => {
         const result = await res.json();
         if (typeof result.error === "string" && result.error) {
@@ -212,7 +212,7 @@ export class AccountRequestsApp extends AppBase {
     };
 
     const namespace = this.state.formState("user_popup");
-    return this.request("/accountreqs/users/view", requestOptions)
+    return this.request("/admin/users/popup", requestOptions)
       .then(async (res) => {
         const result = await res.text();
         namespace.viewed_user(result);
@@ -242,7 +242,7 @@ export class AccountRequestsApp extends AppBase {
     namespace.results("");
     namespace.results_placeholder("Fetching created user accounts...");
 
-    this.request("/accountreqs/users", requestOptions, namespace)
+    this.request("/admin/users/table", requestOptions, namespace)
       .then(async (resp) => {
         const html = await resp.text();
         const { rowCount } = namespace.results(html);
@@ -272,7 +272,7 @@ export class AccountRequestsApp extends AppBase {
     namespace.results("");
     namespace.results_placeholder("Fetching account requests...");
 
-    this.request("/accountreqs/table", requestOptions, namespace)
+    this.request("/admin/accountreqs/table", requestOptions, namespace)
       .then(async (resp) => {
         const html = await resp.text();
         const { rowCount, resultRows } = namespace.results(html);
@@ -312,7 +312,7 @@ export class AccountRequestsApp extends AppBase {
   }
 
   async refreshCsrfTokens({
-    requests = AccountRequestsApp.CONST_STATE_CHANGE_REQUESTS,
+    requests = AdminApp.CONST_STATE_CHANGE_REQUESTS,
   } = {}) {
     const namespace = this.state.namespace("__app__");
 
@@ -322,7 +322,7 @@ export class AccountRequestsApp extends AppBase {
       },
     };
 
-    return this.request("/accountreqs/csrf_tokens", requestOptions, namespace)
+    return this.request("/admin/csrf_tokens", requestOptions, namespace)
       .then(async (res) => {
         const html = await res.text();
         this._csrfTokenUpdateElements(namespace, html);
@@ -361,11 +361,11 @@ export class AccountRequestsApp extends AppBase {
       method: "POST",
       data: { accreq_ids: accreq_ids },
     };
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/forward");
+    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/forward");
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
-    return this.request("/accountreqs/forward", requestOptions)
+    return this.request("/admin/accountreqs/forward", requestOptions)
       .then(async (res) => {
         const result = await res.json();
         if (typeof result.error === "string" && result.error) {
@@ -395,13 +395,13 @@ export class AccountRequestsApp extends AppBase {
       data: { accreq_ids: accreq_ids },
     };
 
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/create_user");
+    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/create_user");
 
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    return this.request("/accountreqs/create_user", requestOptions)
+    return this.request("/admin/accountreqs/create_user", requestOptions)
       .then(async (res) => {
         const result = await res.json();
         if (typeof result.error === "string" && result.error) {
@@ -432,7 +432,7 @@ export class AccountRequestsApp extends AppBase {
     };
 
     const namespace = this.state.formState("account_request_popup");
-    return this.request("/accountreqs/view", requestOptions)
+    return this.request("/admin/accountreqs/popup", requestOptions)
       .then(async (res) => {
         const result = await res.text();
         namespace.viewed_account_request(result);
@@ -462,12 +462,12 @@ export class AccountRequestsApp extends AppBase {
       data: { accreq_ids: accreq_ids_to_remove },
     };
 
-    const csrfToken = this.getCsrfToken("POST", "/accountreqs/reject");
+    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/reject");
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    return this.request("/accountreqs/reject", requestOptions)
+    return this.request("/admin/accountreqs/reject", requestOptions)
       .then(async (res) => {
         const result = await res.json();
         if (typeof result.error === "string" && result.error) {
@@ -579,7 +579,7 @@ export class AccountRequestsApp extends AppBase {
   }
 }
 
-AccountRequestsApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
+AdminApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
   "organization",
   "country",
   "state",
@@ -589,17 +589,15 @@ AccountRequestsApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
   "created",
 ];
 
-AccountRequestsApp.CONST_STATE_CHANGE_REQUESTS = [
-  "method=POST&operation=/accountreqs/create_user",
-  "method=POST&operation=/accountreqs/view",
-  "method=POST&operation=/accountreqs/users/view",
-  "method=POST&operation=/accountreqs/fetch",
-  "method=POST&operation=/accountreqs/forward",
-  "method=POST&operation=/accountreqs/reject",
-  "method=POST&operation=/accountreqs/save",
+AdminApp.CONST_STATE_CHANGE_REQUESTS = [
+  "method=POST&operation=/admin/accountreqs/create_user",
+  "method=POST&operation=/admin/accountreqs/fetch",
+  "method=POST&operation=/admin/accountreqs/forward",
+  "method=POST&operation=/admin/accountreqs/reject",
+  "method=POST&operation=/admin/accountreqs/save",
 ];
 
-export const App = AccountRequestsApp;
+export const App = AdminApp;
 
 (function () {
   function makeCsrfTokenState() {
@@ -636,8 +634,8 @@ export const App = AccountRequestsApp;
     };
   }
 
-  AccountRequestsApp[APP_COMPONENTS] = [Tabs];
-  AccountRequestsApp[APP_DEFINITION] = {
+  AdminApp[APP_COMPONENTS] = [Tabs];
+  AdminApp[APP_DEFINITION] = {
     __app__: {
       ...makeCsrfTokenState(),
       disable_close: (state) => {
@@ -654,7 +652,7 @@ export const App = AccountRequestsApp;
     forms: {
       created_users: {
         count: 0,
-        summary_created: 0,
+        summary_total: 0,
         results: observedHtml(NO_VALUE, {
           select: "tbody",
           decodeHtml: (subtreeEl) => ({
@@ -730,7 +728,7 @@ export const App = AccountRequestsApp;
   };
 })();
 
-const MIGAPP_NAME = "accountreqs";
+const MIGAPP_NAME = "admin";
 
 function _decodeStorage(namespace) {
   try {
@@ -747,7 +745,7 @@ function _decodeStorage(namespace) {
 export function bootstrap(root, options = {}) {
   let beforeunloadListener = null;
 
-  return AppBase.bootstrap(AccountRequestsApp, root, {
+  return AppBase.bootstrap(AdminApp, root, {
     ...options,
     defaultState:
       options._overrideDefaults || _decodeStorage(`migapp-${MIGAPP_NAME}`),

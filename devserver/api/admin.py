@@ -2,6 +2,8 @@
 Development facing implementation of a account requests API.
 """
 
+from __future__ import annotations
+
 from collections import defaultdict
 from types import SimpleNamespace
 from typing import Any
@@ -15,13 +17,13 @@ from devserver.common import (
     make_csrf_token,
     validate_csrf_token,
 )
-from migux.apps.accountreqs import TEMPLATE_FOLDER, TEMPLATE_ROUTES
+from migux.apps.admin import TEMPLATE_FOLDER, TEMPLATE_ROUTES
 
 EXAMPLE_DATA = {
-    "GET /table": server_common.import_example_data(
-        "accountreqs/account_requests.json"
+    "GET /accountreqs/table": server_common.import_example_data(
+        "admin/account_requests.json"
     ),
-    "GET /users": server_common.import_example_data("accountreqs/users.json"),
+    "GET /users/table": server_common.import_example_data("admin/users.json"),
 }
 
 
@@ -32,26 +34,36 @@ def _accountreqs_of_state(state: str) -> list[dict[str, Any]]:
     """Filters the example data for account requests of a given state."""
     return [
         entry
-        for entry in EXAMPLE_DATA["GET /table"]
+        for entry in EXAMPLE_DATA["GET /accountreqs/table"]
         if entry["__account_request_state__"] == state
     ]
 
 
-@blueprint.get("/summary")
-def summary():
+def _accountreq_of_id(accreq_id: str) -> dict[str, Any] | None:
+    return next(
+        (
+            item
+            for item in EXAMPLE_DATA["GET /accountreqs/table"]
+            if item["accreq_id"] == accreq_id
+        ),
+        None,
+    )
+
+
+@blueprint.get("/accountreqs/summary")
+def accountreqs_summary():
     """
-    Request handler: GET /summary
+    Request handler: GET /accountreqs/summary
     """
 
     return {
-        "total": len(EXAMPLE_DATA["GET /table"]),
+        "total": len(EXAMPLE_DATA["GET /accountreqs/table"]),
         "invalid_peer_contact": len(
             _accountreqs_of_state("invalid_peer_contact")
         ),
         "requested": len(_accountreqs_of_state("requested")),
         "pending": len(_accountreqs_of_state("pending")),
         "accepted": len(_accountreqs_of_state("accepted")),
-        "created": len(EXAMPLE_DATA["GET /users"]),
     }
 
 
@@ -70,13 +82,13 @@ def csrf_tokens():
     )
 
 
-@blueprint.get("/table")
+@blueprint.get("/accountreqs/table")
 def accountreqs_table():
     """
-    Request handler: GET /table
+    Request handler: GET /accountreqs/table
     """
 
-    template_route = TEMPLATE_ROUTES["GET /table"]
+    template_route = TEMPLATE_ROUTES["GET /accountreqs/table"]
     request_info = SimpleNamespace(
         args={
             "query": request.values.get("query"),
@@ -85,9 +97,10 @@ def accountreqs_table():
     )
 
     query = request.values.get("query", "").lower()
-    example_data = EXAMPLE_DATA["GET /table"]
     if state := request.values.get("state"):
         example_data = _accountreqs_of_state(state)
+    else:
+        example_data = EXAMPLE_DATA["GET /accountreqs/table"]
 
     def matches_query(entry) -> bool:
         return any(query in str(val).lower() for val in entry.values())
@@ -99,56 +112,12 @@ def accountreqs_table():
     )
 
 
-@blueprint.get("/users")
-def accountreqs_users():
-    """
-    Request handler: GET /users
-    """
-
-    template_route = TEMPLATE_ROUTES["GET /users"]
-    request_info = SimpleNamespace()
-
-    example_data = EXAMPLE_DATA["GET /users"]
-
-    return server_common.render_app_template(
-        template_route, request_info=request_info, data=example_data
-    )
-
-
-@blueprint.get("/users/view")
-def accountreqs_users_view():
-    """
-    Request handler: GET /accountreqs/users/view
-    """
-    template_route = TEMPLATE_ROUTES["GET /users/view"]
-    user_unique_id = request.args.get("user_unique_id")
-    if user_unique_id is None:
-        return create_handler_response(
-            422, error="No user specified for viewing"
-        )
-
-    user = next(
-        (
-            item
-            for item in EXAMPLE_DATA["GET /users"]
-            if item["unique_id"] == user_unique_id
-        ),
-        None,
-    )
-    if user is None:
-        return create_handler_response(404, error="Not found")
-
-    return server_common.render_app_template(
-        template_route, request_info=SimpleNamespace(), data=user
-    )
-
-
-@blueprint.get("/view")
+@blueprint.get("/accountreqs/popup")
 def accountreqs_view():
     """
-    Request handler: GET /accountreqs/view
+    Request handler: GET /accountreqs/popup
     """
-    template_route = TEMPLATE_ROUTES["GET /view"]
+    template_route = TEMPLATE_ROUTES["GET /accountreqs/popup"]
 
     accreq_id = request.args.get("accreq_id")
     if accreq_id is None:
@@ -156,14 +125,7 @@ def accountreqs_view():
             422, error="No account request specified for viewing"
         )
 
-    accreq = next(
-        (
-            item
-            for item in EXAMPLE_DATA["GET /table"]
-            if item["accreq_id"] == accreq_id
-        ),
-        None,
-    )
+    accreq = _accountreq_of_id(accreq_id)
     if accreq is None:
         return create_handler_response(404, error="Not found")
 
@@ -172,8 +134,8 @@ def accountreqs_view():
     )
 
 
-@blueprint.post("/reject")
-def reject():
+@blueprint.post("/accountreqs/reject")
+def accountreqs_reject():
     """
     Request handler: POST /accountreqs/reject
     """
@@ -193,14 +155,7 @@ def reject():
     errors: dict[str, list[str]] = defaultdict(list)
     successes: list[str] = []
     for accreq_id in accreq_ids_to_reject:
-        accreq = next(
-            (
-                entry
-                for entry in EXAMPLE_DATA["GET /table"]
-                if entry["accreq_id"] == accreq_id
-            ),
-            None,
-        )
+        accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
             errors[accreq_id].append("account request not found")
             continue
@@ -208,9 +163,9 @@ def reject():
         successes.append(accreq_id)
 
     # remove from exampel data
-    EXAMPLE_DATA["GET /table"] = [
+    EXAMPLE_DATA["GET /accountreqs/table"] = [
         entry
-        for entry in EXAMPLE_DATA["GET /table"]
+        for entry in EXAMPLE_DATA["GET /accountreqs/table"]
         if entry["accreq_id"] not in successes
     ]
 
@@ -220,8 +175,8 @@ def reject():
     )
 
 
-@blueprint.post("/forward")
-def forward():
+@blueprint.post("/accountreqs/forward")
+def accountreqs_forward():
     """
     Request handler: POST /accountreqs/forward
     """
@@ -241,14 +196,7 @@ def forward():
     errors: dict[str, list[str]] = defaultdict(list)
     successes: list[str] = []
     for accreq_id in accreq_ids_to_forward:
-        accreq = next(
-            (
-                entry
-                for entry in EXAMPLE_DATA["GET /table"]
-                if entry["accreq_id"] == accreq_id
-            ),
-            None,
-        )
+        accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
             errors[accreq_id].append("account request not found")
             continue
@@ -271,8 +219,8 @@ def forward():
     )
 
 
-@blueprint.post("/create_user")
-def create_user():
+@blueprint.post("/accountreqs/create_user")
+def accountreqs_create_user():
     """
     Request handler: POST /accountreqs/create_user
     """
@@ -292,14 +240,7 @@ def create_user():
     errors: dict[str, list[str]] = defaultdict(list)
     successes: list[str] = []
     for accreq_id in accreq_ids:
-        accreq = next(
-            (
-                entry
-                for entry in EXAMPLE_DATA["GET /table"]
-                if entry["accreq_id"] == accreq_id
-            ),
-            None,
-        )
+        accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
             errors[accreq_id].append("account request not found")
             continue
@@ -316,9 +257,9 @@ def create_user():
         successes.append(accreq_id)
 
     # remove account request for created user
-    EXAMPLE_DATA["GET /table"] = [
+    EXAMPLE_DATA["GET /accountreqs/table"] = [
         accreq
-        for accreq in EXAMPLE_DATA["GET /table"]
+        for accreq in EXAMPLE_DATA["GET /accountreqs/table"]
         if accreq["accreq_id"] not in successes
     ]
 
@@ -328,8 +269,8 @@ def create_user():
     )
 
 
-@blueprint.post("/fetch")
-def fetch():
+@blueprint.post("/accountreqs/fetch")
+def accountreqs_fetch():
     """
     Request handler: POST /accountreqs/fetch
     """
@@ -344,60 +285,61 @@ def fetch():
     if accreq_id is None:
         return create_handler_response(422, error="No account request selected")
 
-    accreq = next(
-        (
-            entry
-            for entry in EXAMPLE_DATA["GET /table"]
-            if entry["accreq_id"] == accreq_id
-        ),
-        None,
-    )
+    accreq = _accountreq_of_id(accreq_id)
     if accreq is None:
         return create_handler_response(404, error="Not found")
 
     return create_handler_response(200, data=accreq)
 
 
-@blueprint.post("/save")
-def save():
+@blueprint.get("/users/table")
+def users_table():
     """
-    Request handler: POST /accountreqs/save
+    Request handler: GET /users/table
     """
 
-    payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/save")
+    template_route = TEMPLATE_ROUTES["GET /users/table"]
+    request_info = SimpleNamespace()
 
-    is_valid, error = validate_csrf_token(payload, expected_token)
-    if not is_valid:
-        return create_handler_response(403, error=error)
+    example_data = EXAMPLE_DATA["GET /users/table"]
 
-    accreq_id = payload.get("accreq_id")
-    if accreq_id is None:
-        return create_handler_response(422, error="No account request selected")
+    return server_common.render_app_template(
+        template_route, request_info=request_info, data=example_data
+    )
 
-    try:
-        update_data = {
-            "full_name": payload["full_name"],
-            "email": payload["email"],
-            "peers_email": payload["peers_email"],
-            "peers_full_name": payload["peers_full_name"],
-            "comment": payload["comment"],
-        }
-    except KeyError as err:
+
+@blueprint.get("/users/popup")
+def users_view():
+    """
+    Request handler: GET /users/popup
+    """
+    template_route = TEMPLATE_ROUTES["GET /users/popup"]
+    user_unique_id = request.args.get("user_unique_id")
+    if user_unique_id is None:
         return create_handler_response(
-            422, error="Missing {!r}".format(err.args[0])
+            422, error="No user specified for viewing"
         )
 
-    accreq = next(
+    user = next(
         (
-            entry
-            for entry in EXAMPLE_DATA["GET /table"]
-            if entry["accreq_id"] == accreq_id
+            item
+            for item in EXAMPLE_DATA["GET /users/table"]
+            if item["unique_id"] == user_unique_id
         ),
         None,
     )
-    if accreq is None:
+    if user is None:
         return create_handler_response(404, error="Not found")
 
-    accreq.update(update_data)
-    return create_handler_response(200, message="Saved account request")
+    return server_common.render_app_template(
+        template_route, request_info=SimpleNamespace(), data=user
+    )
+
+
+@blueprint.get("/users/summary")
+def users_summary():
+    """
+    Request handler: GET /users/summary
+    """
+
+    return {"total": len(EXAMPLE_DATA["GET /users/table"])}

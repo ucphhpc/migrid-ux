@@ -2,18 +2,18 @@
 <html>
 
 <head>
-  <title>apps/accountreqs</title>
+  <title>apps/admin</title>
   <link href="../build/reset.css" rel="stylesheet" />
   <link href="../build/main.css" rel="stylesheet" />
-  <link href="./accountreqs.css" rel="stylesheet" />
+  <link href="./admin.css" rel="stylesheet" />
 </head>
 
-<body data-migrole="app" data-migapp="accountreqs">
+<body data-migrole="app" data-migapp="admin">
   <div name="csrf_tokens" data-bind-observe-html="csrf_tokens" data-bind-array="csrf_tokens_entries"
     data-bind-array-each="div">
   </div>
 
-  <div class="modal fade show" tabindex="-1" id="accountreqs-modal" aria-labelledby="accountreqs-modal-label"
+  <div class="modal fade show" tabindex="-1" id="admin-modal" aria-labelledby="admin-modal-label"
     style="display: block" aria-modal="true" role="dialog">
     <div class="capture-user-clicks">
       <div class="modal-dialog modal-xl">
@@ -21,7 +21,7 @@
           <div class="modal-header">
             <div class="modal-title">
               <div class="modal-title-msg">
-                <h1 id="accountreqs-modal-label">Users and Accounts Management</h1>
+                <h1 id="admin-modal-label">Server Administration</h1>
               </div>
               <div class="modal-title-buttons">
                 <button class="modal-close CloseButton" data-bind-disabled="disable_close" data-bind-onclick="onClose"
@@ -35,7 +35,7 @@
               </p>
             </div>
           </div>
-          <div class="modal-body" id="accountreqs-modal-body">
+          <div class="modal-body" id="admin-modal-body">
             <ul
               class="Tabs"
               data-bind-component="Tabs"
@@ -47,9 +47,16 @@
               <li class="TabsItem">Accepted</li>
               <li class="TabsItem">Invalid peer contact</li>
             </ul>
-            <form class="TabsPanel" data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index" name="created_users" data-bind-form="DEFINED">
+
+            <form
+              name="created_users" 
+              class="TabsPanel"
+              data-bind-form="DEFINED"
+              data-bind-css="{ TabsPanel--active: $() === 0 }"
+              data-bind-css-watch="selected_tab_index"
+            >
               <h5>
-                Created User Accounts (<span data-bind-observe="count"></span> of <span data-bind-observe="summary_created"></span>)
+                Created User Accounts (<span data-bind-observe="count"></span> of <span data-bind-observe="summary_total"></span>)
                 <span
                   class="tooltip-button"
                   data-bind-onfocus="tooltipShow"
@@ -85,7 +92,14 @@
                 <span class="tab-actions__error"></span>
               </div>
             </form>
-            <form class="TabsPanel account_requests" id="account_requests" data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index" name="account_requests" data-bind-form="DEFINED">
+
+            <form 
+              name="account_requests"
+              class="TabsPanel"
+              data-bind-form="DEFINED"
+              data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }"
+              data-bind-css-watch="selected_tab_index"
+            >
               <h5>
                 <span data-bind-observe="account_request_tab_label"></span> Account Requests (<span data-bind-observe="count"></span> of <span data-bind-show="account_request_tab_selected_requested" data-bind-observe="summary_requested"></span><span data-bind-show="account_request_tab_selected_pending" data-bind-observe="summary_pending"></span><span data-bind-show="account_request_tab_selected_accepted" data-bind-observe="summary_accepted"></span><span data-bind-show="account_request_tab_selected_invalid_peer_contact" data-bind-observe="summary_invalid_peer_contact"></span>)
                 <span
@@ -166,7 +180,7 @@
               </div>
             </form>
           </div>
-          <div class="modal-footer" id="accountreqs-modal-footer">
+          <div class="modal-footer" id="admin-modal-footer">
             <button class="btn btn-light" data-bind-disabled="disable_close" data-bind-onclick="onClose" type="button">
               Close
             </button>

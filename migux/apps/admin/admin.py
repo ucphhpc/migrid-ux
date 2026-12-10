@@ -1,5 +1,5 @@
 """
-Route definitions for migux.apps.accountreqs
+Route definitions for migux.apps.admin
 """
 
 from __future__ import annotations
@@ -7,11 +7,9 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from flask import Request
 
-
-def list_account_requests(
-    _request: Request, data: list[dict[str, Any]] | None = None
+def accountreqs_table_generate_args(
+    _request, data: list[dict[str, Any]] | None = None
 ):
     """
     Generate render_info for the listing of account requests.
@@ -25,7 +23,9 @@ def list_account_requests(
     }
 
 
-def list_users(_request: Request, data: list[dict[str, Any]] | None = None):
+def users_table_generate_args(
+    _request, data: list[dict[str, Any]] | None = None
+):
     """
     Generate render_info for the listing of created users.
     """
@@ -38,7 +38,7 @@ def list_users(_request: Request, data: list[dict[str, Any]] | None = None):
     }
 
 
-def list_csrf_tokens(_request, data=None):
+def csrf_tokens_generate_args(_request, data=None):
     """
     Generate render_info for the listing of tokens.
     """
@@ -51,7 +51,7 @@ def list_csrf_tokens(_request, data=None):
     }
 
 
-def account_request_popup(_request, data=None):
+def accountreqs_popup_generate_args(_request, data=None):
     """
     Generate render_info the account request pop.
     """
@@ -64,7 +64,7 @@ def account_request_popup(_request, data=None):
     }
 
 
-def user_popup(_request, data=None):
+def users_popup_generate_args(_request, data=None):
     """
     Generate render_info for the user popup.
     """
@@ -79,9 +79,13 @@ def user_popup(_request, data=None):
 
 TEMPLATE_FOLDER = os.path.join(os.path.dirname(__file__), "templates")
 TEMPLATE_ROUTES = {
-    "GET /table": {"generate_args": list_account_requests},
-    "GET /users": {"generate_args": list_users},
-    "GET /users/view": {"generate_args": user_popup},
-    "GET /csrf_tokens": {"generate_args": list_csrf_tokens},
-    "GET /view": {"generate_args": account_request_popup},
+    "GET /accountreqs/table": {
+        "generate_args": accountreqs_table_generate_args
+    },
+    "GET /accountreqs/popup": {
+        "generate_args": accountreqs_popup_generate_args
+    },
+    "GET /users/table": {"generate_args": users_table_generate_args},
+    "GET /users/popup": {"generate_args": users_popup_generate_args},
+    "GET /csrf_tokens": {"generate_args": csrf_tokens_generate_args},
 }

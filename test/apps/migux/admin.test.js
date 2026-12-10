@@ -13,8 +13,8 @@ import { AppBase } from "../../../lib/app.js";
 import { createNamespacedState as createState } from "../../../lib/state.js";
 import {
   bootstrap,
-  AccountRequestsApp,
-} from "../../../public/apps/migux/accountreqs.js";
+  AdminApp,
+} from "../../../public/apps/migux/admin.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
 const FETCH_SUMMARY_RESULT = {
@@ -27,27 +27,27 @@ const FETCH_SUMMARY_RESULT = {
 };
 
 const FETCH_USERS_HTML = await loadTextualFixture(
-  "accountreqs/fragment_users.html",
+  "admin/fragment_users.html",
 );
 
 const FETCH_USER_VIEW_HTML = await loadTextualFixture(
-  "accountreqs/fragment_user_view.html",
+  "admin/fragment_user_view.html",
 );
 
 const FETCH_REQUESTED_HTML = await loadTextualFixture(
-  "accountreqs/fragment_requested.html",
+  "admin/fragment_requested.html",
 );
 
 const FETCH_PENDING_HTML = await loadTextualFixture(
-  "accountreqs/fragment_pending.html",
+  "admin/fragment_pending.html",
 );
 
 const FETCH_ACCEPTED_HTML = await loadTextualFixture(
-  "accountreqs/fragment_accepted.html",
+  "admin/fragment_accepted.html",
 );
 
 const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
-  "accountreqs/fragment_invalid_peer_contact.html",
+  "admin/fragment_invalid_peer_contact.html",
 );
 
 function arrangeAppInstance(options = { fetch: null }) {
@@ -58,10 +58,10 @@ function arrangeAppInstance(options = { fetch: null }) {
     });
   }
 
-  const state = createState(AppBase.definition(AccountRequestsApp));
+  const state = createState(AppBase.definition(AdminApp));
   const appNamespace = state.namespace("__app__");
   const accountRequestsNamespace = state.formState("account_requests");
-  const instance = new AccountRequestsApp(state, { _fetch: fetch });
+  const instance = new AdminApp(state, { _fetch: fetch });
   return { instance, state, appNamespace, accountRequestsNamespace, fetch };
 }
 
@@ -146,17 +146,17 @@ function awaitQuerySelectorAll(selectors, timeout = 1000) {
   );
 }
 
-describe("apps/accountreqs", function () {
+describe("apps/admin", function () {
   before(async () => {
     // Disable the refreshCsrfTokens that is for instance used during initialization
     // We are not testing the csrf token functionality here.
-    sinon.stub(AccountRequestsApp.prototype, "refreshCsrfTokens");
+    sinon.stub(AdminApp.prototype, "refreshCsrfTokens");
   });
 
   browserHooksEach(this);
 
   it("should allow being closed when there are no submissions", () => {
-    const state = createState(AppBase.definition(AccountRequestsApp));
+    const state = createState(AppBase.definition(AdminApp));
 
     assertFalse(state.namespace("__app__").disable_close());
   });
@@ -259,7 +259,7 @@ describe("apps/accountreqs", function () {
 
     before(async () => {
       const appFileHtml = await loadPublicFile(
-        "public/apps/migux/accountreqs.html",
+        "public/apps/migux/admin.html",
       );
       const dom = await parseHtmlFromString(appFileHtml);
       const scriptEls = dom.querySelectorAll("script");
@@ -279,7 +279,7 @@ describe("apps/accountreqs", function () {
       ({ window, document } = grabBrowserGlobals());
       const rootEl = document.body;
       rootEl.dataset.migrole = "app";
-      rootEl.dataset.migapp = "accountreqs";
+      rootEl.dataset.migapp = "admin";
       rootEl.innerHTML = appHtml;
     });
 
@@ -368,7 +368,7 @@ describe("apps/accountreqs", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(0).args, [
-          "/accountreqs/summary",
+          "/admin/summary",
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -376,7 +376,7 @@ describe("apps/accountreqs", function () {
           },
         ]);
         assertEqual(fetch.getCall(1).args, [
-          "/accountreqs/summary",
+          "/admin/summary",
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -390,7 +390,7 @@ describe("apps/accountreqs", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(2).args, [
-          "/accountreqs/users",
+          "/admin/users",
           { method: "GET" },
         ]);
 
@@ -404,7 +404,7 @@ describe("apps/accountreqs", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(3).args, [
-          "/accountreqs/table?query=&state=requested",
+          "/admin/table?query=&state=requested",
           { method: "GET" },
         ]);
       });
@@ -517,7 +517,7 @@ describe("apps/accountreqs", function () {
 
         it("searches requested account requests", () => {
           assertEqual(fetch.getCall(3).args, [
-            "/accountreqs/table?query=&state=requested",
+            "/admin/table?query=&state=requested",
             { method: "GET" },
           ]);
         });
@@ -595,7 +595,7 @@ describe("apps/accountreqs", function () {
           // assert that expected forward request was sent
           const forwardFetchCall = fetch.getCall(4);
           assertEqual(forwardFetchCall.args, [
-            "/accountreqs/forward",
+            "/admin/forward",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
@@ -649,7 +649,7 @@ describe("apps/accountreqs", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(4);
           assertEqual(rejectFetchCall.args, [
-            "/accountreqs/reject",
+            "/admin/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
@@ -685,7 +685,7 @@ describe("apps/accountreqs", function () {
 
         it("searches pending account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/table?query=&state=pending",
+            "/admin/table?query=&state=pending",
             { method: "GET" },
           ]);
         });
@@ -766,7 +766,7 @@ describe("apps/accountreqs", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/accountreqs/reject",
+            "/admin/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp22222222"] }),
@@ -801,7 +801,7 @@ describe("apps/accountreqs", function () {
 
         it("searches accepted account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/table?query=&state=accepted",
+            "/admin/table?query=&state=accepted",
             { method: "GET" },
           ]);
         });
@@ -882,7 +882,7 @@ describe("apps/accountreqs", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/accountreqs/reject",
+            "/admin/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
@@ -935,7 +935,7 @@ describe("apps/accountreqs", function () {
           // assert that expected create user request was sent
           const createUserFetchCall = fetch.getCall(5);
           assertEqual(createUserFetchCall.args, [
-            "/accountreqs/create_user",
+            "/admin/create_user",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
@@ -971,7 +971,7 @@ describe("apps/accountreqs", function () {
 
         it("searches invalid_peer_contact account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/accountreqs/table?query=&state=invalid_peer_contact",
+            "/admin/table?query=&state=invalid_peer_contact",
             { method: "GET" },
           ]);
         });
@@ -1053,7 +1053,7 @@ describe("apps/accountreqs", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/accountreqs/reject",
+            "/admin/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp44444444"] }),
