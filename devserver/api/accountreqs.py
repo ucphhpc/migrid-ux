@@ -115,20 +115,13 @@ def accountreqs_users():
     )
 
 
-@blueprint.post("/users/view")
+@blueprint.get("/users/view")
 def accountreqs_users_view():
     """
     Request handler: POST /accountreqs/users/view
     """
     template_route = TEMPLATE_ROUTES["POST /users/view"]
-    payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/users/view")
-
-    is_valid, error = validate_csrf_token(payload, expected_token)
-    if not is_valid:
-        return create_handler_response(403, error=error)
-
-    user_unique_id = payload.get("user_unique_id")
+    user_unique_id = request.args.get("user_unique_id")
     if user_unique_id is None:
         return create_handler_response(
             422, error="No user specified for viewing"
@@ -157,7 +150,7 @@ def accountreqs_view():
     """
     template_route = TEMPLATE_ROUTES["GET /view"]
 
-    accreq_id = request.args["accreq_id"]
+    accreq_id = request.args.get("accreq_id")
     if accreq_id is None:
         return create_handler_response(
             422, error="No account request specified for viewing"
