@@ -40,6 +40,8 @@
           <div><span>{{user.organizational_unit}}</span></div>
           <div><strong>State:</strong></div>
           <div><span>{{user.state}}</span></div>
+          <div><strong>Roles:</strong></div>
+          <div>{% for role in user.roles %}<span style="margin-right: 0.5em;">{{ role }}</span>{% endfor %}</div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-light" data-bind-onclick="userPopupClose" type="button">

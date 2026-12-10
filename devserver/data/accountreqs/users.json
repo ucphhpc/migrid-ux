@@ -12,7 +12,8 @@
     "openid_names": [],
     "organization": "Aarhus Universitet",
     "organizational_unit": "Antropologisk Enhed",
-    "state": "NA"
+    "state": "NA",
+    "roles": []
   },
   {
     "unique_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -27,7 +28,8 @@
     "openid_names": [],
     "organization": "Bristol University",
     "organizational_unit": "Basic Studies",
-    "state": "NA"
+    "state": "NA",
+    "roles": []
   },
   {
     "unique_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -42,6 +44,7 @@
     "openid_names": [],
     "organization": "University of Copenhagen",
     "organizational_unit": "Department of Chemistry",
-    "state": "NA"
+    "state": "NA",
+    "roles": []
   }
 ]
