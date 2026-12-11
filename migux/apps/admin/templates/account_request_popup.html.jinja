@@ -1,0 +1,54 @@
+<div class="modal fade show">
+  <div class="capture-user-clicks">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">
+            <div class="modal-title-msg">
+              <h2>View Account Request</h2>
+            </div>
+            <div class="modal-title-buttons">
+              <button class="modal-close CloseButton" data-bind-onclick="accountRequestPopupClose"
+                aria-label="Close"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body view">
+          <div><strong>Account request ID:</strong></div>
+          <div><span>{{account_request.accreq_id}}</span></div>
+          <div><strong>Comment:</strong></div>
+          <div><span>{{account_request.comment}}</span></div>
+          <div><strong>Country:</strong></div>
+          <div><span>{{account_request.country}}</span></div>
+          <div><strong>Distinguished_name:</strong></div>
+          <div><span>{{account_request.distinguished_name}}</span></div>
+          <div><strong>E-mail:</strong></div>
+          <div><span>{{account_request.email}}</span></div>
+          <div><strong>Expire:</strong></div>
+          <div><span>{{account_request.expire}}</span></div>
+          <div><strong>Full Name:</strong></div>
+          <div><span>{{account_request.full_name}}</span></div>
+          <div><strong>Locality:</strong></div>
+          <div><span>{{account_request.locality}}</span></div>
+          <div><strong>OpenID names:</strong></div>
+          <div><span>{{account_request.openid_names}}</span></div>
+          <div><strong>Organization:</strong></div>
+          <div><span>{{account_request.organization}}</span></div>
+          <div><strong>Organizational unit:</strong></div>
+          <div><span>{{account_request.organizational_unit}}</span></div>
+          <div><strong>State:</strong></div>
+          <div><span>{{account_request.state}}</span></div>
+          <div><strong>Peer's Full Name:</strong></div>
+          <div><span>{{account_request.peers_full_name}}</span></div>
+          <div><strong>Peer's E-mail:</strong></div>
+          <div><span>{{account_request.peers_email}}</span></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bind-onclick="accountRequestPopupClose" type="button">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

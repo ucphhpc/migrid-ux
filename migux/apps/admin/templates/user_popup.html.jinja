@@ -1,0 +1,54 @@
+<div class="modal fade show">
+  <div class="capture-user-clicks">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">
+            <div class="modal-title-msg">
+              <h2>View User</h2>
+            </div>
+            <div class="modal-title-buttons">
+              <button class="modal-close CloseButton" data-bind-onclick="userPopupClose"
+                aria-label="Close"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body view">
+          <div><strong>User unique ID:</strong></div>
+          <div><span>{{user.unique_id}}</span></div>
+          <div><strong>Comment:</strong></div>
+          <div><span>{{user.comment}}</span></div>
+          <div><strong>Country:</strong></div>
+          <div><span>{{user.country}}</span></div>
+          <div><strong>Created:</strong></div>
+          <div><span>{{user.created | format_timestamp}}</span></div>
+          <div><strong>Distinguished name:</strong></div>
+          <div><span>{{user.distinguished_name}}</span></div>
+          <div><strong>E-mail:</strong></div>
+          <div><span>{{user.email}}</span></div>
+          <div><strong>Expires at:</strong></div>
+          <div><span>{% if user.expire %}{{ user.expire | format_timestamp }}{% endif %}</span></div>
+          <div><strong>Full name:</strong></div>
+          <div><span>{{user.full_name}}</span></div>
+          <div><strong>Locality:</strong></div>
+          <div><span>{{user.locality}}</span></div>
+          <div><strong>OpenID names:</strong></div>
+          <div><span>{{user.openid_names}}</span></div>
+          <div><strong>Organization:</strong></div>
+          <div><span>{{user.organization}}</span></div>
+          <div><strong>Organizational unit:</strong></div>
+          <div><span>{{user.organizational_unit}}</span></div>
+          <div><strong>State:</strong></div>
+          <div><span>{{user.state}}</span></div>
+          <div><strong>Roles:</strong></div>
+          <div><span>{{user.role}}</span></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bind-onclick="userPopupClose" type="button">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

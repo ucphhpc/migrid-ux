@@ -1,0 +1,50 @@
+[
+  {
+    "unique_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "comment": "a comment about user a",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
+    "email": "aa@au.dk",
+    "expire": null,
+    "full_name": "Anders Andersen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Antropologisk Enhed",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "comment": "a comment about user b",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Briston University/OU=Basic Studies/CN=Benedict Bartholomew/emailAddress=bb@bu.uk",
+    "email": "bb@bu.uk",
+    "expire": null,
+    "full_name": "Benedict Bartholomew",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Bristol University",
+    "organizational_unit": "Basic Studies",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "comment": "a comment about user c",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Chemistry/CN=Carsten Christensen/emailAddress=cc@ku.dk",
+    "email": "cc@ku.dk",
+    "expire": null,
+    "full_name": "Carsten Christensen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of Chemistry",
+    "state": "NA",
+    "roles": []
+  }
+]
