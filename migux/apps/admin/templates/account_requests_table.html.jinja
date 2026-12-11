@@ -22,12 +22,6 @@
       {% if not entry.state or entry.state != "NA" %}<div>{{ entry.state }}</div>{% endif %}
     </td>
     <td>
-      {% if entry.created %}
-      <div>{{ entry.created | format_timestamp("%Y/%m/%d") }}</div>
-      <div>{{ entry.created | format_timestamp("%H:%M") }}</div>
-      {% endif %}
-    </td>
-    <td>
       {% if entry.expire %}
       <div>{{ entry.expire | format_timestamp("%Y/%m/%d") }}</div>
       <div>{{ entry.expire | format_timestamp("%H:%M") }}</div>
