@@ -9,7 +9,7 @@
     "expire": null,
     "full_name": "Anders Andersen",
     "locality": "",
-    "openid_names": [],
+    "openid_names": ["openid1", "openid2"],
     "organization": "Aarhus Universitet",
     "organizational_unit": "Antropologisk Enhed",
     "state": "NA",
@@ -29,7 +29,7 @@
     "organization": "Bristol University",
     "organizational_unit": "Basic Studies",
     "state": "NA",
-    "roles": []
+    "roles": ["tap"]
   },
   {
     "unique_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -45,6 +45,6 @@
     "organization": "University of Copenhagen",
     "organizational_unit": "Department of Chemistry",
     "state": "NA",
-    "roles": []
+    "roles": ["vip"]
   }
 ]

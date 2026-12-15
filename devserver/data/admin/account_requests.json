@@ -25,7 +25,7 @@
     "expire": 1727434813.0792377,
     "full_name": "Pending Peer",
     "locality": "",
-    "openid_names": [],
+    "openid_names": ["openid1", "openid2"],
     "organization": "Test Org",
     "organizational_unit": "Test Dep",
     "state": "NA",
