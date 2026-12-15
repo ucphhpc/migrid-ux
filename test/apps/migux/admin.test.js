@@ -363,20 +363,26 @@ describe("apps/admin", function () {
           );
       });
 
-      it("fetches summary twice for users and requests tabs", async () => {
+      it("fetches account requests summary", async () => {
         bootstrap(document, { _fetch: fetch });
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(0).args, [
-          "/admin/summary",
+          "/admin/accountreqs/summary",
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             body: undefined,
           },
         ]);
+      });
+
+      it("fetches users summary", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(1).args, [
-          "/admin/summary",
+          "/admin/users/summary",
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -390,7 +396,7 @@ describe("apps/admin", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(2).args, [
-          "/admin/users",
+          "/admin/users/table",
           { method: "GET" },
         ]);
 
@@ -404,7 +410,7 @@ describe("apps/admin", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(3).args, [
-          "/admin/table?query=&state=requested",
+          "/admin/accountreqs/table?query=&state=requested",
           { method: "GET" },
         ]);
       });
@@ -517,7 +523,7 @@ describe("apps/admin", function () {
 
         it("searches requested account requests", () => {
           assertEqual(fetch.getCall(3).args, [
-            "/admin/table?query=&state=requested",
+            "/admin/accountreqs/table?query=&state=requested",
             { method: "GET" },
           ]);
         });
@@ -595,7 +601,7 @@ describe("apps/admin", function () {
           // assert that expected forward request was sent
           const forwardFetchCall = fetch.getCall(4);
           assertEqual(forwardFetchCall.args, [
-            "/admin/forward",
+            "/admin/accountreqs/forward",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
@@ -649,7 +655,7 @@ describe("apps/admin", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(4);
           assertEqual(rejectFetchCall.args, [
-            "/admin/reject",
+            "/admin/accountreqs/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
@@ -685,7 +691,7 @@ describe("apps/admin", function () {
 
         it("searches pending account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/admin/table?query=&state=pending",
+            "/admin/accountreqs/table?query=&state=pending",
             { method: "GET" },
           ]);
         });
@@ -766,7 +772,7 @@ describe("apps/admin", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/admin/reject",
+            "/admin/accountreqs/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp22222222"] }),
@@ -801,7 +807,7 @@ describe("apps/admin", function () {
 
         it("searches accepted account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/admin/table?query=&state=accepted",
+            "/admin/accountreqs/table?query=&state=accepted",
             { method: "GET" },
           ]);
         });
@@ -882,7 +888,7 @@ describe("apps/admin", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/admin/reject",
+            "/admin/accountreqs/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
@@ -935,7 +941,7 @@ describe("apps/admin", function () {
           // assert that expected create user request was sent
           const createUserFetchCall = fetch.getCall(5);
           assertEqual(createUserFetchCall.args, [
-            "/admin/create_user",
+            "/admin/accountreqs/create_user",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
@@ -971,7 +977,7 @@ describe("apps/admin", function () {
 
         it("searches invalid_peer_contact account requests", () => {
           assertEqual(fetch.lastCall.args, [
-            "/admin/table?query=&state=invalid_peer_contact",
+            "/admin/accountreqs/table?query=&state=invalid_peer_contact",
             { method: "GET" },
           ]);
         });
@@ -1053,7 +1059,7 @@ describe("apps/admin", function () {
           // assert that expected reject request was sent
           const rejectFetchCall = fetch.getCall(5);
           assertEqual(rejectFetchCall.args, [
-            "/admin/reject",
+            "/admin/accountreqs/reject",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp44444444"] }),
