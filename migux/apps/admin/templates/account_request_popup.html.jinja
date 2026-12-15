@@ -12,36 +12,59 @@
                 aria-label="Close"></button>
             </div>
           </div>
+          <div class="modal-subtitle">
+            {{account_request.full_name}} &lt;{{account_request.email}}&gt; with
+            peer contact {{account_request.peers_full_name}}
+            &lt;{{account_request.peers_email}}&gt;.
+          </div>
         </div>
         <div class="modal-body view">
-          <div><strong>Account request ID:</strong></div>
-          <div><span>{{account_request.accreq_id}}</span></div>
-          <div><strong>Comment:</strong></div>
-          <div><span>{{account_request.comment}}</span></div>
-          <div><strong>Country:</strong></div>
-          <div><span>{{account_request.country}}</span></div>
-          <div><strong>Distinguished_name:</strong></div>
-          <div><span>{{account_request.distinguished_name}}</span></div>
-          <div><strong>E-mail:</strong></div>
-          <div><span>{{account_request.email}}</span></div>
-          <div><strong>Expire:</strong></div>
-          <div><span>{{account_request.expire}}</span></div>
-          <div><strong>Full Name:</strong></div>
-          <div><span>{{account_request.full_name}}</span></div>
-          <div><strong>Locality:</strong></div>
-          <div><span>{{account_request.locality}}</span></div>
-          <div><strong>OpenID names:</strong></div>
-          <div><span>{{account_request.openid_names}}</span></div>
-          <div><strong>Organization:</strong></div>
-          <div><span>{{account_request.organization}}</span></div>
-          <div><strong>Organizational unit:</strong></div>
-          <div><span>{{account_request.organizational_unit}}</span></div>
-          <div><strong>State:</strong></div>
-          <div><span>{{account_request.state}}</span></div>
-          <div><strong>Peer's Full Name:</strong></div>
-          <div><span>{{account_request.peers_full_name}}</span></div>
-          <div><strong>Peer's E-mail:</strong></div>
-          <div><span>{{account_request.peers_email}}</span></div>
+          <dl>
+            <dt>Account request ID</dt>
+            <dd><code>{{account_request.accreq_id}}</code></dd>
+
+            <dt>Full Name</dt>
+            <dd>{{account_request.full_name}}</dd>
+
+            <dt>E-mail</dt>
+            <dd>{{account_request.email}}</dd>
+          
+            <dt>Organization</dt>
+            <dd>{{account_request.organization}}</dd>
+
+            <dt>Organizational unit</dt>
+            <dd>{{account_request.organizational_unit}}</dd>
+
+            <dt>Country</dt>
+            <dd>{{account_request.country}}</dd>
+            
+            <dt>State</dt>
+            <dd>{{account_request.state}}</dd>
+
+            <dt>Locality</dt>
+            <dd>{{account_request.locality}}</dd>
+
+            <dt>Peer's Full Name</dt>
+            <dd>{{account_request.peers_full_name}}</dd>
+
+            <dt>Peer's E-mail</dt>
+            <dd>{{account_request.peers_email}}</dd>
+
+            <dt>Distinguished_name</dt>
+            <dd><code>{{account_request.distinguished_name}}</code></dd>
+
+            <dt>Expire</dt>
+            <dd>{{account_request.expire}}</dd>
+
+            <dt>OpenID names</dt>
+            <dd>
+              {% for openid_name in account_request.openid_names -%}
+              <span>{{openid_name}}</span>{{", " if not loop.last }}
+              {%- endfor %}
+            </dd>
+            <dt>Comment</dt>
+            <dd>{{account_request.comment}}</dd>
+          </dl>
         </div>
         <div class="modal-footer">
           <button class="btn btn-light" data-bind-onclick="accountRequestPopupClose" type="button">

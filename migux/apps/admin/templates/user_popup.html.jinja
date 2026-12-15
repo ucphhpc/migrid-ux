@@ -12,36 +12,56 @@
                 aria-label="Close"></button>
             </div>
           </div>
+          <div class="modal-subtitle">
+              {{user.full_name}} at {{user.organization}}
         </div>
         <div class="modal-body view">
-          <div><strong>User unique ID:</strong></div>
-          <div><span>{{user.unique_id}}</span></div>
-          <div><strong>Comment:</strong></div>
-          <div><span>{{user.comment}}</span></div>
-          <div><strong>Country:</strong></div>
-          <div><span>{{user.country}}</span></div>
-          <div><strong>Created:</strong></div>
-          <div><span>{{user.created | format_timestamp}}</span></div>
-          <div><strong>Distinguished name:</strong></div>
-          <div><span>{{user.distinguished_name}}</span></div>
-          <div><strong>E-mail:</strong></div>
-          <div><span>{{user.email}}</span></div>
-          <div><strong>Expires at:</strong></div>
-          <div><span>{% if user.expire %}{{ user.expire | format_timestamp }}{% endif %}</span></div>
-          <div><strong>Full name:</strong></div>
-          <div><span>{{user.full_name}}</span></div>
-          <div><strong>Locality:</strong></div>
-          <div><span>{{user.locality}}</span></div>
-          <div><strong>OpenID names:</strong></div>
-          <div><span>{{user.openid_names}}</span></div>
-          <div><strong>Organization:</strong></div>
-          <div><span>{{user.organization}}</span></div>
-          <div><strong>Organizational unit:</strong></div>
-          <div><span>{{user.organizational_unit}}</span></div>
-          <div><strong>State:</strong></div>
-          <div><span>{{user.state}}</span></div>
-          <div><strong>Roles:</strong></div>
-          <div><span>{{user.role}}</span></div>
+          <dl>
+            <dt>User unique ID</dt>
+            <dd><code>{{user.unique_id}}</code></dd>
+
+            <dt>Full name</dt>
+            <dd>{{user.full_name}}</dd>
+
+            <dt>E-mail</dt>
+            <dd>{{user.email}}</dd>
+
+            <dt>Organization</dt>
+            <dd>{{user.organization}}</dd>
+
+            <dt>Organizational unit</dt>
+            <dd>{{user.organizational_unit}}</dd>
+
+            <dt>Country</dt>
+            <dd>{{user.country}}</dd>
+
+            <dt>State</dt>
+            <dd>{{user.state}}</dd>
+
+            <dt>Locality</dt>
+            <dd>{{user.locality}}</dd>
+
+            <dt>Created</dt>
+            <dd>{{user.created | format_timestamp}}</dd>
+
+            <dt>Distinguished name</dt>
+            <dd><code>{{user.distinguished_name}}</code></dd>
+
+            <dt>Expires at</dt>
+            <dd>{% if user.expire %}{{ user.expire | format_timestamp }}{% endif %}</dd>
+
+            <dd>
+              {% for openid_name in user.openid_names -%}
+              <span>{{openid_name}}</span>{{", " if not loop.last}}
+              {%- endfor %}
+            </dd>
+
+            <dt>Comment</dt>
+            <dd>{{user.comment}}</dd>
+
+            <dt>Roles</dt>
+            <dd>{{user.role}}</dd>
+          </dl>
         </div>
         <div class="modal-footer">
           <button class="btn btn-light" data-bind-onclick="userPopupClose" type="button">
