@@ -11,10 +11,7 @@ import { parseHtmlFromString } from "../../support/dom.js";
 import { loadTextualFixture, loadPublicFile } from "../../support/files.js";
 import { AppBase } from "../../../lib/app.js";
 import { createNamespacedState as createState } from "../../../lib/state.js";
-import {
-  bootstrap,
-  AdminApp,
-} from "../../../public/apps/migux/admin.js";
+import { bootstrap, AdminApp } from "../../../public/apps/migux/admin.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
 const FETCH_SUMMARY_RESULT = {
@@ -26,9 +23,7 @@ const FETCH_SUMMARY_RESULT = {
   created: 3,
 };
 
-const FETCH_USERS_HTML = await loadTextualFixture(
-  "admin/fragment_users.html",
-);
+const FETCH_USERS_HTML = await loadTextualFixture("admin/fragment_users.html");
 
 const FETCH_USER_VIEW_HTML = await loadTextualFixture(
   "admin/fragment_user_view.html",
@@ -258,9 +253,7 @@ describe("apps/admin", function () {
     let appHtml;
 
     before(async () => {
-      const appFileHtml = await loadPublicFile(
-        "public/apps/migux/admin.html",
-      );
+      const appFileHtml = await loadPublicFile("public/apps/migux/admin.html");
       const dom = await parseHtmlFromString(appFileHtml);
       const scriptEls = dom.querySelectorAll("script");
       for (const scriptEl of scriptEls) {

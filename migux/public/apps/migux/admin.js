@@ -395,7 +395,10 @@ export class AdminApp extends AppBase {
       data: { accreq_ids: accreq_ids },
     };
 
-    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/create_user");
+    const csrfToken = this.getCsrfToken(
+      "POST",
+      "/admin/accountreqs/create_user",
+    );
 
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
@@ -451,8 +454,7 @@ export class AdminApp extends AppBase {
 
   rejectRequest() {
     const namespace = this.state.formState("account_requests");
-    const accreq_ids_to_remove =
-      this.getSelectedAccountRequestIDs(namespace);
+    const accreq_ids_to_remove = this.getSelectedAccountRequestIDs(namespace);
     if (accreq_ids_to_remove.length === 0) {
       return;
     }
