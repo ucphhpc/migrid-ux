@@ -12,6 +12,19 @@ function _someTruthyValue(arrayOfValues) {
   return arrayOfValues.some((value) => !!value);
 }
 
+/**
+ * Get a string message from an Error, to display to the user.
+ * @param {Error} error
+ * @returns A string representation of the error.
+ */
+function messageFromError(error) {
+  if (error.message !== undefined && error.message !== "") {
+    return error.message;
+  } else {
+    return "unknown error occured";
+  }
+}
+
 export class AdminApp extends AppBase {
   constructor(state, options) {
     super(state, options);
@@ -44,8 +57,8 @@ export class AdminApp extends AppBase {
           result.data.invalid_peer_contact,
         );
       })
-      .catch(() => {
-        // ignore
+      .catch((error) => {
+        namespace.error_message(messageFromError(error));
       });
   }
 
@@ -67,143 +80,13 @@ export class AdminApp extends AppBase {
         namespace.summary_total(result.data.total);
       })
       .catch(() => {
-        // ignore
+        namespace.error_message(messageFromError(error));
       });
-  }
-
-  editCancel() {
-    if (
-      this.editDataChanged() &&
-      !window.confirm(
-        "There are unsaved changes, are you sure you want to cancel editing?",
-      )
-    )
-      return;
-
-    this.editClose();
-  }
-
-  editClose() {
-    const namespace = this.state.namespace("__app__");
-    const editNamespace = this.state.formState("edit_account_request");
-    editNamespace.changed_old_data(null);
-    namespace.edit_account_request_show(false);
-  }
-
-  editOpen(_, entry) {
-    const namespace = this.state.namespace("__app__");
-
-    const editNamespace = this.state.formState("edit_account_request");
-    const accreq_id = entry.accreq_id();
-
-    const requestOptions = {
-      method: "POST",
-      data: {
-        accreq_id: accreq_id,
-      },
-    };
-
-    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/fetch");
-    if (csrfToken) {
-      requestOptions.data.csrf_token = csrfToken.csrf_token();
-    }
-
-    this.request("/admin/accountreqs/fetch", requestOptions, editNamespace)
-      .then(async (resp) => {
-        const result = await resp.json();
-        if (typeof result.error === "string" && result.error) {
-          throw new Error(result.error);
-        }
-        const data = result.data;
-
-        editNamespace.accreq_id(accreq_id);
-        editNamespace.full_name(data.full_name);
-        editNamespace.full_name_error("");
-        editNamespace.email(data.email);
-        editNamespace.email_error("");
-        editNamespace.peers_full_name(data.peers_full_name);
-        editNamespace.peers_full_name_error("");
-        editNamespace.peers_email(data.peers_email);
-        editNamespace.peers_email_error("");
-        editNamespace.comment(data.comment);
-        editNamespace.comment_error("");
-        editNamespace.unchanged(true);
-        editNamespace.changed_old_data(this.editData()); // store data for change comparison
-
-        namespace.edit_account_request_show(true);
-      })
-      .catch(() => {
-        // ignore
-      });
-  }
-
-  editSave() {
-    const editNamespace = this.state.formState("edit_account_request");
-
-    let requestOptions = {
-      method: "POST",
-      data: {
-        accreq_id: editNamespace.accreq_id(),
-        ...this.editData(),
-      },
-    };
-
-    const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/save");
-    if (csrfToken) {
-      requestOptions.data.csrf_token = csrfToken.csrf_token();
-    }
-
-    return this.request("/admin/accountreqs/save", requestOptions)
-      .then(async (res) => {
-        const result = await res.json();
-        if (typeof result.error === "string" && result.error) {
-          throw new Error(result.error);
-        }
-
-        this.editClose();
-        await this.accountRequestsRequest();
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }
-
-  editData() {
-    const editNamespace = this.state.formState("edit_account_request");
-
-    return {
-      full_name: editNamespace.full_name(),
-      email: editNamespace.email(),
-      peers_full_name: editNamespace.peers_full_name(),
-      peers_email: editNamespace.peers_email(),
-      comment: editNamespace.comment(),
-    };
-  }
-
-  editInputChanged() {
-    const editNamespace = this.state.formState("edit_account_request");
-    if (editNamespace.changed_old_data() == null) {
-      return; // currently initializing form state
-    }
-
-    editNamespace.unchanged(!this.editDataChanged());
-  }
-
-  editDataChanged() {
-    const editNamespace = this.state.formState("edit_account_request");
-    const oldData = editNamespace.changed_old_data();
-    const currentData = this.editData();
-
-    for (let key of Object.keys(oldData)) {
-      if (currentData[key] != oldData[key]) {
-        return true;
-      }
-    }
-
-    return false;
   }
 
   userPopup(_detail, _namespace, _inputEl, uniqueId) {
+    const createdUsersNamespace = this.state.formState("created_users");
+    createdUsersNamespace.error_message("");
     this.closeContextMenu();
 
     let requestOptions = {
@@ -220,7 +103,7 @@ export class AdminApp extends AppBase {
       })
       .catch((error) => {
         namespace.viewed_user("");
-        console.error(error);
+        createdUsersNamespace.error_message(messageFromError(error));
       });
   }
 
@@ -231,7 +114,8 @@ export class AdminApp extends AppBase {
 
   userResetTwoFactorKey() {
     this.closeContextMenu();
-    window.alert(`User reset two-factor key not yet implemented`);
+    const namespace = this.state.formState("created_users");
+    namespace.error_message(`User reset two-factor key not yet implemented`);
   }
 
   createdUsersRequest() {
@@ -241,6 +125,7 @@ export class AdminApp extends AppBase {
 
     namespace.results("");
     namespace.results_placeholder("Fetching created user accounts...");
+    namespace.error_message("");
 
     this.request("/admin/users/table", requestOptions, namespace)
       .then(async (resp) => {
@@ -271,6 +156,7 @@ export class AdminApp extends AppBase {
 
     namespace.results("");
     namespace.results_placeholder("Fetching account requests...");
+    namespace.error_message("");
 
     this.request("/admin/accountreqs/table", requestOptions, namespace)
       .then(async (resp) => {
@@ -354,17 +240,23 @@ export class AdminApp extends AppBase {
     const namespace = this.state.formState("account_requests");
     const accreq_ids = this.getSelectedAccountRequestIDs(namespace);
     if (accreq_ids.length === 0) {
+      namespace.error_message(
+        "You must select at least one account request to forward.",
+      );
       return;
     }
+    namespace.error_message("");
 
     let requestOptions = {
       method: "POST",
       data: { accreq_ids: accreq_ids },
     };
+
     const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/forward");
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
+
     return this.request("/admin/accountreqs/forward", requestOptions)
       .then(async (res) => {
         const result = await res.json();
@@ -379,7 +271,7 @@ export class AdminApp extends AppBase {
         await this.accountRequestsRequest();
       })
       .catch((error) => {
-        console.error(error);
+        namespace.error_message(messageFromError(error));
       });
   }
 
@@ -387,8 +279,12 @@ export class AdminApp extends AppBase {
     const namespace = this.state.formState("account_requests");
     const accreq_ids = this.getSelectedAccountRequestIDs(namespace);
     if (accreq_ids.length === 0) {
+      namespace.error_message(
+        "You must select at least one account request to create user for.",
+      );
       return;
     }
+    namespace.error_message("");
 
     let requestOptions = {
       method: "POST",
@@ -416,7 +312,7 @@ export class AdminApp extends AppBase {
         await this.accountRequestsRequest();
       })
       .catch((error) => {
-        console.error(error);
+        namespace.error_message(messageFromError(error));
       });
   }
 
@@ -427,6 +323,8 @@ export class AdminApp extends AppBase {
   }
 
   accountRequestPopup(_detail, _namespace, _inputEl, accreqID) {
+    const accountRequestsNamespace = this.state.formState("account_requests");
+    accountRequestsNamespace.error_message("");
     this.closeContextMenu();
 
     let requestOptions = {
@@ -443,7 +341,7 @@ export class AdminApp extends AppBase {
       })
       .catch((error) => {
         namespace.viewed_account_request("");
-        console.error(error);
+        accountRequestsNamespace.error_message(messageFromError(error));
       });
   }
 
@@ -456,8 +354,12 @@ export class AdminApp extends AppBase {
     const namespace = this.state.formState("account_requests");
     const accreq_ids_to_remove = this.getSelectedAccountRequestIDs(namespace);
     if (accreq_ids_to_remove.length === 0) {
+      namespace.error_message(
+        "You must select at least one account request to reject.",
+      );
       return;
     }
+    namespace.error_message("");
 
     let requestOptions = {
       method: "POST",
@@ -481,7 +383,7 @@ export class AdminApp extends AppBase {
         await this.accountRequestsRequest();
       })
       .catch((error) => {
-        console.error(error);
+        namespace.error_message(messageFromError(error));
       });
   }
 
@@ -647,14 +549,13 @@ export const App = AdminApp;
         }
         return computedValue(_someTruthyValue, observing);
       },
-      disable_edit_close: false,
-      edit_account_request_show: false,
       selected_tab_index: 1,
     },
     forms: {
       created_users: {
         count: 0,
         summary_total: 0,
+        // table
         results: observedHtml(NO_VALUE, {
           select: "tbody",
           decodeHtml: (subtreeEl) => ({
@@ -662,12 +563,8 @@ export const App = AdminApp;
           }),
         }),
         results_placeholder: observedHtml(NO_VALUE),
-      },
-      account_request_popup: {
-        viewed_account_request: observedHtml(NO_VALUE),
-      },
-      user_popup: {
-        viewed_user: observedHtml(NO_VALUE),
+        // tab controls
+        error_message: "",
       },
       account_requests: {
         select_all: false,
@@ -708,23 +605,14 @@ export const App = AdminApp;
           },
         }),
         results_placeholder: observedHtml(NO_VALUE),
+        // tab controls
+        error_message: "",
       },
-      edit_account_request: {
-        accreq_id: null,
-
-        full_name: "",
-        full_name_error: "",
-        email: "",
-        email_error: "",
-        peers_full_name: "",
-        peers_full_name_error: "",
-        peers_email: "",
-        peers_email_error: "",
-        comment: "",
-        comment_error: "",
-
-        unchanged: true,
-        changed_old_data: null,
+      account_request_popup: {
+        viewed_account_request: observedHtml(NO_VALUE),
+      },
+      user_popup: {
+        viewed_user: observedHtml(NO_VALUE),
       },
     },
   };

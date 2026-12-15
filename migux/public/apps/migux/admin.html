@@ -24,8 +24,13 @@
                 <h1 id="admin-modal-label">Server Administration</h1>
               </div>
               <div class="modal-title-buttons">
-                <button class="modal-close CloseButton" data-bind-disabled="disable_close" data-bind-onclick="onClose"
-                  aria-label="Close"></button>
+                <button
+                  class="modal-close CloseButton"
+                  data-bind-disabled="disable_close"
+                  data-bind-onclick="onClose"
+                  aria-label="Close"
+                >
+                </button>
               </div>
             </div>
             <div class="modal-subtitle">
@@ -89,7 +94,10 @@
               <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
               <div class="tab-actions">
                 <span class="tab-actions__grabheight"></span>
-                <span class="tab-actions__error"></span>
+                <span
+                  class="tab-actions__error"
+                  data-bind-observe="error_message">
+                </span>
               </div>
             </form>
 
@@ -156,23 +164,32 @@
               <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
               <div class="tab-actions">
                 <span class="tab-actions__grabheight"></span>
-                <span class="tab-actions__error"></span>
+                <span
+                  class="tab-actions__error"
+                  data-bind-observe="error_message">
+                </span>
                 <div class="tab-actions__controls">
                   <button
+                    type="button"
                     class="btn btn-secondary"
-                    data-bind-onclick="rejectRequest">
+                    data-bind-onclick="rejectRequest"
+                  >
                     Reject
                   </button>
                   <button
+                    type="button"
                     class="btn btn-primary"
                     data-bind-show="account_request_tab_selected_requested"
-                    data-bind-onclick="forwardRequest">
+                    data-bind-onclick="forwardRequest"
+                  >
                     Forward
                   </button>
                   <button
+                    type="button"
                     class="btn btn-primary"
                     data-bind-show="account_request_tab_selected_accepted"
-                    data-bind-onclick="createUserRequest">
+                    data-bind-onclick="createUserRequest"
+                    >
                     Create user
                   </button>
                 </div>
@@ -180,7 +197,12 @@
             </form>
           </div>
           <div class="modal-footer" id="admin-modal-footer">
-            <button class="btn btn-light" data-bind-disabled="disable_close" data-bind-onclick="onClose" type="button">
+            <button
+              type="button"
+              class="btn btn-light"
+              data-bind-disabled="disable_close"
+              data-bind-onclick="onClose"
+            >
               Close
             </button>
           </div>
@@ -196,131 +218,6 @@
   <form name="user_popup" data-bind-form="DEFINED">
     <div data-bind-observe-html="viewed_user"></div>
   </form>
-
-  <div class="modal fade show" data-bind-show="edit_account_request_show">
-    <form name="edit_account_request" data-bind-form="DEFINED">
-      <div class="capture-user-clicks">
-        <div class="modal-dialog modal-lg">
-          <div class="modal-content">
-            <div class="modal-header">
-              <div class="modal-title">
-                <div class="modal-title-msg">
-                  <h2>Edit Account Request</h2>
-                </div>
-                <div class="modal-title-buttons">
-                  <button class="modal-close CloseButton" data-bind-onclick="editCancel"
-                    aria-label="Cancel"></button>
-                </div>
-              </div>
-              <div class="modal-subtitle">
-                <p class="modal-subtitle">
-                  Edit the selected account request.
-                </p>
-              </div>
-            </div>
-            <div class="modal-body">
-              <div class="fields-grid">
-                <div>
-                  <label class="form-label">Full Name</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Full Name"
-                    name="full_name"
-                    placeholder="Full name (Required)"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="full_name"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="full_name_error"
-                  ></span>
-                </div>
-
-                <div>
-                  <label class="form-label">E-mail</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="E-mail"
-                    name="email"
-                    placeholder="E-mail (Required)"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="email"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="email_error"
-                  ></span>
-                </div>
-
-                <div>
-                  <label class="form-label">Peer's Full Name</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Peer's Full Name"
-                    name="peers_full_name"
-                    placeholder="Peer's full name (Required)"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="peers_full_name"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="peers_full_name_error"
-                  ></span>
-                </div>
-
-                <div>
-                  <label class="form-label">Peer's E-mail</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Peer's E-mail"
-                    name="peers_email"
-                    placeholder="Peer's e-mail (Required)"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="peers_email"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="peers_email_error"
-                  ></span>
-                </div>
-
-                <div>
-                  <label class="form-label">Comment</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    aria-label="Comment"
-                    name="comment"
-                    placeholder="Comment"
-                    data-bind-onchange="editInputChanged"
-                    data-bind-observe="comment"
-                  />
-                  <span
-                    class="form-label__error form-label__error--compensate"
-                    data-bind-observe="comment_error"
-                  ></span>
-                </div>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-light" data-bind-onclick="editCancel" type="button">
-                Cancel
-              </button>
-              <button
-                class="btn btn-primary"
-                data-bind-disabled="unchanged"
-                data-bind-onclick="editSave">
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </form>
   </div>
 </body>
 
