@@ -79,7 +79,7 @@ export class AdminApp extends AppBase {
 
         namespace.summary_total(result.data.total);
       })
-      .catch(() => {
+      .catch((error) => {
         namespace.error_message(messageFromError(error));
       });
   }
@@ -350,7 +350,96 @@ export class AdminApp extends AppBase {
     namespace.viewed_account_request("");
   }
 
-  rejectRequest() {
+  /**
+   * Display a reject reason dialog and return a promise of the value.
+   * @returns A promise of the reject reason, that is rejected if the dialog is
+   * cancelled.
+   */
+  rejectReasonDialog(selectCount) {
+    const form = document.querySelector("form[name='account_requests']");
+    if (!form) {
+      throw new Error("Could not find form to add reject reason dialog into.");
+    }
+
+    const modal = document.createElement("div");
+    modal.classList = "modal";
+    modal.style.display = "block";
+    modal.id = "rejectReasonDialog";
+
+    function close() {
+      form.removeChild(modal);
+    }
+
+    const modalForm = document.createElement("form");
+    modalForm.classList = ["modal-dialog"];
+    modal.appendChild(modalForm);
+
+    const contentDiv = document.createElement("div");
+    contentDiv.classList = ["modal-content"];
+    modalForm.appendChild(contentDiv);
+
+    const headerDiv = document.createElement("div");
+    headerDiv.classList = ["modal-header"];
+    contentDiv.appendChild(headerDiv);
+
+    const titleDiv = document.createElement("div");
+    titleDiv.classList = ["modal-title"];
+    titleDiv.appendChild(document.createElement("h4")).textContent =
+      `Provide reason to reject ${selectCount} account request(s)`;
+    headerDiv.appendChild(titleDiv);
+
+    const subtitleDiv = document.createElement("div");
+    subtitleDiv.classList = ["modal-subtitle"];
+    subtitleDiv.textContent =
+      "Here you can provide an optional reason for the rejection of the " +
+      "selected account requests. The reason will be appended to the e-mails " +
+      "sent to each rejected requesting peer.";
+    headerDiv.appendChild(subtitleDiv);
+
+    const bodyDiv = document.createElement("div");
+    bodyDiv.classList = ["modal-body"];
+    contentDiv.appendChild(bodyDiv);
+
+    const rejectReasonTextArea = document.createElement("textarea");
+    rejectReasonTextArea.name = "reject_reason";
+    rejectReasonTextArea.maxLength = 4096;
+    bodyDiv.appendChild(rejectReasonTextArea);
+
+    const footerDiv = document.createElement("div");
+    footerDiv.classList = ["modal-footer"];
+    contentDiv.appendChild(footerDiv);
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+    cancelButton.classList = "btn btn-secondary";
+    footerDiv.appendChild(cancelButton);
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "Reject";
+    submitButton.classList = "btn btn-primary";
+    footerDiv.appendChild(submitButton);
+
+    form.appendChild(modal);
+
+    return new Promise((resolve, reject) => {
+      modalForm.addEventListener("submit", () => {
+        if (!modalForm.checkValidity()) {
+          return;
+        }
+
+        close();
+        resolve(rejectReasonTextArea.value);
+      });
+      cancelButton.addEventListener("click", () => {
+        close();
+        reject();
+      });
+    });
+  }
+
+  async rejectRequest() {
     const namespace = this.state.formState("account_requests");
     const accreq_ids_to_remove = this.getSelectedAccountRequestIDs(namespace);
     if (accreq_ids_to_remove.length === 0) {
@@ -361,9 +450,16 @@ export class AdminApp extends AppBase {
     }
     namespace.error_message("");
 
+    const rejectReason = await this.rejectReasonDialog(
+      accreq_ids_to_remove.length,
+    );
+
     let requestOptions = {
       method: "POST",
-      data: { accreq_ids: accreq_ids_to_remove },
+      data: {
+        accreq_ids: accreq_ids_to_remove,
+        reject_reason: rejectReason,
+      },
     };
 
     const csrfToken = this.getCsrfToken("POST", "/admin/accountreqs/reject");

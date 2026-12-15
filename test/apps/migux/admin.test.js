@@ -86,7 +86,7 @@ async function resolve(value) {
  * @param {AwaitResultOptions} options
  * @returns {Promise<T>) The result value returned before the timeout expired.
  */
-function awaitResult(resultFn, { timeout = 1000, interval = 10 }) {
+function awaitResult(resultFn, timeout = 1000, interval = 10) {
   const startNow = Date.now();
   return new Promise((resolve, reject) => {
     const intervalHandle = setInterval(() => {
@@ -114,13 +114,11 @@ function awaitResult(resultFn, { timeout = 1000, interval = 10 }) {
  * @returns The first element matched by the query selector.
  */
 function awaitQuerySelector(selectors, timeout = 1000) {
-  return awaitResult(
-    () => {
-      return document.querySelector(selectors);
-    },
-    { timeout: timeout },
-  );
+  return awaitResult(() => {
+    return document.querySelector(selectors);
+  }, timeout);
 }
+
 /**
  * Query all elements, and return them if found within the given timeout.
  * @param {string} selectors
@@ -128,17 +126,14 @@ function awaitQuerySelector(selectors, timeout = 1000) {
  * @returns The first element matched by the query selector.
  */
 function awaitQuerySelectorAll(selectors, timeout = 1000) {
-  return awaitResult(
-    () => {
-      const res = document.querySelectorAll(selectors);
-      if (res.length > 0) {
-        return res;
-      } else {
-        return null;
-      }
-    },
-    { timeout: timeout },
-  );
+  return awaitResult(() => {
+    const res = document.querySelectorAll(selectors);
+    if (res.length > 0) {
+      return res;
+    } else {
+      return null;
+    }
+  }, timeout);
 }
 
 describe("apps/admin", function () {
@@ -645,13 +640,28 @@ describe("apps/admin", function () {
           );
           rejectEl.click();
 
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(4);
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(4) || null,
+          );
           assertEqual(rejectFetchCall.args, [
             "/admin/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
+              body: JSON.stringify({
+                accreq_ids: ["tmp11111111"],
+                reject_reason: "reason to reject",
+              }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -762,13 +772,28 @@ describe("apps/admin", function () {
           );
           rejectEl.click();
 
+          // insert a reject reason into the reject reason dialog, and accept
+          const rejectDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const rejectReasonTextarea = rejectDialog.querySelector("textarea");
+          rejectReasonTextarea.value = "reason to reject";
+          rejectReasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const rejectSubmit = rejectDialog.querySelector(
+            "button[type='submit']",
+          );
+          rejectSubmit.click();
+
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(5);
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
           assertEqual(rejectFetchCall.args, [
             "/admin/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ accreq_ids: ["tmp22222222"] }),
+              body: JSON.stringify({
+                accreq_ids: ["tmp22222222"],
+                reject_reason: "reason to reject",
+              }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -878,13 +903,28 @@ describe("apps/admin", function () {
           );
           rejectEl.click();
 
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(5);
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
           assertEqual(rejectFetchCall.args, [
             "/admin/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
+              body: JSON.stringify({
+                accreq_ids: ["tmp33333333"],
+                reject_reason: "reason to reject",
+              }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
@@ -1049,13 +1089,28 @@ describe("apps/admin", function () {
           );
           rejectEl.click();
 
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
           // assert that expected reject request was sent
-          const rejectFetchCall = fetch.getCall(5);
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
           assertEqual(rejectFetchCall.args, [
             "/admin/accountreqs/reject",
             {
               method: "POST",
-              body: JSON.stringify({ accreq_ids: ["tmp44444444"] }),
+              body: JSON.stringify({
+                accreq_ids: ["tmp44444444"],
+                reject_reason: "reason to reject",
+              }),
               headers: { "Content-Type": "application/json" },
             },
           ]);
