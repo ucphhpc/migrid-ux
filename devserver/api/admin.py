@@ -4,7 +4,6 @@ Development facing implementation of a account requests API.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from types import SimpleNamespace
 from typing import Any
 
@@ -140,7 +139,7 @@ def accountreqs_reject():
     Request handler: POST /accountreqs/reject
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/reject")
+    expected_token = make_csrf_token("POST", "/admin/accountreqs/reject")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:
@@ -152,12 +151,12 @@ def accountreqs_reject():
             422, error="No account requests selected for rejecting"
         )
 
-    errors: dict[str, list[str]] = defaultdict(list)
+    errors: dict[str, str] = {}
     successes: list[str] = []
     for accreq_id in accreq_ids_to_reject:
         accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
-            errors[accreq_id].append("account request not found")
+            errors[accreq_id] = "account request not found"
             continue
 
         successes.append(accreq_id)
@@ -181,7 +180,7 @@ def accountreqs_forward():
     Request handler: POST /accountreqs/forward
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/forward")
+    expected_token = make_csrf_token("POST", "/admin/accountreqs/forward")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:
@@ -193,16 +192,16 @@ def accountreqs_forward():
             422, error="No account requests selected for forwarding"
         )
 
-    errors: dict[str, list[str]] = defaultdict(list)
+    errors: dict[str, str] = {}
     successes: list[str] = []
     for accreq_id in accreq_ids_to_forward:
         accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
-            errors[accreq_id].append("account request not found")
+            errors[accreq_id] = "account request not found"
             continue
 
         if accreq["__account_request_state__"] != "requested":
-            errors[accreq_id].append(
+            errors[accreq_id] = (
                 "account request is in state {!r}, only 'requested' "
                 "account requests can be forwarded".format(
                     accreq["__account_request_state__"]
@@ -225,7 +224,7 @@ def accountreqs_create_user():
     Request handler: POST /accountreqs/create_user
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/create_user")
+    expected_token = make_csrf_token("POST", "/admin/accountreqs/create_user")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:
@@ -237,16 +236,16 @@ def accountreqs_create_user():
             422, error="No account requests selected for user creation"
         )
 
-    errors: dict[str, list[str]] = defaultdict(list)
+    errors: dict[str, str] = {}
     successes: list[str] = []
     for accreq_id in accreq_ids:
         accreq = _accountreq_of_id(accreq_id)
         if accreq is None:
-            errors[accreq_id].append("account request not found")
+            errors[accreq_id] = "account request not found"
             continue
 
         if accreq["__account_request_state__"] != "accepted":
-            errors[accreq_id].append(
+            errors[accreq_id] = (
                 "account request is in state {!r}, only 'accepted' "
                 "account requests can be forwarded".format(
                     accreq["__account_request_state__"]
@@ -275,7 +274,7 @@ def accountreqs_fetch():
     Request handler: POST /accountreqs/fetch
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/accountreqs/fetch")
+    expected_token = make_csrf_token("POST", "/admin/accountreqs/fetch")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:
