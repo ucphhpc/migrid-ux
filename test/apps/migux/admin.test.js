@@ -54,7 +54,7 @@ function fetchJSON(json) {
     ok: true,
     headers: new Map([["content-type", "application/json"]]),
     json: async () => json,
-  }
+  };
 }
 
 function fetchHTML(html) {
@@ -62,7 +62,7 @@ function fetchHTML(html) {
     ok: true,
     headers: new Map([["content-type", "text/html"]]),
     text: async () => html,
-  }
+  };
 }
 
 function fetchError(error) {
@@ -71,8 +71,8 @@ function fetchError(error) {
     headers: new Map([["content-type", "application/json"]]),
     json: async () => ({
       error: error,
-    })
-  }
+    }),
+  };
 }
 
 function arrangeAppInstance(options = { fetch: null }) {
@@ -116,7 +116,12 @@ async function resolve(value) {
  * @param {AwaitResultOptions} options
  * @returns {Promise<T>) The result value returned before the timeout expired.
  */
-function awaitResult(resultFn, timeout = 1000, interval = 10, error = "awaitResult timeout") {
+function awaitResult(
+  resultFn,
+  timeout = 1000,
+  interval = 10,
+  error = "awaitResult timeout",
+) {
   const startNow = Date.now();
   return new Promise((resolve, reject) => {
     const intervalHandle = setInterval(() => {
@@ -144,11 +149,15 @@ function awaitResult(resultFn, timeout = 1000, interval = 10, error = "awaitResu
  * @returns The first element matched by the query selector.
  */
 function awaitQuerySelector(selectors, timeout = 1000) {
-  return awaitResult(() => {
-    return document.querySelector(selectors);
-  }, timeout, null, `awaitQuerySelectorTextContent("${selectors}") timed out`);
+  return awaitResult(
+    () => {
+      return document.querySelector(selectors);
+    },
+    timeout,
+    null,
+    `awaitQuerySelectorTextContent("${selectors}") timed out`,
+  );
 }
-
 
 /**
  * Query an element, and return its textContent if found within the given
@@ -158,11 +167,15 @@ function awaitQuerySelector(selectors, timeout = 1000) {
  * @returns The first element matched by the query selector.
  */
 function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
-  return awaitResult(() => {
-    return document.querySelector(selectors).textContent || null;
-  }, timeout, null, `awaitQuerySelectorTextContent("${selectors}") timed out`);
+  return awaitResult(
+    () => {
+      return document.querySelector(selectors).textContent || null;
+    },
+    timeout,
+    null,
+    `awaitQuerySelectorTextContent("${selectors}") timed out`,
+  );
 }
-
 
 /**
  * Query an element, and return true if _not_ found within the given timeout.
@@ -171,14 +184,19 @@ function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
  * @returns The first element matched by the query selector.
  */
 function awaitNotQuerySelector(selectors, timeout = 1000) {
-  return awaitResult(() => {
-    const match = document.querySelector(selectors)
-    if (match !== null) {
-      return null;
-    } else {
-      return true;
-    }
-  }, timeout, null, `awaitNotQuerySelector("${selectors}") timed out`);
+  return awaitResult(
+    () => {
+      const match = document.querySelector(selectors);
+      if (match !== null) {
+        return null;
+      } else {
+        return true;
+      }
+    },
+    timeout,
+    null,
+    `awaitNotQuerySelector("${selectors}") timed out`,
+  );
 }
 
 /**
@@ -188,14 +206,19 @@ function awaitNotQuerySelector(selectors, timeout = 1000) {
  * @returns The first element matched by the query selector.
  */
 function awaitQuerySelectorAll(selectors, timeout = 1000) {
-  return awaitResult(() => {
-    const res = document.querySelectorAll(selectors);
-    if (res.length > 0) {
-      return res;
-    } else {
-      return null;
-    }
-  }, timeout, null, `awaitQuerySelectorAll("${selectors}") timed out`);
+  return awaitResult(
+    () => {
+      const res = document.querySelectorAll(selectors);
+      if (res.length > 0) {
+        return res;
+      } else {
+        return null;
+      }
+    },
+    timeout,
+    null,
+    `awaitQuerySelectorAll("${selectors}") timed out`,
+  );
 }
 
 describe("apps/admin", function () {
@@ -393,24 +416,10 @@ describe("apps/admin", function () {
 
       beforeEach(() => {
         fetch.reset();
-        fetch
-          .onCall(0)
-          .returns(
-            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-          );
-        fetch
-          .onCall(1)
-          .returns(
-            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-          );
-        fetch
-          .onCall(2)
-          .returns(resolve(fetchHTML(FETCH_USERS_HTML)));
-        fetch
-          .onCall(3)
-          .returns(
-            resolve(fetchHTML(FETCH_REQUESTED_HTML)),
-          );
+        fetch.onCall(0).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch.onCall(3).returns(resolve(fetchHTML(FETCH_REQUESTED_HTML)));
       });
 
       it("fetches account requests summary", async () => {
@@ -471,24 +480,10 @@ describe("apps/admin", function () {
 
       beforeEach(() => {
         fetch.reset();
-        fetch
-          .onCall(0)
-          .returns(
-            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-          );
-        fetch
-          .onCall(1)
-          .returns(
-            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-          );
-        fetch
-          .onCall(2)
-          .returns(resolve(fetchHTML(FETCH_USERS_HTML)));
-        fetch
-          .onCall(3)
-          .returns(
-            resolve(fetchHTML(FETCH_REQUESTED_HTML)),
-          );
+        fetch.onCall(0).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch.onCall(3).returns(resolve(fetchHTML(FETCH_REQUESTED_HTML)));
 
         bootstrap(document, { _fetch: fetch });
       });
@@ -512,11 +507,7 @@ describe("apps/admin", function () {
         });
 
         it("can view user popup", async () => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_USER_POPUP_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
             "table#created_users_table > tbody > tr",
@@ -525,9 +516,11 @@ describe("apps/admin", function () {
             "ul.row-menu > li > a[data-bind-onclick='userPopup']",
           );
           userPopupButton.click();
-          const userPopupItems = Array.from(await awaitQuerySelectorAll(
-            "form[name='user_popup'] > div > div .modal-body.view > dl > *",
-          ));
+          const userPopupItems = Array.from(
+            await awaitQuerySelectorAll(
+              "form[name='user_popup'] > div > div .modal-body.view > dl > *",
+            ),
+          );
 
           // create an object with the popup labels as keys, and the popup
           // values as values
@@ -542,18 +535,18 @@ describe("apps/admin", function () {
               "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "Full name": "Anders Andersen",
             "E-mail": "aa@au.dk",
-            "Organization": "Aarhus Universitet",
+            Organization: "Aarhus Universitet",
             "Organizational unit": "Antropologisk Enhed",
-            "Country": "DK",
-            "State": "NA",
-            "Locality": "",
-            "Created": "2024/09/27 13:00",
+            Country: "DK",
+            State: "NA",
+            Locality: "",
+            Created: "2024/09/27 13:00",
             "Distinguished name":
               "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
             "Expires at": "",
             "OpenID names": "openid1, openid2",
-            "Comment": "a comment about user a",
-            "Roles": "",
+            Comment: "a comment about user a",
+            Roles: "",
           };
           assertEqual(userPopupButton.textContent, "View user");
           assertEqual(
@@ -563,11 +556,7 @@ describe("apps/admin", function () {
         });
 
         it("can close user popup", async () => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_USER_POPUP_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
             "table#created_users_table > tbody > tr",
@@ -579,22 +568,22 @@ describe("apps/admin", function () {
           const closeButton = await awaitQuerySelector(
             "form[name='user_popup'] > div > div .modal-footer > button",
           );
-          assertEqual(closeButton.textContent.trim(), "Close")
+          assertEqual(closeButton.textContent.trim(), "Close");
           closeButton.click();
 
           // wait for account request popup to be gone
-          await awaitNotQuerySelector("form[name='user_popup'] > div > *")
-          const popupForm = document.querySelector("form[name='user_popup'] > div")
+          await awaitNotQuerySelector("form[name='user_popup'] > div > *");
+          const popupForm = document.querySelector(
+            "form[name='user_popup'] > div",
+          );
 
-          assertEqual(popupForm.childElementCount, 0)
+          assertEqual(popupForm.childElementCount, 0);
         });
 
         it("displays user popup error", async () => {
           fetch
             .onCall(4)
-            .returns(
-              resolve(fetchError("error fetching user popup")),
-            );
+            .returns(resolve(fetchError("error fetching user popup")));
 
           const firstRow = await awaitQuerySelector(
             "table#created_users_table > tbody > tr",
@@ -606,11 +595,13 @@ describe("apps/admin", function () {
           const errorMessage = await awaitQuerySelectorTextContent(
             "form[name='created_users'] .tab-actions__error",
           );
-          const popupForm = document.querySelector("form[name='user_popup'] > div")
+          const popupForm = document.querySelector(
+            "form[name='user_popup'] > div",
+          );
 
-          assertEqual(errorMessage, "error fetching user popup")
-          assertEqual(popupForm.childElementCount, 0)
-        })
+          assertEqual(errorMessage, "error fetching user popup");
+          assertEqual(popupForm.childElementCount, 0);
+        });
       });
 
       describe("when listing requested account requests", () => {
@@ -672,16 +663,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(5)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(5).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -722,15 +705,20 @@ describe("apps/admin", function () {
             "form[name='account_requests'] .tab-actions__error",
           );
 
-          assertEqual(errorMessage, "You must select at least one account request to forward.")
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to forward.",
+          );
           // assert that no forward request was sent
-          assertEqual(fetch.callCount, 4)
+          assertEqual(fetch.callCount, 4);
         });
 
         it("displays forward fetch error", async () => {
-          fetch.onCall(4).returns(
-            resolve(fetchError("error occurred forwarding account request")),
-          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error occurred forwarding account request")),
+            );
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -748,8 +736,13 @@ describe("apps/admin", function () {
           );
           forwardEl.click();
 
-          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
-          assertEqual(errorMessage, "error occurred forwarding account request")
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(
+            errorMessage,
+            "error occurred forwarding account request",
+          );
         });
 
         it("can reject selected account request", async () => {
@@ -766,16 +759,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(5)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(5).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -847,10 +832,10 @@ describe("apps/admin", function () {
           reasonCancel.click();
 
           // wait for account request popup to be gone
-          await awaitNotQuerySelector("#rejectReasonDialog")
+          await awaitNotQuerySelector("#rejectReasonDialog");
 
           // assert that no forward request was sent
-          assertEqual(fetch.callCount, 4)
+          assertEqual(fetch.callCount, 4);
         });
 
         it("displays error if rejecting without selecting", async () => {
@@ -864,15 +849,20 @@ describe("apps/admin", function () {
             "form[name='account_requests'] .tab-actions__error",
           );
 
-          assertEqual(errorMessage, "You must select at least one account request to reject.")
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to reject.",
+          );
           // assert that no reject request was sent
-          assertEqual(fetch.callCount, 4)
+          assertEqual(fetch.callCount, 4);
         });
 
         it("displays reject fetch error", async () => {
-          fetch.onCall(4).returns(
-            resolve(fetchError("error occurred rejecting account request")),
-          );
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error occurred rejecting account request")),
+            );
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -891,19 +881,19 @@ describe("apps/admin", function () {
           rejectEl.click();
 
           // accept reason dialog
-          const reasonSubmit = await awaitQuerySelector("#rejectReasonDialog button[type='submit']");
+          const reasonSubmit = await awaitQuerySelector(
+            "#rejectReasonDialog button[type='submit']",
+          );
           reasonSubmit.click();
 
-          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
-          assertEqual(errorMessage, "error occurred rejecting account request")
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(errorMessage, "error occurred rejecting account request");
         });
 
         it("can view account request popup", async () => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
             "table#account_requests_table > tbody > tr",
@@ -925,22 +915,21 @@ describe("apps/admin", function () {
           }
 
           const expected = {
-            "Account request ID":
-              "tmp11111111",
+            "Account request ID": "tmp11111111",
             "Full name": "Requested Peer User",
             "E-mail": "requested@example.com",
-            "Organization": "Test Org",
+            Organization: "Test Org",
             "Organizational unit": "Test Dep",
-            "Country": "DK",
-            "State": "NA",
-            "Locality": "",
+            Country: "DK",
+            State: "NA",
+            Locality: "",
             "Peer's full name": "Peer Contact A",
             "Peer's e-mail": "peercontacta@ku.dk",
             "Expires at": "2024/09/27 13:00",
             "Distinguished name":
               "/C=DK/ST=NA/L=NA/O=Test Org/OU=NA/CN=Test User/emailAddress=requested@example.com",
             "OpenID names": "",
-            "Comment": "an account request with the email requested@example.com",
+            Comment: "an account request with the email requested@example.com",
           };
           assertEqual(popupButton.textContent, "View account request");
           assertEqual(
@@ -950,11 +939,7 @@ describe("apps/admin", function () {
         });
 
         it("can close account request popup", async () => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
             "table#account_requests_table > tbody > tr",
@@ -966,14 +951,18 @@ describe("apps/admin", function () {
           const closeButton = await awaitQuerySelector(
             "form[name='account_request_popup'] > div > div .modal-footer > button",
           );
-          assertEqual(closeButton.textContent.trim(), "Close")
+          assertEqual(closeButton.textContent.trim(), "Close");
           closeButton.click();
 
           // wait for account request popup to be gone
-          await awaitNotQuerySelector("form[name='account_request_popup'] > div > *")
-          const popupForm = document.querySelector("form[name='account_request_popup'] > div")
+          await awaitNotQuerySelector(
+            "form[name='account_request_popup'] > div > *",
+          );
+          const popupForm = document.querySelector(
+            "form[name='account_request_popup'] > div",
+          );
 
-          assertEqual(popupForm.childElementCount, 0)
+          assertEqual(popupForm.childElementCount, 0);
         });
 
         it("displays account request popup error", async () => {
@@ -993,21 +982,18 @@ describe("apps/admin", function () {
           const errorMessage = await awaitQuerySelectorTextContent(
             "form[name='account_requests'] .tab-actions__error",
           );
-          const popupForm = document.querySelector("form[name='account_request_popup'] > div")
+          const popupForm = document.querySelector(
+            "form[name='account_request_popup'] > div",
+          );
 
-          assertEqual(errorMessage, "error fetching account request popup")
-          assertEqual(popupForm.childElementCount, 0)
-        })
+          assertEqual(errorMessage, "error fetching account request popup");
+          assertEqual(popupForm.childElementCount, 0);
+        });
       });
-
 
       describe("when listing pending account requests", () => {
         beforeEach(() => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_PENDING_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_PENDING_HTML)));
 
           const tab = document.querySelector(
             "ul.Tabs > li.TabsItem:nth-child(3)",
@@ -1078,16 +1064,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(7)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1135,11 +1113,7 @@ describe("apps/admin", function () {
 
       describe("when listing accepted account requests", () => {
         beforeEach(() => {
-          fetch
-            .onCall(4)
-            .returns(
-              resolve(fetchHTML(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCEPTED_HTML)));
 
           const tab = document.querySelector(
             "ul.Tabs > li.TabsItem:nth-child(4)",
@@ -1209,16 +1183,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(7)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1264,7 +1230,7 @@ describe("apps/admin", function () {
         });
 
         it("can create user for selected account request", async () => {
-           fetch.onCall(5).returns(
+          fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -1277,16 +1243,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(7)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1314,12 +1272,12 @@ describe("apps/admin", function () {
               headers: { "Content-Type": "application/json" },
             },
           ]);
-        })
+        });
 
         it("displays error if create user fetch errors", async () => {
-          fetch.onCall(5).returns(
-            resolve(fetchError("error occurred creating user")),
-          );
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchError("error occurred creating user")));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1337,8 +1295,10 @@ describe("apps/admin", function () {
           );
           createUserEl.click();
 
-          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
-          assertEqual(errorMessage, "error occurred creating user")
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(errorMessage, "error occurred creating user");
         });
 
         it("displays error if creating user without selecting", async () => {
@@ -1352,9 +1312,12 @@ describe("apps/admin", function () {
             "form[name='account_requests'] .tab-actions__error",
           );
 
-          assertEqual(errorMessage, "You must select at least one account request to create user for.")
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to create user for.",
+          );
           // assert that no create user request was sent
-          assertEqual(fetch.callCount, 5)
+          assertEqual(fetch.callCount, 5);
         });
       });
 
@@ -1435,16 +1398,8 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch
-            .onCall(6)
-            .returns(
-              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
-            );
-          fetch
-            .onCall(7)
-            .returns(
-              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
-            );
+          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(

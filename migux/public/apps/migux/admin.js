@@ -448,12 +448,10 @@ export class AdminApp extends AppBase {
 
     let rejectReason = "";
     try {
-      rejectReason = await this.rejectReasonDialog(
-        accreq_ids_to_remove.length,
-      );
+      rejectReason = await this.rejectReasonDialog(accreq_ids_to_remove.length);
     } catch {
       // cancelled
-      return
+      return;
     }
 
     let requestOptions = {
