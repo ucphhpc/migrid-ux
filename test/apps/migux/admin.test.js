@@ -52,6 +52,7 @@ const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
 function fetchJSON(json) {
   return {
     ok: true,
+    headers: new Map([["content-type", "application/json"]]),
     json: async () => json,
   }
 }
@@ -59,6 +60,7 @@ function fetchJSON(json) {
 function fetchHTML(html) {
   return {
     ok: true,
+    headers: new Map([["content-type", "text/html"]]),
     text: async () => html,
   }
 }
@@ -66,6 +68,7 @@ function fetchHTML(html) {
 function fetchError(error) {
   return {
     ok: false,
+    headers: new Map([["content-type", "application/json"]]),
     json: async () => ({
       error: error,
     })
@@ -143,6 +146,20 @@ function awaitResult(resultFn, timeout = 1000, interval = 10) {
 function awaitQuerySelector(selectors, timeout = 1000) {
   return awaitResult(() => {
     return document.querySelector(selectors);
+  }, timeout);
+}
+
+
+/**
+ * Query an element, and return its textContent if found within the given
+ * timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
+  return awaitResult(() => {
+    return document.querySelector(selectors).textContent || null;
   }, timeout);
 }
 
@@ -571,6 +588,29 @@ describe("apps/admin", function () {
 
           assertEqual(popupForm.childElementCount, 0)
         });
+
+        it("displays user popup error", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error fetching user popup")),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          popupButton.click();
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='created_users'] .tab-actions__error",
+          );
+          const popupForm = document.querySelector("form[name='user_popup'] > div")
+
+          assertEqual(errorMessage, "error fetching user popup")
+          assertEqual(popupForm.childElementCount, 0)
+        })
       });
 
       describe("when listing requested account requests", () => {
@@ -790,34 +830,58 @@ describe("apps/admin", function () {
             JSON.stringify(expected, null, 2),
           );
         });
-      });
 
-      it("can close account request popup", async () => {
-        fetch
-          .onCall(4)
-          .returns(
-            resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
+        it("can close account request popup", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
           );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const closeButton = await awaitQuerySelector(
+            "form[name='account_request_popup'] > div > div .modal-footer > button",
+          );
+          assertEqual(closeButton.textContent.trim(), "Close")
+          closeButton.click();
 
-        const firstRow = await awaitQuerySelector(
-          "table#account_requests_table > tbody > tr",
-        );
-        const popupButton = firstRow.querySelector(
-          "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
-        );
-        popupButton.click();
-        const closeButton = await awaitQuerySelector(
-          "form[name='account_request_popup'] > div > div .modal-footer > button",
-        );
-        assertEqual(closeButton.textContent.trim(), "Close")
-        closeButton.click();
+          // wait for account request popup to be gone
+          await awaitNotQuerySelector("form[name='account_request_popup'] > div > *")
+          const popupForm = document.querySelector("form[name='account_request_popup'] > div")
 
-        // wait for account request popup to be gone
-        await awaitNotQuerySelector("form[name='account_request_popup'] > div > *")
-        const popupForm = document.querySelector("form[name='account_request_popup'] > div")
+          assertEqual(popupForm.childElementCount, 0)
+        });
 
-        assertEqual(popupForm.childElementCount, 0)
+        it("displays account request popup error", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error fetching account request popup")),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          const popupForm = document.querySelector("form[name='account_request_popup'] > div")
+
+          assertEqual(errorMessage, "error fetching account request popup")
+          assertEqual(popupForm.childElementCount, 0)
+        })
       });
+
 
       describe("when listing pending account requests", () => {
         beforeEach(() => {
