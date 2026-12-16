@@ -14,35 +14,44 @@ import { createNamespacedState as createState } from "../../../lib/state.js";
 import { bootstrap, AdminApp } from "../../../public/apps/migux/admin.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
-const FETCH_SUMMARY_RESULT = {
+const FETCH_ACCREQ_SUMMARY_RESULT = {
   total: 4,
   invalid_peer_contact: 1,
   requested: 1,
   pending: 1,
   accepted: 1,
-  created: 3,
 };
 
-const FETCH_USERS_HTML = await loadTextualFixture("admin/fragment_users.html");
+const FETCH_USER_SUMMARY_RESULT = {
+  total: 3,
+};
+
+const FETCH_USERS_HTML = await loadTextualFixture(
+  "admin/fragment_users_table.html",
+);
 
 const FETCH_USER_POPUP_HTML = await loadTextualFixture(
   "admin/fragment_user_popup.html",
 );
 
-const FETCH_REQUESTED_HTML = await loadTextualFixture(
-  "admin/fragment_requested.html",
+const FETCH_ACCREQS_EMPTY_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_requested.html",
 );
 
-const FETCH_PENDING_HTML = await loadTextualFixture(
-  "admin/fragment_pending.html",
+const FETCH_ACCREQS_REQUESTED_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_requested.html",
 );
 
-const FETCH_ACCEPTED_HTML = await loadTextualFixture(
-  "admin/fragment_accepted.html",
+const FETCH_ACCREQS_PENDING_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_pending.html",
 );
 
-const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
-  "admin/fragment_invalid_peer_contact.html",
+const FETCH_ACCREQS_ACCEPTED_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_accepted.html",
+);
+
+const FETCH_ACCREQS_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_invalid_peer_contact.html",
 );
 
 const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
@@ -79,7 +88,7 @@ function arrangeAppInstance(options = { fetch: null }) {
   let fetch = options.fetch;
   if (fetch === null) {
     fetch = makeFakeFetch({
-      body: FETCH_REQUESTED_HTML,
+      body: FETCH_ACCREQS_REQUESTED_HTML,
     });
   }
 
@@ -390,7 +399,7 @@ describe("apps/admin", function () {
 
     it("should toggle submitted when searching", async () => {
       const app = bootstrap(document);
-      app._fetch = makeFakeFetch({ body: FETCH_REQUESTED_HTML });
+      app._fetch = makeFakeFetch({ body: FETCH_ACCREQS_REQUESTED_HTML });
       const accountRequestsRequestSpy = sinon.spy(
         app,
         "accountRequestsRequest",
@@ -416,10 +425,14 @@ describe("apps/admin", function () {
 
       beforeEach(() => {
         fetch.reset();
-        fetch.onCall(0).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch
+          .onCall(0)
+          .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
         fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
-        fetch.onCall(3).returns(resolve(fetchHTML(FETCH_REQUESTED_HTML)));
+        fetch
+          .onCall(3)
+          .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
       });
 
       it("fetches account requests summary", async () => {
@@ -480,10 +493,14 @@ describe("apps/admin", function () {
 
       beforeEach(() => {
         fetch.reset();
-        fetch.onCall(0).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
+        fetch
+          .onCall(0)
+          .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
         fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
-        fetch.onCall(3).returns(resolve(fetchHTML(FETCH_REQUESTED_HTML)));
+        fetch
+          .onCall(3)
+          .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
 
         bootstrap(document, { _fetch: fetch });
       });
@@ -663,8 +680,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(5).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -759,8 +780,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(5).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -993,7 +1018,9 @@ describe("apps/admin", function () {
 
       describe("when listing pending account requests", () => {
         beforeEach(() => {
-          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_PENDING_HTML)));
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_PENDING_HTML)));
 
           const tab = document.querySelector(
             "ul.Tabs > li.TabsItem:nth-child(3)",
@@ -1064,8 +1091,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1113,7 +1144,9 @@ describe("apps/admin", function () {
 
       describe("when listing accepted account requests", () => {
         beforeEach(() => {
-          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           const tab = document.querySelector(
             "ul.Tabs > li.TabsItem:nth-child(4)",
@@ -1183,8 +1216,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1243,8 +1280,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
@@ -1326,7 +1367,7 @@ describe("apps/admin", function () {
           fetch.onCall(4).returns(
             resolve({
               ok: true,
-              text: async () => FETCH_INVALID_PEER_CONTACT_HTML,
+              text: async () => FETCH_ACCREQS_INVALID_PEER_CONTACT_HTML,
             }),
           );
 
@@ -1398,8 +1439,12 @@ describe("apps/admin", function () {
               }),
             }),
           );
-          fetch.onCall(6).returns(resolve(fetchJSON(FETCH_SUMMARY_RESULT)));
-          fetch.onCall(7).returns(resolve(fetchJSON(FETCH_ACCEPTED_HTML)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
 
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
