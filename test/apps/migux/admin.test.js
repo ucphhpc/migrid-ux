@@ -116,14 +116,14 @@ async function resolve(value) {
  * @param {AwaitResultOptions} options
  * @returns {Promise<T>) The result value returned before the timeout expired.
  */
-function awaitResult(resultFn, timeout = 1000, interval = 10) {
+function awaitResult(resultFn, timeout = 1000, interval = 10, error = "awaitResult timeout") {
   const startNow = Date.now();
   return new Promise((resolve, reject) => {
     const intervalHandle = setInterval(() => {
       const elapsed = Date.now() - startNow;
 
       if (elapsed > timeout) {
-        reject(new Error("awaitResult timeout"));
+        reject(new Error(error));
         clearInterval(intervalHandle);
         return;
       }
@@ -146,7 +146,7 @@ function awaitResult(resultFn, timeout = 1000, interval = 10) {
 function awaitQuerySelector(selectors, timeout = 1000) {
   return awaitResult(() => {
     return document.querySelector(selectors);
-  }, timeout);
+  }, timeout, null, `awaitQuerySelectorTextContent("${selectors}") timed out`);
 }
 
 
@@ -160,7 +160,7 @@ function awaitQuerySelector(selectors, timeout = 1000) {
 function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
   return awaitResult(() => {
     return document.querySelector(selectors).textContent || null;
-  }, timeout);
+  }, timeout, null, `awaitQuerySelectorTextContent("${selectors}") timed out`);
 }
 
 
@@ -178,7 +178,7 @@ function awaitNotQuerySelector(selectors, timeout = 1000) {
     } else {
       return true;
     }
-  }, timeout);
+  }, timeout, null, `awaitNotQuerySelector("${selectors}") timed out`);
 }
 
 /**
@@ -195,7 +195,7 @@ function awaitQuerySelectorAll(selectors, timeout = 1000) {
     } else {
       return null;
     }
-  }, timeout);
+  }, timeout, null, `awaitQuerySelectorAll("${selectors}") timed out`);
 }
 
 describe("apps/admin", function () {
@@ -711,6 +711,47 @@ describe("apps/admin", function () {
           ]);
         });
 
+        it("displays error if forwarding without selecting", async () => {
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(errorMessage, "You must select at least one account request to forward.")
+          // assert that no forward request was sent
+          assertEqual(fetch.callCount, 4)
+        });
+
+        it("displays forward fetch error", async () => {
+          fetch.onCall(4).returns(
+            resolve(fetchError("error occurred forwarding account request")),
+          );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
+          assertEqual(errorMessage, "error occurred forwarding account request")
+        });
+
         it("can reject selected account request", async () => {
           fetch.onCall(4).returns(
             resolve({
@@ -778,6 +819,83 @@ describe("apps/admin", function () {
               headers: { "Content-Type": "application/json" },
             },
           ]);
+        });
+
+        it("can cancel rejecting selected account request", async () => {
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // cancel the reject reason dialog
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonCancel = reasonDialog.querySelector(
+            "button[type='button']",
+          );
+          reasonCancel.click();
+
+          // wait for account request popup to be gone
+          await awaitNotQuerySelector("#rejectReasonDialog")
+
+          // assert that no forward request was sent
+          assertEqual(fetch.callCount, 4)
+        });
+
+        it("displays error if rejecting without selecting", async () => {
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(errorMessage, "You must select at least one account request to reject.")
+          // assert that no reject request was sent
+          assertEqual(fetch.callCount, 4)
+        });
+
+        it("displays reject fetch error", async () => {
+          fetch.onCall(4).returns(
+            resolve(fetchError("error occurred rejecting account request")),
+          );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // accept reason dialog
+          const reasonSubmit = await awaitQuerySelector("#rejectReasonDialog button[type='submit']");
+          reasonSubmit.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
+          assertEqual(errorMessage, "error occurred rejecting account request")
         });
 
         it("can view account request popup", async () => {
@@ -1146,7 +1264,7 @@ describe("apps/admin", function () {
         });
 
         it("can create user for selected account request", async () => {
-          fetch.onCall(5).returns(
+           fetch.onCall(5).returns(
             resolve({
               ok: true,
               json: async () => ({
@@ -1196,6 +1314,47 @@ describe("apps/admin", function () {
               headers: { "Content-Type": "application/json" },
             },
           ]);
+        })
+
+        it("displays error if create user fetch errors", async () => {
+          fetch.onCall(5).returns(
+            resolve(fetchError("error occurred creating user")),
+          );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp33333333']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent("form[name='account_requests'] .tab-actions__error")
+          assertEqual(errorMessage, "error occurred creating user")
+        });
+
+        it("displays error if creating user without selecting", async () => {
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(errorMessage, "You must select at least one account request to create user for.")
+          // assert that no create user request was sent
+          assertEqual(fetch.callCount, 5)
         });
       });
 
