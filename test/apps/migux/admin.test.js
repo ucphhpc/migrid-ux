@@ -49,6 +49,29 @@ const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
   "admin/fragment_accreq_popup.html",
 );
 
+function fetchJSON(json) {
+  return {
+    ok: true,
+    json: async () => json,
+  }
+}
+
+function fetchHTML(html) {
+  return {
+    ok: true,
+    text: async () => html,
+  }
+}
+
+function fetchError(error) {
+  return {
+    ok: false,
+    json: async () => ({
+      error: error,
+    })
+  }
+}
+
 function arrangeAppInstance(options = { fetch: null }) {
   let fetch = options.fetch;
   if (fetch === null) {
@@ -356,20 +379,20 @@ describe("apps/admin", function () {
         fetch
           .onCall(0)
           .returns(
-            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
           );
         fetch
           .onCall(1)
           .returns(
-            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
           );
         fetch
           .onCall(2)
-          .returns(resolve({ ok: true, text: async () => FETCH_USERS_HTML }));
+          .returns(resolve(fetchHTML(FETCH_USERS_HTML)));
         fetch
           .onCall(3)
           .returns(
-            resolve({ ok: true, text: async () => FETCH_REQUESTED_HTML }),
+            resolve(fetchHTML(FETCH_REQUESTED_HTML)),
           );
       });
 
@@ -434,20 +457,20 @@ describe("apps/admin", function () {
         fetch
           .onCall(0)
           .returns(
-            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
           );
         fetch
           .onCall(1)
           .returns(
-            resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+            resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
           );
         fetch
           .onCall(2)
-          .returns(resolve({ ok: true, text: async () => FETCH_USERS_HTML }));
+          .returns(resolve(fetchHTML(FETCH_USERS_HTML)));
         fetch
           .onCall(3)
           .returns(
-            resolve({ ok: true, text: async () => FETCH_REQUESTED_HTML }),
+            resolve(fetchHTML(FETCH_REQUESTED_HTML)),
           );
 
         bootstrap(document, { _fetch: fetch });
@@ -475,7 +498,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_USER_POPUP_HTML }),
+              resolve(fetchHTML(FETCH_USER_POPUP_HTML)),
             );
 
           const firstRow = await awaitQuerySelector(
@@ -526,7 +549,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_USER_POPUP_HTML }),
+              resolve(fetchHTML(FETCH_USER_POPUP_HTML)),
             );
 
           const firstRow = await awaitQuerySelector(
@@ -612,12 +635,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(5)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
@@ -665,12 +688,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(5)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
@@ -721,7 +744,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_ACCREQ_POPUP_HTML }),
+              resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
             );
 
           const firstRow = await awaitQuerySelector(
@@ -773,7 +796,7 @@ describe("apps/admin", function () {
         fetch
           .onCall(4)
           .returns(
-            resolve({ ok: true, text: async () => FETCH_ACCREQ_POPUP_HTML }),
+            resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)),
           );
 
         const firstRow = await awaitQuerySelector(
@@ -801,7 +824,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_PENDING_HTML }),
+              resolve(fetchHTML(FETCH_PENDING_HTML)),
             );
 
           const tab = document.querySelector(
@@ -876,12 +899,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(7)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
@@ -933,7 +956,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchHTML(FETCH_ACCEPTED_HTML)),
             );
 
           const tab = document.querySelector(
@@ -1007,12 +1030,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(7)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
@@ -1075,12 +1098,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(7)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
@@ -1192,12 +1215,12 @@ describe("apps/admin", function () {
           fetch
             .onCall(6)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_SUMMARY_RESULT }),
+              resolve(fetchJSON(FETCH_SUMMARY_RESULT)),
             );
           fetch
             .onCall(7)
             .returns(
-              resolve({ ok: true, json: async () => FETCH_ACCEPTED_HTML }),
+              resolve(fetchJSON(FETCH_ACCEPTED_HTML)),
             );
 
           // find select checkbox element
