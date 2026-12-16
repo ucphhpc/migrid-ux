@@ -25,8 +25,8 @@ const FETCH_SUMMARY_RESULT = {
 
 const FETCH_USERS_HTML = await loadTextualFixture("admin/fragment_users.html");
 
-const FETCH_USER_VIEW_HTML = await loadTextualFixture(
-  "admin/fragment_user_view.html",
+const FETCH_USER_POPUP_HTML = await loadTextualFixture(
+  "admin/fragment_user_popup.html",
 );
 
 const FETCH_REQUESTED_HTML = await loadTextualFixture(
@@ -43,6 +43,10 @@ const FETCH_ACCEPTED_HTML = await loadTextualFixture(
 
 const FETCH_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
   "admin/fragment_invalid_peer_contact.html",
+);
+
+const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_popup.html",
 );
 
 function arrangeAppInstance(options = { fetch: null }) {
@@ -116,6 +120,24 @@ function awaitResult(resultFn, timeout = 1000, interval = 10) {
 function awaitQuerySelector(selectors, timeout = 1000) {
   return awaitResult(() => {
     return document.querySelector(selectors);
+  }, timeout);
+}
+
+
+/**
+ * Query an element, and return true if _not_ found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitNotQuerySelector(selectors, timeout = 1000) {
+  return awaitResult(() => {
+    const match = document.querySelector(selectors)
+    if (match !== null) {
+      return null;
+    } else {
+      return true;
+    }
   }, timeout);
 }
 
@@ -453,7 +475,7 @@ describe("apps/admin", function () {
           fetch
             .onCall(4)
             .returns(
-              resolve({ ok: true, text: async () => FETCH_USER_VIEW_HTML }),
+              resolve({ ok: true, text: async () => FETCH_USER_POPUP_HTML }),
             );
 
           const firstRow = await awaitQuerySelector(
@@ -463,40 +485,68 @@ describe("apps/admin", function () {
             "ul.row-menu > li > a[data-bind-onclick='userPopup']",
           );
           userPopupButton.click();
-          const userPopupItems = await awaitQuerySelectorAll(
-            "form[name='user_popup'] > div > div .modal-body.view > div",
-          );
+          const userPopupItems = Array.from(await awaitQuerySelectorAll(
+            "form[name='user_popup'] > div > div .modal-body.view > dl > *",
+          ));
 
           // create an object with the popup labels as keys, and the popup
           // values as values
           const actual = {};
-          for (let i = 0; i < userPopupItems.length; i += 2) {
+          for (let i = 0; i < userPopupItems.length - 1; i += 2) {
             actual[userPopupItems[i].textContent] =
-              userPopupItems[i + 1].textContent;
+              userPopupItems[i + 1].textContent.trim();
           }
 
           const expected = {
-            "User unique ID:":
+            "User unique ID":
               "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "Comment:": "a comment about user a",
-            "Country:": "DK",
-            "Created:": "1727434813.0792377",
-            "Distinguished name:":
+            "Full name": "Anders Andersen",
+            "E-mail": "aa@au.dk",
+            "Organization": "Aarhus Universitet",
+            "Organizational unit": "Antropologisk Enhed",
+            "Country": "DK",
+            "State": "NA",
+            "Locality": "",
+            "Created": "2024/09/27 13:00",
+            "Distinguished name":
               "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
-            "E-mail:": "aa@au.dk",
-            "Expires at:": "",
-            "Full name:": "Anders Andersen",
-            "Locality:": "",
-            "OpenID names:": "[]",
-            "Organization:": "Aarhus Universitet",
-            "Organizational unit:": "Antropologisk Enhed",
-            "State:": "NA",
+            "Expires at": "",
+            "OpenID names": "openid1, openid2",
+            "Comment": "a comment about user a",
+            "Roles": "",
           };
           assertEqual(userPopupButton.textContent, "View user");
           assertEqual(
             JSON.stringify(actual, null, 2),
             JSON.stringify(expected, null, 2),
           );
+        });
+
+        it("can close user popup", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, text: async () => FETCH_USER_POPUP_HTML }),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          popupButton.click();
+          const closeButton = await awaitQuerySelector(
+            "form[name='user_popup'] > div > div .modal-footer > button",
+          );
+          assertEqual(closeButton.textContent.trim(), "Close")
+          closeButton.click();
+
+          // wait for account request popup to be gone
+          await awaitNotQuerySelector("form[name='user_popup'] > div > *")
+          const popupForm = document.querySelector("form[name='user_popup'] > div")
+
+          assertEqual(popupForm.childElementCount, 0)
         });
       });
 
@@ -666,6 +716,84 @@ describe("apps/admin", function () {
             },
           ]);
         });
+
+        it("can view account request popup", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve({ ok: true, text: async () => FETCH_ACCREQ_POPUP_HTML }),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const popupItems = await awaitQuerySelectorAll(
+            "form[name='account_request_popup'] > div > div .modal-body.view > dl > *",
+          );
+
+          // create an object with the popup labels as keys, and the popup
+          // values as values
+          const actual = {};
+          for (let i = 0; i < popupItems.length - 1; i += 2) {
+            actual[popupItems[i].textContent] =
+              popupItems[i + 1].textContent.trim();
+          }
+
+          const expected = {
+            "Account request ID":
+              "tmp11111111",
+            "Full name": "Requested Peer User",
+            "E-mail": "requested@example.com",
+            "Organization": "Test Org",
+            "Organizational unit": "Test Dep",
+            "Country": "DK",
+            "State": "NA",
+            "Locality": "",
+            "Peer's full name": "Peer Contact A",
+            "Peer's e-mail": "peercontacta@ku.dk",
+            "Expires at": "2024/09/27 13:00",
+            "Distinguished name":
+              "/C=DK/ST=NA/L=NA/O=Test Org/OU=NA/CN=Test User/emailAddress=requested@example.com",
+            "OpenID names": "",
+            "Comment": "an account request with the email requested@example.com",
+          };
+          assertEqual(popupButton.textContent, "View account request");
+          assertEqual(
+            JSON.stringify(actual, null, 2),
+            JSON.stringify(expected, null, 2),
+          );
+        });
+      });
+
+      it("can close account request popup", async () => {
+        fetch
+          .onCall(4)
+          .returns(
+            resolve({ ok: true, text: async () => FETCH_ACCREQ_POPUP_HTML }),
+          );
+
+        const firstRow = await awaitQuerySelector(
+          "table#account_requests_table > tbody > tr",
+        );
+        const popupButton = firstRow.querySelector(
+          "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+        );
+        popupButton.click();
+        const closeButton = await awaitQuerySelector(
+          "form[name='account_request_popup'] > div > div .modal-footer > button",
+        );
+        assertEqual(closeButton.textContent.trim(), "Close")
+        closeButton.click();
+
+        // wait for account request popup to be gone
+        await awaitNotQuerySelector("form[name='account_request_popup'] > div > *")
+        const popupForm = document.querySelector("form[name='account_request_popup'] > div")
+
+        assertEqual(popupForm.childElementCount, 0)
       });
 
       describe("when listing pending account requests", () => {

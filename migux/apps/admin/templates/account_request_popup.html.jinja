@@ -23,7 +23,7 @@
             <dt>Account request ID</dt>
             <dd><code>{{account_request.accreq_id}}</code></dd>
 
-            <dt>Full Name</dt>
+            <dt>Full name</dt>
             <dd>{{account_request.full_name}}</dd>
 
             <dt>E-mail</dt>
@@ -44,17 +44,17 @@
             <dt>Locality</dt>
             <dd>{{account_request.locality}}</dd>
 
-            <dt>Peer's Full Name</dt>
+            <dt>Peer's full name</dt>
             <dd>{{account_request.peers_full_name}}</dd>
 
-            <dt>Peer's E-mail</dt>
+            <dt>Peer's e-mail</dt>
             <dd>{{account_request.peers_email}}</dd>
 
-            <dt>Distinguished_name</dt>
-            <dd><code>{{account_request.distinguished_name}}</code></dd>
+            <dt>Expires at</dt>
+            <dd>{{account_request.expire | format_timestamp}}</dd>
 
-            <dt>Expire</dt>
-            <dd>{{account_request.expire}}</dd>
+            <dt>Distinguished name</dt>
+            <dd><code>{{account_request.distinguished_name}}</code></dd>
 
             <dt>OpenID names</dt>
             <dd>
@@ -62,6 +62,7 @@
               <span>{{openid_name}}</span>{{", " if not loop.last }}
               {%- endfor %}
             </dd>
+
             <dt>Comment</dt>
             <dd>{{account_request.comment}}</dd>
           </dl>

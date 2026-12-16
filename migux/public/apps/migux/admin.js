@@ -30,10 +30,6 @@ export class AdminApp extends AppBase {
     super(state, options);
   }
 
-  tableSettingsToggle(_, namespace) {
-    namespace.show_toggles(!namespace.show_toggles());
-  }
-
   accountRequestsSummaryRequest() {
     const namespace = this.state.formState("account_requests");
     const requestOptions = {

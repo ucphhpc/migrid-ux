@@ -41,15 +41,16 @@
             <dt>Locality</dt>
             <dd>{{user.locality}}</dd>
 
-            <dt>Created</dt>
+            <dt>Created at</dt>
             <dd>{{user.created | format_timestamp}}</dd>
-
-            <dt>Distinguished name</dt>
-            <dd><code>{{user.distinguished_name}}</code></dd>
 
             <dt>Expires at</dt>
             <dd>{% if user.expire %}{{ user.expire | format_timestamp }}{% endif %}</dd>
 
+            <dt>Distinguished name</dt>
+            <dd><code>{{user.distinguished_name}}</code></dd>
+
+            <dt>OpenID names</dt>
             <dd>
               {% for openid_name in user.openid_names -%}
               <span>{{openid_name}}</span>{{", " if not loop.last}}
