@@ -111,7 +111,7 @@ export class AdminApp extends AppBase {
   userResetTwoFactorKey() {
     this.closeContextMenu();
     const namespace = this.state.formState("created_users");
-    namespace.error_message(`User reset two-factor key not yet implemented`);
+    namespace.error_message("User reset two-factor key not yet implemented");
   }
 
   createdUsersRequest() {
@@ -485,22 +485,16 @@ export class AdminApp extends AppBase {
 
   tooltipHide(_details, _namespace, element) {
     const elem = element.querySelector(".MiguxTooltip");
-    if (!elem) {
-      console.error("cannot toggle non-existing tooltip");
-      return;
+    if (elem) {
+      elem.style.display = "none";
     }
-
-    elem.style.display = "none";
   }
 
   tooltipShow(_details, _namespace, element) {
     const elem = element.querySelector(".MiguxTooltip");
-    if (!elem) {
-      console.error("cannot toggle non-existing tooltip");
-      return;
+    if (elem) {
+      elem.style.display = "";
     }
-
-    elem.style.display = "";
   }
 
   onInitialize() {

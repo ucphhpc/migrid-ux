@@ -34,8 +34,8 @@ const FETCH_USER_POPUP_HTML = await loadTextualFixture(
   "admin/fragment_user_popup.html",
 );
 
-const FETCH_ACCREQS_EMPTY_HTML = await loadTextualFixture(
-  "admin/fragment_accreq_table_requested.html",
+const FETCH_TABLE_EMPTY_HTML = await loadTextualFixture(
+  "admin/fragment_table_empty.html",
 );
 
 const FETCH_ACCREQS_REQUESTED_HTML = await loadTextualFixture(
@@ -619,6 +619,24 @@ describe("apps/admin", function () {
           assertEqual(errorMessage, "error fetching user popup");
           assertEqual(popupForm.childElementCount, 0);
         });
+
+        it("displays two-factor reset not implemented", async () => {
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const twoFactorResetButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userResetTwoFactorKey']",
+          );
+          twoFactorResetButton.click();
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='created_users'] .tab-actions__error",
+          );
+
+          assertEqual(
+            errorMessage,
+            "User reset two-factor key not yet implemented",
+          );
+        });
       });
 
       describe("when listing requested account requests", () => {
@@ -648,6 +666,30 @@ describe("apps/admin", function () {
           assertEqual(fullName, "Requested Peer User");
         });
 
+        describe("tooltips", () => {
+          it("are initially not visible", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            assertEqual(tooltip.style.display, "none");
+          });
+
+          it("tooltips become visible when focused", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            tooltipButton.focus();
+            assertNotEqual(tooltip.style.display, "none");
+          });
+
+          it("tooltips become invisible when unfocused", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            tooltipButton.focus();
+            assertNotEqual(tooltip.style.display, "none");
+            tooltipButton.blur();
+            assertEqual(tooltip.style.display, "none");
+          });
+        });
+
         it("has visible reject button", async () => {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='rejectRequest']",
@@ -667,6 +709,33 @@ describe("apps/admin", function () {
             ".tab-actions button[data-bind-onclick='forwardRequest']",
           );
           assertEqual(rejectButton.style.display, "");
+        });
+
+        it("displays placeholder if no results are found", async () => {
+          // due to the test setup the easiest way to test this is to re-trigger
+          // the tab reload, by changing to the pending tab and then back
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_PENDING_HTML)));
+          fetch.onCall(5).returns(resolve(fetchHTML(FETCH_TABLE_EMPTY_HTML)));
+          const requestedTab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(2)",
+          );
+          assertEqual(requestedTab.textContent, "Requested");
+          const pendingTab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(pendingTab.textContent, "Pending");
+
+          pendingTab.click();
+          await awaitQuerySelector("table#account_requests_table > tbody > tr");
+
+          requestedTab.click();
+          const placeholder = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] [data-bind-observe-html='results_placeholder']",
+          );
+
+          assertEqual(placeholder, "Found no account requests.");
         });
 
         it("can forward selected account request", async () => {
