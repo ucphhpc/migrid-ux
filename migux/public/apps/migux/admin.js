@@ -446,7 +446,7 @@ export class AdminApp extends AppBase {
     }
     namespace.error_message("");
 
-    let rejectReason = "";
+    let rejectReason;
     try {
       rejectReason = await this.rejectReasonDialog(accreq_ids_to_remove.length);
     } catch {
