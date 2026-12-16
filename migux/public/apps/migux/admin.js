@@ -450,9 +450,15 @@ export class AdminApp extends AppBase {
     }
     namespace.error_message("");
 
-    const rejectReason = await this.rejectReasonDialog(
-      accreq_ids_to_remove.length,
-    );
+    let rejectReason = "";
+    try {
+      rejectReason = await this.rejectReasonDialog(
+        accreq_ids_to_remove.length,
+      );
+    } catch {
+      // cancelled
+      return
+    }
 
     let requestOptions = {
       method: "POST",
