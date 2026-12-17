@@ -96,14 +96,14 @@ export class AdminApp extends AppBase {
       });
   }
 
-  userPopup(_detail, _namespace, _inputEl, uniqueId) {
+  userPopup(_detail, _namespace, _inputEl, distinguishedName) {
     const createdUsersNamespace = this.state.formState("created_users");
     createdUsersNamespace.error_message("");
     this.closeContextMenu();
 
     let requestOptions = {
       method: "GET",
-      query: { user_unique_id: uniqueId },
+      query: { distinguished_name: distinguishedName },
     };
 
     const namespace = this.state.formState("user_popup");

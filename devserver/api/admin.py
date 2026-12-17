@@ -328,8 +328,8 @@ def users_view():
     Request handler: GET /users/popup
     """
     template_route = TEMPLATE_ROUTES["GET /users/popup"]
-    user_unique_id = request.args.get("user_unique_id")
-    if user_unique_id is None:
+    user_dn = request.args.get("distinguished_name")
+    if user_dn is None:
         return create_handler_response(
             422, error="No user specified for viewing"
         )
@@ -338,7 +338,7 @@ def users_view():
         (
             item
             for item in EXAMPLE_DATA["GET /users/table"]
-            if item["unique_id"] == user_unique_id
+            if item["distinguished_name"] == user_dn
         ),
         None,
     )
