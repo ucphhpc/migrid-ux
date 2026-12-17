@@ -179,7 +179,7 @@ function awaitQuerySelector(selectors, timeout = 1000) {
       return document.querySelector(selectors);
     },
     timeout,
-    null,
+    undefined,
     `awaitQuerySelectorTextContent("${selectors}") timed out`,
   );
 }
@@ -194,10 +194,12 @@ function awaitQuerySelector(selectors, timeout = 1000) {
 function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
   return awaitResult(
     () => {
-      return document.querySelector(selectors).textContent || null;
+      const elem = document.querySelector(selectors);
+      const textContent = elem?.textContent;
+      return textContent || null;
     },
     timeout,
-    null,
+    undefined,
     `awaitQuerySelectorTextContent("${selectors}") timed out`,
   );
 }
@@ -219,7 +221,7 @@ function awaitNotQuerySelector(selectors, timeout = 1000) {
       }
     },
     timeout,
-    null,
+    undefined,
     `awaitNotQuerySelector("${selectors}") timed out`,
   );
 }
@@ -241,7 +243,7 @@ function awaitQuerySelectorAll(selectors, timeout = 1000) {
       }
     },
     timeout,
-    null,
+    undefined,
     `awaitQuerySelectorAll("${selectors}") timed out`,
   );
 }
@@ -636,22 +638,71 @@ describe("apps/admin", function () {
           assertEqual(popupForm.childElementCount, 0);
         });
 
-        it("displays two-factor reset not implemented", async () => {
-          const firstRow = await awaitQuerySelector(
-            "table#created_users_table > tbody > tr",
-          );
-          const twoFactorResetButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='userResetTwoFactorKey']",
-          );
-          twoFactorResetButton.click();
-          const errorMessage = await awaitQuerySelectorTextContent(
-            "form[name='created_users'] .tab-actions__error",
-          );
+        describe("when resetting two-factor key", () => {
+          let twoFactorResetButton;
 
-          assertEqual(
-            errorMessage,
-            "User reset two-factor key not yet implemented",
-          );
+          beforeEach(async () => {
+            const firstRow = await awaitQuerySelector(
+              "table#created_users_table > tbody > tr",
+            );
+            twoFactorResetButton = firstRow.querySelector(
+              "ul.row-menu > li > a[data-bind-onclick='userResetTwoFactorKey']",
+            );
+          });
+
+          it("sends request", async () => {
+            fetch.onCall(4).returns(resolve(fetchJSON({})));
+
+            twoFactorResetButton.click();
+
+            const reset2FAKeyFetchCall = await awaitResult(
+              () => fetch.getCall(4) || null,
+            );
+            assertEqual(reset2FAKeyFetchCall.args, [
+              "/admin/users/reset2fakey",
+              {
+                method: "POST",
+                body: JSON.stringify({
+                  distinguished_name:
+                    "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders " +
+                    "Andersen/emailAddress=aa@au.dk",
+                }),
+                headers: { "Content-Type": "application/json" },
+              },
+            ]);
+          });
+
+          it("displays popup with result", async () => {
+            fetch.onCall(4).returns(resolve(fetchJSON({})));
+
+            twoFactorResetButton.click();
+
+            const popupTitle = await awaitQuerySelectorTextContent(
+              "#admin-modal-popup [data-bind-observe='title']",
+            );
+            const popupMessage = await awaitQuerySelectorTextContent(
+              "#admin-modal-popup [data-bind-observe='message']",
+            );
+
+            assertEqual(popupTitle, "Successfully reset two-factor key");
+            assertEqual(
+              popupMessage,
+              "The two-factor key for Anders Andersen has been reset.",
+            );
+          });
+
+          it("displays errors", async () => {
+            fetch
+              .onCall(4)
+              .returns(resolve(fetchError("error fetching user popup")));
+
+            twoFactorResetButton.click();
+            const errorMessage = await awaitQuerySelectorTextContent(
+              "form[name='created_users'] .tab-actions__error",
+            );
+
+            assertEqual(errorMessage, "error fetching user popup");
+          });
         });
       });
 

@@ -4,6 +4,7 @@
   @import "../components/form.scss";
   @import "../components/MiguxTooltip.scss";
   @import "../components/Tabs.scss";
+  @import "../components/popup.scss";
 
   [data-bind-observe-html="results_placeholder"] {
     flex-grow: 1;

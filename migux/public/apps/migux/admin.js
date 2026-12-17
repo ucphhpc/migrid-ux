@@ -124,10 +124,36 @@ export class AdminApp extends AppBase {
     namespace.viewed_user("");
   }
 
-  userResetTwoFactorKey() {
+  userResetTwoFactorKey(_detail, _namespace, _inputEl, user) {
     this.closeContextMenu();
     const namespace = this.state.formState("created_users");
-    namespace.error_message("User reset two-factor key not yet implemented");
+
+    let requestOptions = {
+      method: "POST",
+      data: { distinguished_name: user.dn },
+    };
+
+    const csrfToken = this.getCsrfToken("POST", "/admin/users/reset2fakey");
+    if (csrfToken) {
+      requestOptions.data.csrf_token = csrfToken.csrf_token();
+    }
+
+    return this.request("/admin/users/reset2fakey", requestOptions)
+      .then(async (res) => {
+        const result = await res.json();
+        if (typeof result.error === "string" && result.error) {
+          throw new Error(result.error);
+        }
+
+        this.setPopup(
+          "Successfully reset two-factor key",
+          `The two-factor key for ${user.fullName} has been reset.`,
+        );
+        this.showPopup();
+      })
+      .catch((error) => {
+        namespace.error_message(messageFromError(error));
+      });
   }
 
   createdUsersRequest() {
@@ -562,6 +588,23 @@ export class AdminApp extends AppBase {
     }
   }
 
+  showPopup() {
+    const popupState = this.state.namespace("popup");
+    popupState.visible(true);
+  }
+
+  hidePopup() {
+    const popupState = this.state.namespace("popup");
+    popupState.visible(false);
+  }
+
+  setPopup(title, message, { primary_label = "Close" } = {}) {
+    const popupState = this.state.namespace("popup");
+    popupState.title(title);
+    popupState.message(message);
+    popupState.primary_label(primary_label);
+  }
+
   _initializeSearchStateHandling() {
     const appNamespace = this.state.namespace("__app__");
     const namespace = this.state.formState("account_requests");
@@ -605,6 +648,7 @@ AdminApp.CONST_STATE_CHANGE_REQUESTS = [
   "method=POST&operation=/admin/accountreqs/forward",
   "method=POST&operation=/admin/accountreqs/reject",
   "method=POST&operation=/admin/accountreqs/save",
+  "method=POST&operation=/admin/users/reset2fakey",
 ];
 
 export const App = AdminApp;
@@ -656,6 +700,16 @@ export const App = AdminApp;
         return computedValue(_someTruthyValue, observing);
       },
       selected_tab_index: 1,
+    },
+    // An appwide popup dialog to display
+    // messages and receive user confirmation.
+    // Disabled and empty at construction
+    popup: {
+      visible: false,
+      title: "",
+      message: "",
+      primary_label: "",
+      secondary_label: "",
     },
     forms: {
       created_users: {

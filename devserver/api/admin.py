@@ -148,6 +148,25 @@ def accountreqs_view():
     )
 
 
+@blueprint.post("/users/reset2fakey")
+def users_reset2fakey():
+    """
+    Request handler: POST /users/reset2fakey
+    """
+    payload = request.json
+    expected_token = make_csrf_token("POST", "/admin/users/reset2fakey")
+
+    is_valid, error = validate_csrf_token(payload, expected_token)
+    if not is_valid:
+        return create_handler_response(403, error=error)
+
+    distinguished_name = payload.get("distinguished_name", None)
+    if not distinguished_name:
+        return create_handler_response(422, error="Invalid distinguished name")
+
+    return create_handler_response(200)
+
+
 @blueprint.post("/accountreqs/reject")
 def accountreqs_reject():
     """
