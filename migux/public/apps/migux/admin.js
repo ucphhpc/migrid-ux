@@ -399,18 +399,18 @@ export class AdminApp extends AppBase {
    * cancelled.
    */
   rejectReasonDialog(selectCount) {
-    const form = document.querySelector("form[name='account_requests']");
-    if (!form) {
+    const adminModal = document.querySelector("#admin-modal");
+    if (!adminModal) {
       throw new Error("Could not find form to add reject reason dialog into.");
     }
 
     const modal = document.createElement("div");
-    modal.classList = "modal";
+    modal.classList = "migux-popup-container";
     modal.style.display = "block";
     modal.id = "rejectReasonDialog";
 
     function close() {
-      form.removeChild(modal);
+      adminModal.removeChild(modal);
     }
 
     const modalForm = document.createElement("form");
@@ -464,7 +464,7 @@ export class AdminApp extends AppBase {
     submitButton.classList = "btn btn-primary";
     footerDiv.appendChild(submitButton);
 
-    form.appendChild(modal);
+    adminModal.appendChild(modal);
 
     return new Promise((resolve, reject) => {
       modalForm.addEventListener("submit", () => {
