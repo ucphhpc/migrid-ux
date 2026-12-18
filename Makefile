@@ -209,6 +209,17 @@ watch-css: ./envhelp/local.depends
 		./src/apps/peers.scss:./migux/public/apps/migux/peers.css \
 		./src/apps/admin.scss:./migux/public/apps/migux/admin.css
 
+.PHONY: fragments-admin
+fragments-admin:
+	curl 'http://localhost:8881/api/admin/users/table' > ./test/fixtures/admin/fragment_users_table.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=requested' > ./test/fixtures/admin/fragment_accreq_table_requested.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=pending' > ./test/fixtures/admin/fragment_accreq_table_pending.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=accepted' > ./test/fixtures/admin/fragment_accreq_table_accepted.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=invalid_peer_contact' > ./test/fixtures/admin/fragment_accreq_table_invalid_peer_contact.html
+	curl 'http://localhost:8881/api/admin/users/popup?distinguished_name=%2FC%3DDK%2FST%3DNA%2FL%3DNA%2FO%3DAarhus+Universitet%2FOU%3DNA%2FCN%3DAnders+Andersen%2FemailAddress%3Daa%40au.dk' > ./test/fixtures/admin/fragment_user_popup.html
+	curl 'http://localhost:8881/api/admin/accountreqs/popup?accreq_id=tmp11111111' > ./test/fixtures/admin/fragment_accreq_popup.html
+
+
 .PHONY: watch-local
 watch-local:
 	find src migux devserver -regex '.*\.\(py\|js\|html\|json\|scss\|jinja\)$$' | entr -rs 'echo "$$(tput bold)Changed: $$0$$(tput sgr0)"; make local'

@@ -571,10 +571,10 @@ describe("apps/admin", function () {
             Country: "DK",
             State: "NA",
             Locality: "",
-            Created: "2024/09/27 13:00",
+            "Created at": "2024/09/27 13:00",
+            "Expires at": "",
             "Distinguished name":
               "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
-            "Expires at": "",
             "OpenID names": "openid1, openid2",
             Comment: "a comment about user a",
             Roles: "",

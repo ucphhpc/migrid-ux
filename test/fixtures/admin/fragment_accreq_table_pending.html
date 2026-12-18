@@ -3,15 +3,15 @@
   <tr>
     <td>
       <input type="hidden" name="accreq_id" value="tmp22222222" data-bind-observe="accreq_id">
-      <input type="checkbox" data-bind-checked="selected">
+      <input type="checkbox" data-bind-onchange="accountRequestSelectionChanged" data-bind-checked="selected">
     </td>
     <td>
       <div>Pending Peer</div>
-      <div>↳ Peer Contact A</div>
+      <div>&#8627; Peer Contact A</div>
     </td>
     <td>
       <div>pending@example.com</div>
-      <div>↳ peercontacta@ku.dk</div>
+      <div>&#8627; peercontacta@ku.dk</div>
     </td>
     <td>
       <div>Test Org</div>
@@ -22,20 +22,23 @@
       
     </td>
     <td>
+      
       <div>2024/09/27</div>
       <div>13:00</div>
-    </td>
-    <td>
       
     </td>
     <td>
-      <div class="comment" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide" tabindex="0">
+      <div class="comment"
+        data-bind-onfocus="tooltipShow"
+        data-bind-onfocusout="tooltipHide"
+        tabindex="0"
+      >
         <div class="comment-text">
         pending@example.com
-        
+        </di>
         <div class="MiguxTooltip" style="display: none">pending@example.com</div>
       </div>
-    </div></td>
+    </td>
     <td>
       <span class="row-menu-button" tabindex="0">
         <ul class="row-menu">
