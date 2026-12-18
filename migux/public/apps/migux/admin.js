@@ -494,7 +494,9 @@ export class AdminApp extends AppBase {
     adminModal.appendChild(modal);
 
     return new Promise((resolve, reject) => {
-      modalForm.addEventListener("submit", () => {
+      modalForm.addEventListener("submit", (ev) => {
+        ev.preventDefault()
+
         if (!modalForm.checkValidity()) {
           return;
         }
