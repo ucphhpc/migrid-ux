@@ -39,11 +39,23 @@ const FETCH_ACCREQ_SUMMARY_RESULT = {
 };
 
 const FETCH_USER_SUMMARY_RESULT = {
-  total: 3,
+  total: 30,
 };
 
-const FETCH_USERS_HTML = await loadTextualFixture(
-  "admin/fragment_users_table.html",
+const FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML = await loadTextualFixture(
+  "admin/fragment_users_table_limit_10_offset_0.html",
+);
+
+const FETCH_USERS_TABLE_LIMIT_10_OFFSET_10_HTML = await loadTextualFixture(
+  "admin/fragment_users_table_limit_10_offset_10.html",
+);
+
+const FETCH_USERS_TABLE_LIMIT_10_OFFSET_20_HTML = await loadTextualFixture(
+  "admin/fragment_users_table_limit_10_offset_20.html",
+);
+
+const FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML = await loadTextualFixture(
+  "admin/fragment_users_table_limit_25_offset_0.html",
 );
 
 const FETCH_USER_POPUP_HTML = await loadTextualFixture(
@@ -188,14 +200,22 @@ function awaitQuerySelector(selectors, timeout = 1000) {
  * Query an element, and return its textContent if found within the given
  * timeout.
  * @param {string} selectors
+ * @param {string?} expected if specified check that textContent matches
  * @param {number} timeout
  * @returns The first element matched by the query selector.
  */
-function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
+function awaitQuerySelectorTextContent(
+  selectors,
+  expected = null,
+  timeout = 1000,
+) {
   return awaitResult(
     () => {
       const elem = document.querySelector(selectors);
       const textContent = elem?.textContent;
+      if (expected !== null && textContent?.trim() == expected) {
+        return textContent;
+      }
       return textContent || null;
     },
     timeout,
@@ -447,7 +467,11 @@ describe("apps/admin", function () {
           .onCall(0)
           .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
         fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
-        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch
+          .onCall(2)
+          .returns(
+            resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML)),
+          );
         fetch
           .onCall(3)
           .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
@@ -511,7 +535,11 @@ describe("apps/admin", function () {
           .onCall(0)
           .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
         fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
-        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch
+          .onCall(2)
+          .returns(
+            resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML)),
+          );
         fetch
           .onCall(3)
           .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
@@ -635,6 +663,303 @@ describe("apps/admin", function () {
 
           assertEqual(errorMessage, "error fetching user popup");
           assertEqual(popupContainer.childElementCount, 0);
+        });
+
+        describe("when paginating", () => {
+          /** @type HTMLElement */
+          let paginationNav;
+
+          this.beforeEach(() => {
+            paginationNav = document.getElementById(
+              "created_users_table_pagination",
+            );
+          });
+
+          it("contains expected page items", async () => {
+            const pageLinks = paginationNav.querySelectorAll(
+              "li.page-item > button.page-link",
+            );
+
+            assertEqual(pageLinks.length, 5);
+            for (let [idx, expected] of [
+              [0, "«"],
+              [1, "1"],
+              [2, "2"],
+              [3, "3"],
+              [4, "»"],
+            ]) {
+              assertEqual(pageLinks[idx].innerHTML.trim(), expected);
+            }
+          });
+
+          describe("when navigating to first page", () => {
+            // already on first page
+
+            it("disables previous button", async () => {
+              const prevBtn = paginationNav.querySelector(
+                "li.page-prev > button",
+              );
+
+              assertTrue(prevBtn.disabled);
+              assertTrue(prevBtn.classList.contains("disabled"));
+            });
+
+            it("enables next button", async () => {
+              const nextBtn = paginationNav.querySelector(
+                "li.page-next > button",
+              );
+
+              assertFalse(nextBtn.disabled);
+              assertFalse(nextBtn.classList.contains("disabled"));
+            });
+          });
+
+          describe("when navigating to last page", () => {
+            beforeEach(async () => {
+              fetch
+                .onCall(4)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_20_HTML)),
+                );
+
+              // find and click last page button
+              const lastPageLis = paginationNav.querySelectorAll(
+                "li.page-item:not(.page-prev,.page-next)",
+              );
+              const lastPageButton =
+                lastPageLis[lastPageLis.length - 1].querySelector("button");
+              lastPageButton.click();
+
+              // await expected row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Ursula Underwood",
+              );
+            });
+
+            it("performs expected request", async () => {
+              assertEqual(fetch.getCall(4).args, [
+                "/admin/users/table?offset=20&limit=10",
+                { method: "GET" },
+              ]);
+            });
+
+            it("enables previous button", async () => {
+              const prevBtn = paginationNav.querySelector(
+                "li.page-prev > button",
+              );
+
+              assertFalse(prevBtn.disabled);
+              assertFalse(prevBtn.classList.contains("disabled"));
+            });
+
+            it("disables next button", async () => {
+              const nextBtn = paginationNav.querySelector(
+                "li.page-next > button",
+              );
+
+              assertTrue(nextBtn.disabled);
+              assertTrue(nextBtn.classList.contains("disabled"));
+            });
+          });
+
+          describe("when going to next page", () => {
+            let nextPageButton;
+
+            beforeEach(async () => {
+              fetch
+                .onCall(4)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_10_HTML)),
+                );
+
+              fetch
+                .onCall(5)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_20_HTML)),
+                );
+
+              // find and click next page button
+              const nextPageLi = paginationNav.querySelector(
+                "li.page-item.page-next",
+              );
+              nextPageButton = nextPageLi.querySelector("button");
+              nextPageButton.click();
+
+              // await expected row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Kevin King",
+              );
+            });
+
+            it("performs expected request", async () => {
+              assertEqual(fetch.getCall(4).args, [
+                "/admin/users/table?offset=10&limit=10",
+                { method: "GET" },
+              ]);
+            });
+
+            it("performs expected second request", async () => {
+              assertEqual(fetch.getCall(4).args, [
+                "/admin/users/table?offset=10&limit=10",
+                { method: "GET" },
+              ]);
+
+              nextPageButton.click();
+
+              const args = await awaitResult(() => {
+                return fetch.getCall(5)?.args || null;
+              });
+
+              assertEqual(args, [
+                "/admin/users/table?offset=20&limit=10",
+                { method: "GET" },
+              ]);
+            });
+          });
+
+          describe("when going to previous page", () => {
+            let prevPageButton;
+
+            beforeEach(async () => {
+              fetch
+                .onCall(4)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_20_HTML)),
+                );
+
+              fetch
+                .onCall(5)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_10_HTML)),
+                );
+
+              // find and click last page button
+              const lastPageLis = paginationNav.querySelectorAll(
+                "li.page-item:not(.page-prev,.page-next)",
+              );
+              const lastPageButton =
+                lastPageLis[lastPageLis.length - 1].querySelector("button");
+              lastPageButton.click();
+
+              // await expected last page row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Ursula Underwood",
+              );
+
+              // find and click prev page button
+              const prevPageLi = paginationNav.querySelector(
+                "li.page-item.page-prev",
+              );
+              prevPageButton = prevPageLi.querySelector("button");
+              prevPageButton.click();
+
+              // await expected row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Kevin King",
+              );
+            });
+
+            it("performs expected request", async () => {
+              assertEqual(fetch.getCall(5).args, [
+                "/admin/users/table?offset=10&limit=10",
+                { method: "GET" },
+              ]);
+            });
+
+            it("performs expected second request", async () => {
+              fetch
+                .onCall(6)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML)),
+                );
+
+              assertEqual(fetch.getCall(5).args, [
+                "/admin/users/table?offset=10&limit=10",
+                { method: "GET" },
+              ]);
+
+              prevPageButton.click();
+
+              const args = await awaitResult(() => {
+                return fetch.getCall(6)?.args || null;
+              });
+
+              assertEqual(args, [
+                "/admin/users/table?offset=0&limit=10",
+                { method: "GET" },
+              ]);
+            });
+
+            it("sets expected active page", async () => {
+              const pageLinksActive = Array.from(
+                paginationNav.querySelectorAll(
+                  "li.page-item > button.page-link",
+                ),
+              ).map((pageLink) => pageLink.classList.contains("active"));
+
+              assertEqual(pageLinksActive, [false, false, true, false, false]);
+            });
+          });
+
+          describe("when changing users per page", () => {
+            beforeEach(async () => {
+              const limitSelect = document.querySelector(
+                "select[name='limit']",
+              );
+
+              fetch
+                .onCall(4)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML)),
+                );
+
+              limitSelect.value = "25";
+              limitSelect.dispatchEvent(new window.InputEvent("input"));
+
+              await awaitResult(() => {
+                return fetch.getCall(4)?.args || null;
+              });
+            });
+
+            it("performs expected request", async () => {
+              const args = fetch.getCall(4).args;
+
+              assertEqual(args, [
+                "/admin/users/table?offset=0&limit=25",
+                { method: "GET" },
+              ]);
+            });
+
+            it("contains expected page items", async () => {
+              const pageLinks = paginationNav.querySelectorAll(
+                "li.page-item > button.page-link",
+              );
+
+              assertEqual(pageLinks.length, 4);
+              for (let [idx, expected] of [
+                [0, "«"],
+                [1, "1"],
+                [2, "2"],
+                [3, "»"],
+              ]) {
+                assertEqual(pageLinks[idx].innerHTML.trim(), expected);
+              }
+            });
+
+            it("sets expected active page", async () => {
+              const pageLinksActive = Array.from(
+                paginationNav.querySelectorAll(
+                  "li.page-item > button.page-link",
+                ),
+              ).map((pageLink) => pageLink.classList.contains("active"));
+
+              assertEqual(pageLinksActive, [false, true, false, false]);
+            });
+          });
         });
 
         describe("when resetting two-factor key", () => {

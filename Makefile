@@ -211,7 +211,10 @@ watch-css: ./envhelp/local.depends
 
 .PHONY: fragments-admin
 fragments-admin:
-	curl 'http://localhost:8881/api/admin/users/table' > ./test/fixtures/admin/fragment_users_table.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=0&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_0.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=10&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_10.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=20&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_20.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=0&limit=25' > ./test/fixtures/admin/fragment_users_table_limit_25_offset_0.html
 	curl 'http://localhost:8881/api/admin/accountreqs/table?state=requested' > ./test/fixtures/admin/fragment_accreq_table_requested.html
 	curl 'http://localhost:8881/api/admin/accountreqs/table?state=pending' > ./test/fixtures/admin/fragment_accreq_table_pending.html
 	curl 'http://localhost:8881/api/admin/accountreqs/table?state=accepted' > ./test/fixtures/admin/fragment_accreq_table_accepted.html

@@ -179,9 +179,10 @@ export class AdminApp extends AppBase {
       pageItemLi.remove();
     }
 
-    const pageNextItem = paginationUl.querySelector(".page-next");
-    const pageNextBtn = pageNextItem.querySelector("button");
-    const pagePrevBtn = paginationUl.querySelector(".page-prev > button");
+    const pageNextLi = paginationUl.querySelector("li.page-next");
+    const pageNextBtn = pageNextLi.querySelector("button");
+    const pagePrevLi = paginationUl.querySelector("li.page-prev");
+    const pagePrevBtn = pagePrevLi.querySelector("button");
 
     const curPageIsFirst = curPage == 0;
     const curPageIsLast = curPage + 1 == totalPages;
@@ -208,7 +209,7 @@ export class AdminApp extends AppBase {
       const pageItemBtn = document.createElement("button");
       pageItemBtn.setAttribute("type", "button");
       pageItemBtn.classList.add("page-link");
-      pageItemBtn.innerText = `${page + 1}`;
+      pageItemBtn.innerHTML = `${page + 1}`;
       pageItemLi.appendChild(pageItemBtn);
 
       if (page == curPage) {
@@ -218,7 +219,7 @@ export class AdminApp extends AppBase {
         pageItemBtn.onclick = () => this.usersTablePage(page);
       }
 
-      paginationUl.insertBefore(pageItemLi, pageNextItem);
+      paginationUl.insertBefore(pageItemLi, pageNextLi);
     }
   }
 
@@ -278,7 +279,7 @@ export class AdminApp extends AppBase {
   usersTablePrevious() {
     const namespace = this.state.formState("created_users");
 
-    const prevOffset = namespace.offset() + namespace.limit();
+    const prevOffset = namespace.offset() - namespace.limit();
     namespace.offset(prevOffset);
 
     this.createdUsersRequest();
