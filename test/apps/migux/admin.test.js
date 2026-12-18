@@ -690,6 +690,28 @@ describe("apps/admin", function () {
             );
           });
 
+          it("can close result popup", async () => {
+            fetch.onCall(4).returns(resolve(fetchJSON({})));
+
+            twoFactorResetButton.click();
+
+            const popupCloseButtonTextContent =
+              await awaitQuerySelectorTextContent("#admin-modal-popup button");
+            const popupCloseButton = document.querySelector(
+              "#admin-modal-popup button",
+            );
+            popupCloseButton.click();
+
+            assertEqual(popupCloseButtonTextContent.trim(), "Close");
+            // await popup invisible
+            await awaitResult(() => {
+              const popupContainer = document.querySelector(
+                "#admin-modal-popup .migux-popup-container",
+              );
+              return popupContainer.style.display == "none" ? true : null;
+            });
+          });
+
           it("displays errors", async () => {
             fetch
               .onCall(4)

@@ -27,8 +27,8 @@
           </div>
           <div class="migux-popup-container-footer">
             <div class="migux-popup-container-buttons">
-              <button class="btn btn-primary" data-bind-show="primary_label">
-                <span data-bind-observe="primary_label" data-bind-onclick="hidePopup">
+              <button class="btn btn-primary" data-bind-show="primary_label" data-bind-onclick="hidePopup">
+                <span data-bind-observe="primary_label">
                 </span>
               </button>
             </div>
@@ -90,7 +90,8 @@
                       The number of users to display per page.
                     </div>
                   </span>
-                  <select class="form-control" name="limit" data-bind-observe="limit_selection" data-bind-onchange="createdUsersRequest">
+                  <select class="form-control" name="limit" data-bind-observe="limit_selection"
+                    data-bind-onchange="createdUsersRequest">
                     <option value="10" selected>10</option>
                     <option value="25">25</option>
                     <option value="50">50</option>
