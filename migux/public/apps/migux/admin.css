@@ -313,11 +313,17 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+.AdminApp form[name=created_users] h5 {
+  padding-bottom: 24px;
+}
 .AdminApp form[name=created_users] .comment-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
   line-clamp: 1;
+}
+.AdminApp form[name=created_users] #created_users_table_pagination {
+  margin: 0 auto;
 }
 .AdminApp tbody .comment-text {
   max-width: 10em;

@@ -103,15 +103,10 @@ def accountreqs_table():
     """
 
     template_route = TEMPLATE_ROUTES["GET /accountreqs/table"]
-    request_info = SimpleNamespace(
-        args={
-            "query": request.values.get("query"),
-            "state": request.values.get("state"),
-        },
-    )
 
     query = request.values.get("query", "").lower()
-    if state := request.values.get("state"):
+    state = request.values.get("state")
+    if state:
         example_data = _accountreqs_of_state(state)
     else:
         example_data = EXAMPLE_DATA["GET /accountreqs/table"]
@@ -121,6 +116,12 @@ def accountreqs_table():
 
     example_data = filter(matches_query, example_data)
 
+    request_info = SimpleNamespace(
+        args={
+            "query": query,
+            "state": state,
+        },
+    )
     return server_common.render_app_template(
         template_route, request_info=request_info, data=example_data
     )
@@ -334,7 +335,19 @@ def users_table():
     template_route = TEMPLATE_ROUTES["GET /users/table"]
     request_info = SimpleNamespace()
 
-    example_data = EXAMPLE_DATA["GET /users/table"]
+    try:
+        offset = int(
+            request.values.get("offset", "0"),
+        )
+    except ValueError:
+        return create_handler_response(400, "invalid offset")
+
+    try:
+        limit = int(request.values.get("limit", "10"))
+    except ValueError:
+        return create_handler_response(400, "invalid limit")
+
+    example_data = EXAMPLE_DATA["GET /users/table"][offset : offset + limit]
 
     return server_common.render_app_template(
         template_route, request_info=request_info, data=example_data

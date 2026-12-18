@@ -9,7 +9,10 @@
     "expire": null,
     "full_name": "Anders Andersen",
     "locality": "",
-    "openid_names": ["openid1", "openid2"],
+    "openid_names": [
+      "openid1",
+      "openid2"
+    ],
     "organization": "Aarhus Universitet",
     "organizational_unit": "Antropologisk Enhed",
     "state": "NA",
@@ -29,7 +32,9 @@
     "organization": "Bristol University",
     "organizational_unit": "Basic Studies",
     "state": "NA",
-    "roles": ["tap"]
+    "roles": [
+      "tap"
+    ]
   },
   {
     "unique_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -45,6 +50,497 @@
     "organization": "University of Copenhagen",
     "organizational_unit": "Department of Chemistry",
     "state": "NA",
-    "roles": ["vip"]
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "comment": "a comment about user d",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=Department of Physics/CN=David Dahl/emailAddress=dd@au.dk",
+    "email": "dd@au.dk",
+    "expire": null,
+    "full_name": "David Dahl",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Department of Physics",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "comment": "a comment about user e",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Oxford University/OU=Basic Studies/CN=Edward Evans/emailAddress=ee@ox.ac.uk",
+    "email": "ee@ox.ac.uk",
+    "expire": null,
+    "full_name": "Edward Evans",
+    "locality": "",
+    "openid_names": [
+      "openid3"
+    ],
+    "organization": "Oxford University",
+    "organizational_unit": "Basic Studies",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "comment": "a comment about user f",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Biology/CN=Frederik Fischer/emailAddress=ff@ku.dk",
+    "email": "ff@ku.dk",
+    "expire": null,
+    "full_name": "Frederik Fischer",
+    "locality": "",
+    "openid_names": [],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of Biology",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "1111111111111111111111111111111111111111111111111111111111111111",
+    "comment": "a comment about user g",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Cambridge University/OU=Computer Science/CN=George Green/emailAddress=gg@cam.ac.uk",
+    "email": "gg@cam.ac.uk",
+    "expire": null,
+    "full_name": "George Green",
+    "locality": "",
+    "openid_names": [
+      "openid4",
+      "openid5"
+    ],
+    "organization": "Cambridge University",
+    "organizational_unit": "Computer Science",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "2222222222222222222222222222222222222222222222222222222222222222",
+    "comment": "a comment about user h",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Technical University of Denmark/OU=Engineering/CN=Hans Hansen/emailAddress=hh@dtu.dk",
+    "email": "hh@dtu.dk",
+    "expire": null,
+    "full_name": "Hans Hansen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Technical University of Denmark",
+    "organizational_unit": "Engineering",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "3333333333333333333333333333333333333333333333333333333333333333",
+    "comment": "a comment about user i",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Edinburgh University/OU=History/CN=Ian Irving/emailAddress=ii@ed.ac.uk",
+    "email": "ii@ed.ac.uk",
+    "expire": null,
+    "full_name": "Ian Irving",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Edinburgh University",
+    "organizational_unit": "History",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "4444444444444444444444444444444444444444444444444444444444444444",
+    "comment": "a comment about user j",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=Mathematics/CN=Jakob Jensen/emailAddress=jj@au.dk",
+    "email": "jj@au.dk",
+    "expire": null,
+    "full_name": "Jakob Jensen",
+    "locality": "",
+    "openid_names": [
+      "openid6"
+    ],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Mathematics",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "5555555555555555555555555555555555555555555555555555555555555555",
+    "comment": "a comment about user k",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=London University/OU=Economics/CN=Kevin King/emailAddress=kk@lu.ac.uk",
+    "email": "kk@lu.ac.uk",
+    "expire": null,
+    "full_name": "Kevin King",
+    "locality": "",
+    "openid_names": [],
+    "organization": "London University",
+    "organizational_unit": "Economics",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "6666666666666666666666666666666666666666666666666666666666666666",
+    "comment": "a comment about user l",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Physics/CN=Lars Larsen/emailAddress=ll@ku.dk",
+    "email": "ll@ku.dk",
+    "expire": null,
+    "full_name": "Lars Larsen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of Physics",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "7777777777777777777777777777777777777777777777777777777777777777",
+    "comment": "a comment about user m",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Manchester University/OU=Computer Science/CN=Michael Moore/emailAddress=mm@manchester.ac.uk",
+    "email": "mm@manchester.ac.uk",
+    "expire": null,
+    "full_name": "Michael Moore",
+    "locality": "",
+    "openid_names": [
+      "openid7"
+    ],
+    "organization": "Manchester University",
+    "organizational_unit": "Computer Science",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "8888888888888888888888888888888888888888888888888888888888888888",
+    "comment": "a comment about user n",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Technical University of Denmark/OU=Chemistry/CN=Niels Nielsen/emailAddress=nn@dtu.dk",
+    "email": "nn@dtu.dk",
+    "expire": null,
+    "full_name": "Niels Nielsen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Technical University of Denmark",
+    "organizational_unit": "Chemistry",
+    "state": "NA",
+    "roles": [
+      "tap",
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "9999999999999999999999999999999999999999999999999999999999999999",
+    "comment": "a comment about user o",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Bristol University/OU=Literature/CN=Oliver Owen/emailAddress=oo@bristol.ac.uk",
+    "email": "oo@bristol.ac.uk",
+    "expire": null,
+    "full_name": "Oliver Owen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Bristol University",
+    "organizational_unit": "Literature",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "aaaaaaaa11111111111111111111111111111111111111111111111111111111",
+    "comment": "a comment about user p",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=Computer Science/CN=Peter Petersen/emailAddress=pp@au.dk",
+    "email": "pp@au.dk",
+    "expire": null,
+    "full_name": "Peter Petersen",
+    "locality": "",
+    "openid_names": [
+      "openid8"
+    ],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Computer Science",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "bbbbbbbb22222222222222222222222222222222222222222222222222222222",
+    "comment": "a comment about user q",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Oxford University/OU=Mathematics/CN=Quentin Quinn/emailAddress=qq@ox.ac.uk",
+    "email": "qq@ox.ac.uk",
+    "expire": null,
+    "full_name": "Quentin Quinn",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Oxford University",
+    "organizational_unit": "Mathematics",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "cccccccc33333333333333333333333333333333333333333333333333333333",
+    "comment": "a comment about user r",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of History/CN=Robert Rasmussen/emailAddress=rr@ku.dk",
+    "email": "rr@ku.dk",
+    "expire": null,
+    "full_name": "Robert Rasmussen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of History",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "dddddddd44444444444444444444444444444444444444444444444444444444",
+    "comment": "a comment about user s",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Edinburgh University/OU=Biology/CN=Simon Smith/emailAddress=ss@ed.ac.uk",
+    "email": "ss@ed.ac.uk",
+    "expire": null,
+    "full_name": "Simon Smith",
+    "locality": "",
+    "openid_names": [
+      "openid9",
+      "openid10"
+    ],
+    "organization": "Edinburgh University",
+    "organizational_unit": "Biology",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "eeeeeeee55555555555555555555555555555555555555555555555555555555",
+    "comment": "a comment about user t",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Technical University of Denmark/OU=Engineering/CN=Thomas Thomsen/emailAddress=tt@dtu.dk",
+    "email": "tt@dtu.dk",
+    "expire": null,
+    "full_name": "Thomas Thomsen",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Technical University of Denmark",
+    "organizational_unit": "Engineering",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "ffffffff66666666666666666666666666666666666666666666666666666666",
+    "comment": "a comment about user u",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Cambridge University/OU=Physics/CN=Ursula Underwood/emailAddress=uu@cam.ac.uk",
+    "email": "uu@cam.ac.uk",
+    "expire": null,
+    "full_name": "Ursula Underwood",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Cambridge University",
+    "organizational_unit": "Physics",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "1111111177777777777777777777777777777777777777777777777777777777",
+    "comment": "a comment about user v",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=Department of Chemistry/CN=Victor Villadsen/emailAddress=vv@au.dk",
+    "email": "vv@au.dk",
+    "expire": null,
+    "full_name": "Victor Villadsen",
+    "locality": "",
+    "openid_names": [
+      "openid11"
+    ],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Department of Chemistry",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "2222222288888888888888888888888888888888888888888888888888888888",
+    "comment": "a comment about user w",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Manchester University/OU=Economics/CN=William Wilson/emailAddress=ww@manchester.ac.uk",
+    "email": "ww@manchester.ac.uk",
+    "expire": null,
+    "full_name": "William Wilson",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Manchester University",
+    "organizational_unit": "Economics",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "3333333399999999999999999999999999999999999999999999999999999999",
+    "comment": "a comment about user x",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Mathematics/CN=Xavier Xu/emailAddress=xx@ku.dk",
+    "email": "xx@ku.dk",
+    "expire": null,
+    "full_name": "Xavier Xu",
+    "locality": "",
+    "openid_names": [],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of Mathematics",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "44444444aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "comment": "a comment about user y",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Oxford University/OU=Computer Science/CN=Yvonne Young/emailAddress=yy@ox.ac.uk",
+    "email": "yy@ox.ac.uk",
+    "expire": null,
+    "full_name": "Yvonne Young",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Oxford University",
+    "organizational_unit": "Computer Science",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "55555555bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "comment": "a comment about user z",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=Department of Computer Science/CN=Zacharias Ziegler/emailAddress=zz@au.dk",
+    "email": "zz@au.dk",
+    "expire": null,
+    "full_name": "Zacharias Ziegler",
+    "locality": "",
+    "openid_names": [
+      "openid12"
+    ],
+    "organization": "Aarhus Universitet",
+    "organizational_unit": "Department of Computer Science",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "66666666cccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "comment": "a comment about user aa",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Cambridge University/OU=Physics/CN=Alexander Adams/emailAddress=adams@cam.ac.uk",
+    "email": "adams@cam.ac.uk",
+    "expire": null,
+    "full_name": "Alexander Adams",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Cambridge University",
+    "organizational_unit": "Physics",
+    "state": "NA",
+    "roles": [
+      "tap"
+    ]
+  },
+  {
+    "unique_id": "77777777dddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "comment": "a comment about user ab",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Biology/CN=Beatrice Berg/emailAddress=bb2@ku.dk",
+    "email": "bb2@ku.dk",
+    "expire": null,
+    "full_name": "Beatrice Berg",
+    "locality": "",
+    "openid_names": [
+      "openid13",
+      "openid14"
+    ],
+    "organization": "University of Copenhagen",
+    "organizational_unit": "Department of Biology",
+    "state": "NA",
+    "roles": [
+      "vip"
+    ]
+  },
+  {
+    "unique_id": "88888888eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "comment": "a comment about user ac",
+    "country": "GB",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=GB/ST=NA/L=NA/O=Edinburgh University/OU=Chemistry/CN=Christopher Clarke/emailAddress=cc2@ed.ac.uk",
+    "email": "cc2@ed.ac.uk",
+    "expire": null,
+    "full_name": "Christopher Clarke",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Edinburgh University",
+    "organizational_unit": "Chemistry",
+    "state": "NA",
+    "roles": []
+  },
+  {
+    "unique_id": "99999999ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "comment": "a comment about user ad",
+    "country": "DK",
+    "created": 1727434813.0792377,
+    "distinguished_name": "/C=DK/ST=NA/L=NA/O=Technical University of Denmark/OU=Engineering/CN=Daniel Dahl/emailAddress=dd2@dtu.dk",
+    "email": "dd2@dtu.dk",
+    "expire": null,
+    "full_name": "Daniel Dahl",
+    "locality": "",
+    "openid_names": [],
+    "organization": "Technical University of Denmark",
+    "organizational_unit": "Engineering",
+    "state": "NA",
+    "roles": [
+      "tap",
+      "vip"
+    ]
   }
 ]

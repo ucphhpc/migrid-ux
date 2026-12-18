@@ -81,6 +81,24 @@
                 </span>
               </h5>
 
+              <div class="fields-horizontal">
+                <span class="form-label">Users per page
+                  <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
+                    tabindex="0">
+                    <i>&quest;</i>
+                    <div class="MiguxTooltip" style="display: none">
+                      The number of users to display per page.
+                    </div>
+                  </span>
+                  <select class="form-control" name="limit" data-bind-observe="limit_selection" data-bind-onchange="createdUsersRequest">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </span>
+              </div>
+
               <table class="migux-table migux-table--striped fields-table" id="created_users_table">
                 <thead>
                   <tr>
@@ -97,6 +115,17 @@
                 <tbody data-bind-observe-html="results" data-bind-array="results_rows" data-bind-array-each="tr">
                 </tbody>
               </table>
+
+              <nav id="created_users_table_pagination" aria-label="Navigate pages of users">
+                <ul class="pagination">
+                  <li class="page-item page-prev"><button class="page-link" data-bind-onclick="usersTablePrevious"
+                      type="button">Previous</button></li>
+                  <li class="page-item page-next"><button class="page-link" data-bind-onclick="usersTableNext"
+                      type="button">Next</button></li>
+                </ul>
+              </nav>
+
+
               <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
               <div class="tab-actions">
                 <span class="tab-actions__grabheight"></span>
@@ -141,6 +170,7 @@
                     data-bind-onenter="accountRequestsRequest" />
                 </span>
               </div>
+
               <table class="migux-table migux-table--striped fields-table" id="account_requests_table">
                 <thead>
                   <tr>

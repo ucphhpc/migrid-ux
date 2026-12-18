@@ -90,6 +90,7 @@ export class AdminApp extends AppBase {
         }
 
         namespace.summary_total(result.data.total);
+        this.createdUsersPagination();
       })
       .catch((error) => {
         namespace.error_message(messageFromError(error));
@@ -159,14 +160,81 @@ export class AdminApp extends AppBase {
       });
   }
 
+  createdUsersPagination() {
+    const namespace = this.state.formState("created_users");
+    const paginationUl = document.querySelector(
+      "nav#created_users_table_pagination > ul",
+    );
+    const total = namespace.summary_total();
+    const limit = namespace.limit();
+    const offset = namespace.offset();
+    const curPage = Math.floor(offset / limit);
+    const totalPages = Math.ceil(total / limit);
+
+    // remove old navigation page elements
+    const pageItemLis = paginationUl.querySelectorAll(
+      ".page-item:not(.page-prev,.page-next)",
+    );
+    for (let pageItemLi of pageItemLis) {
+      pageItemLi.remove();
+    }
+
+    const pageNextItem = paginationUl.querySelector(".page-next");
+    const pageNextBtn = pageNextItem.querySelector("button");
+    const pagePrevBtn = paginationUl.querySelector(".page-prev > button");
+
+    const curPageIsFirst = curPage == 0;
+    const curPageIsLast = curPage + 1 == totalPages;
+
+    pagePrevBtn.disabled = curPageIsFirst;
+    pageNextBtn.disabled = curPageIsLast;
+
+    if (curPageIsFirst) {
+      pagePrevBtn.classList.add("disabled");
+    } else {
+      pagePrevBtn.classList.remove("disabled");
+    }
+
+    if (curPageIsLast) {
+      pageNextBtn.classList.add("disabled");
+    } else {
+      pageNextBtn.classList.remove("disabled");
+    }
+
+    for (let page = 0; page < totalPages; page++) {
+      const pageItemLi = document.createElement("li");
+      pageItemLi.classList = "page-item";
+
+      const pageItemBtn = document.createElement("button");
+      pageItemBtn.setAttribute("type", "button");
+      pageItemBtn.classList.add("page-link");
+      pageItemBtn.innerText = `${page + 1}`;
+      pageItemLi.appendChild(pageItemBtn);
+
+      if (page == curPage) {
+        pageItemBtn.disabled = true;
+        pageItemBtn.classList.add("active");
+      } else {
+        pageItemBtn.onclick = () => this.usersTablePage(page);
+      }
+
+      paginationUl.insertBefore(pageItemLi, pageNextItem);
+    }
+  }
+
   createdUsersRequest() {
     const namespace = this.state.formState("created_users");
-
-    const requestOptions = {};
 
     namespace.results("");
     namespace.results_placeholder("Fetching created user accounts...");
     namespace.error_message("");
+
+    const requestOptions = {
+      query: {
+        offset: namespace.offset(),
+        limit: namespace.limit(),
+      },
+    };
 
     this.request("/admin/users/table", requestOptions, namespace)
       .then(async (resp) => {
@@ -179,10 +247,41 @@ export class AdminApp extends AppBase {
           namespace.results_placeholder("");
           this.rebind(namespace, "html", "results");
         }
+
+        this.createdUsersPagination();
       })
       .catch((error) => {
         namespace.results_placeholder(error.message);
       });
+  }
+
+  usersTablePage(page) {
+    const namespace = this.state.formState("created_users");
+
+    if (page !== undefined) {
+      const pageOffset = page * namespace.limit();
+      namespace.offset(pageOffset);
+    }
+
+    this.createdUsersRequest();
+  }
+
+  usersTableNext() {
+    const namespace = this.state.formState("created_users");
+
+    const nextOffset = namespace.offset() + namespace.limit();
+    namespace.offset(nextOffset);
+
+    this.createdUsersRequest();
+  }
+
+  usersTablePrevious() {
+    const namespace = this.state.formState("created_users");
+
+    const prevOffset = namespace.offset() + namespace.limit();
+    namespace.offset(prevOffset);
+
+    this.createdUsersRequest();
   }
 
   accountRequestsRequest() {
@@ -495,7 +594,7 @@ export class AdminApp extends AppBase {
 
     return new Promise((resolve, reject) => {
       modalForm.addEventListener("submit", (ev) => {
-        ev.preventDefault()
+        ev.preventDefault();
 
         if (!modalForm.checkValidity()) {
           return;
@@ -751,6 +850,14 @@ export const App = AdminApp;
       created_users: {
         count: 0,
         summary_total: 0,
+        // pagination
+        offset: 0,
+        limit_selection: "10",
+        limit: (state) => {
+          const observing = new Set();
+          observing.add(state.forms.form__created_users.limit_selection);
+          return computedValue((values) => parseInt(values[0]), observing);
+        },
         // table
         results: observedHtml(NO_VALUE, {
           select: "tbody",

@@ -48,11 +48,19 @@
   }
 
   form[name="created_users"] {
+    h5 {
+      padding-bottom: 24px;
+    }
+
     .comment-text {
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 1;
       line-clamp: 1;
+    }
+
+    #created_users_table_pagination {
+      margin: 0 auto;
     }
   }
 

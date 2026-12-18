@@ -486,7 +486,7 @@ describe("apps/admin", function () {
 
         assertEqual(fetch.callCount, 4);
         assertEqual(fetch.getCall(2).args, [
-          "/admin/users/table",
+          "/admin/users/table?offset=0&limit=10",
           { method: "GET" },
         ]);
       });

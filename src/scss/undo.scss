@@ -15,10 +15,10 @@
   }
 
   /* undo unilaterally added input padding on hover */
-  [type="button"]:not(:disabled):hover,
+  [type="button"]:not(:disabled, .page-link):hover,
   [type="reset"]:not(:disabled):hover,
   [type="submit"]:not(:disabled):hover,
-  button:not(:disabled):hover {
+  button:not(:disabled, .page-link):hover {
     padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
   }
 
