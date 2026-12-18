@@ -168,6 +168,8 @@ export class AdminApp extends AppBase {
     const total = namespace.summary_total();
     const limit = namespace.limit();
     const offset = namespace.offset();
+    namespace.interval_start(offset + 1);
+    namespace.interval_end(offset + limit);
     const curPage = Math.floor(offset / limit);
     const totalPages = Math.ceil(total / limit);
 
@@ -852,6 +854,8 @@ export const App = AdminApp;
         count: 0,
         summary_total: 0,
         // pagination
+        interval_start: 0,
+        interval_end: 0,
         offset: 0,
         limit_selection: "10",
         limit: (state) => {
