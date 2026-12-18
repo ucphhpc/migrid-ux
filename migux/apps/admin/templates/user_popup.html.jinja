@@ -1,0 +1,76 @@
+<div class="modal fade show">
+  <div class="capture-user-clicks">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">
+            <div class="modal-title-msg">
+              <h2>View User</h2>
+            </div>
+            <div class="modal-title-buttons">
+              <button class="modal-close CloseButton" data-bind-onclick="userPopupClose"
+                aria-label="Close"></button>
+            </div>
+          </div>
+          <div class="modal-subtitle">
+              {{user.full_name}} at {{user.organization}}
+          </div>
+        </div>
+        <div class="modal-body view">
+          <dl>
+            <dt>User unique ID</dt>
+            <dd><code>{{user.unique_id}}</code></dd>
+
+            <dt>Full name</dt>
+            <dd>{{user.full_name}}</dd>
+
+            <dt>E-mail</dt>
+            <dd>{{user.email}}</dd>
+
+            <dt>Organization</dt>
+            <dd>{{user.organization}}</dd>
+
+            <dt>Organizational unit</dt>
+            <dd>{{user.organizational_unit}}</dd>
+
+            <dt>Country</dt>
+            <dd>{{user.country}}</dd>
+
+            <dt>State</dt>
+            <dd>{{user.state}}</dd>
+
+            <dt>Locality</dt>
+            <dd>{{user.locality}}</dd>
+
+            <dt>Created at</dt>
+            <dd>{{user.created | format_timestamp}}</dd>
+
+            <dt>Expires at</dt>
+            <dd>{% if user.expire %}{{ user.expire | format_timestamp }}{% endif %}</dd>
+
+            <dt>Distinguished name</dt>
+            <dd><code>{{user.distinguished_name}}</code></dd>
+
+            <dt>OpenID names</dt>
+            <dd>
+              {% for openid_name in user.openid_names -%}
+              <span>{{openid_name}}</span>{{", " if not loop.last}}
+              {%- endfor %}
+            </dd>
+
+            <dt>Comment</dt>
+            <dd>{{user.comment}}</dd>
+
+            <dt>Roles</dt>
+            <dd>{{user.role}}</dd>
+          </dl>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bind-onclick="userPopupClose" type="button">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

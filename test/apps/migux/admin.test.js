@@ -1,0 +1,1632 @@
+/*
+# --- BEGIN_HEADER ---
+#
+# admin.test.js - dual licensed source code file
+# Copyright (C) 2025-2026  SCIENCE HPC Center at UCPH
+#
+# This file is part of MiGrid-UX.
+#
+# MiGrid-UX is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License version 2 (LICENSES/LICENSE.GPLv2 or
+# https://opensource.org/license/gpl-2.0) or any later version at your option.
+# The MiGrid-UX files may NOT be copied, modified, or distributed except 
+# according to those terms.
+#
+# --- END_HEADER ---
+*/
+import * as sinon from "sinon";
+
+import {
+  assertTrue,
+  assertFalse,
+  assertEqual,
+  assertNotEqual,
+} from "../../support/assertions.js";
+import { browserHooksEach, grabBrowserGlobals } from "../../support/browser.js";
+import { parseHtmlFromString } from "../../support/dom.js";
+import { loadTextualFixture, loadPublicFile } from "../../support/files.js";
+import { AppBase } from "../../../lib/app.js";
+import { createNamespacedState as createState } from "../../../lib/state.js";
+import { bootstrap, AdminApp } from "../../../public/apps/migux/admin.js";
+import { makeFakeFetch } from "./fakefetch.js";
+
+const FETCH_ACCREQ_SUMMARY_RESULT = {
+  total: 4,
+  invalid_peer_contact: 1,
+  requested: 1,
+  pending: 1,
+  accepted: 1,
+};
+
+const FETCH_USER_SUMMARY_RESULT = {
+  total: 3,
+};
+
+const FETCH_USERS_HTML = await loadTextualFixture(
+  "admin/fragment_users_table.html",
+);
+
+const FETCH_USER_POPUP_HTML = await loadTextualFixture(
+  "admin/fragment_user_popup.html",
+);
+
+const FETCH_TABLE_EMPTY_HTML = await loadTextualFixture(
+  "admin/fragment_table_empty.html",
+);
+
+const FETCH_ACCREQS_REQUESTED_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_requested.html",
+);
+
+const FETCH_ACCREQS_PENDING_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_pending.html",
+);
+
+const FETCH_ACCREQS_ACCEPTED_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_accepted.html",
+);
+
+const FETCH_ACCREQS_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_table_invalid_peer_contact.html",
+);
+
+const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
+  "admin/fragment_accreq_popup.html",
+);
+
+function fetchJSON(json) {
+  return {
+    ok: true,
+    headers: new Map([["content-type", "application/json"]]),
+    json: async () => json,
+  };
+}
+
+function fetchHTML(html) {
+  return {
+    ok: true,
+    headers: new Map([["content-type", "text/html"]]),
+    text: async () => html,
+  };
+}
+
+function fetchError(error) {
+  return {
+    ok: false,
+    headers: new Map([["content-type", "application/json"]]),
+    json: async () => ({
+      error: error,
+    }),
+  };
+}
+
+function arrangeAppInstance(options = { fetch: null }) {
+  let fetch = options.fetch;
+  if (fetch === null) {
+    fetch = makeFakeFetch({
+      body: FETCH_ACCREQS_REQUESTED_HTML,
+    });
+  }
+
+  const state = createState(AppBase.definition(AdminApp));
+  const appNamespace = state.namespace("__app__");
+  const accountRequestsNamespace = state.formState("account_requests");
+  const instance = new AdminApp(state, { _fetch: fetch });
+  return { instance, state, appNamespace, accountRequestsNamespace, fetch };
+}
+
+/**
+ * Helper function to easily lift a value to an async value, equal to creating a
+ * resolving promise.
+ * @template T The type of the given value.
+ * @param {T} value The value to lift.
+ * @returns Promise<T> A promise that resolves to the given value.
+ */
+async function resolve(value) {
+  return value;
+}
+
+/**
+ * Options for the awaitResult function.
+ * @typedef AwaitResultOptions
+ * @property {number} timeout
+ * @property {number} interval
+ */
+
+/**
+ * Await a result, calling resultFn every interval, and resolving the
+ * return value if it returns non-null. Rejects if the timeout expires.
+ * @template T The type of the value returned by resultFn.
+ * @param {() => T | null} resultFn
+ * @param {AwaitResultOptions} options
+ * @returns {Promise<T>) The result value returned before the timeout expired.
+ */
+function awaitResult(
+  resultFn,
+  timeout = 1000,
+  interval = 10,
+  error = "awaitResult timeout",
+) {
+  const startNow = Date.now();
+  return new Promise((resolve, reject) => {
+    const intervalHandle = setInterval(() => {
+      const elapsed = Date.now() - startNow;
+
+      if (elapsed > timeout) {
+        reject(new Error(error));
+        clearInterval(intervalHandle);
+        return;
+      }
+
+      const res = resultFn();
+      if (res !== null) {
+        resolve(res);
+        clearInterval(intervalHandle);
+      }
+    }, interval);
+  });
+}
+
+/**
+ * Query an element, and return it if found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitQuerySelector(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      return document.querySelector(selectors);
+    },
+    timeout,
+    undefined,
+    `awaitQuerySelectorTextContent("${selectors}") timed out`,
+  );
+}
+
+/**
+ * Query an element, and return its textContent if found within the given
+ * timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitQuerySelectorTextContent(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      const elem = document.querySelector(selectors);
+      const textContent = elem?.textContent;
+      return textContent || null;
+    },
+    timeout,
+    undefined,
+    `awaitQuerySelectorTextContent("${selectors}") timed out`,
+  );
+}
+
+/**
+ * Query an element, and return true if _not_ found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitNotQuerySelector(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      const match = document.querySelector(selectors);
+      if (match !== null) {
+        return null;
+      } else {
+        return true;
+      }
+    },
+    timeout,
+    undefined,
+    `awaitNotQuerySelector("${selectors}") timed out`,
+  );
+}
+
+/**
+ * Query all elements, and return them if found within the given timeout.
+ * @param {string} selectors
+ * @param {number} timeout
+ * @returns The first element matched by the query selector.
+ */
+function awaitQuerySelectorAll(selectors, timeout = 1000) {
+  return awaitResult(
+    () => {
+      const res = document.querySelectorAll(selectors);
+      if (res.length > 0) {
+        return res;
+      } else {
+        return null;
+      }
+    },
+    timeout,
+    undefined,
+    `awaitQuerySelectorAll("${selectors}") timed out`,
+  );
+}
+
+describe("apps/admin", function () {
+  before(async () => {
+    // Disable the refreshCsrfTokens that is for instance used during initialization
+    // We are not testing the csrf token functionality here.
+    sinon.stub(AdminApp.prototype, "refreshCsrfTokens");
+  });
+
+  browserHooksEach(this);
+
+  it("should allow being closed when there are no submissions", () => {
+    const state = createState(AppBase.definition(AdminApp));
+
+    assertFalse(state.namespace("__app__").disable_close());
+  });
+
+  describe("when issuing a search request", () => {
+    it("should issue a request for an empty search term", async () => {
+      const { instance, fetch } = arrangeAppInstance();
+
+      await instance.accountRequestsRequest();
+
+      assertTrue(fetch.calledOnce);
+      const queryParams = fetch.getCallQueryArgs(0);
+      assertEqual(queryParams.query, "");
+    });
+
+    describe("and requested tab is selected", () => {
+      it("should issue a request with requested state", async () => {
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(1);
+
+        await instance.accountRequestsRequest();
+
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
+        assertEqual(queryParams.state, "requested");
+      });
+    });
+
+    describe("and pending tab is selected", () => {
+      it("should issue a request with pending state", async () => {
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(2);
+
+        await instance.accountRequestsRequest();
+
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
+        assertEqual(queryParams.state, "pending");
+      });
+    });
+
+    describe("and accepted tab is selected", () => {
+      it("should issue a request with accepted state", async () => {
+        const { instance, fetch, appNamespace } = arrangeAppInstance();
+
+        appNamespace.selected_tab_index(3);
+
+        await instance.accountRequestsRequest();
+
+        assertTrue(fetch.calledOnce);
+        const queryParams = fetch.getCallQueryArgs(0);
+        assertEqual(queryParams.state, "accepted");
+      });
+    });
+  });
+
+  describe("when changing tab", () => {
+    let namespace;
+    let appNamespace;
+
+    beforeEach(() => {
+      const arranged = arrangeAppInstance();
+      arranged.instance._initializeTabChangedHandling();
+      namespace = arranged.accountRequestsNamespace;
+      appNamespace = arranged.appNamespace;
+    });
+
+    describe("to requested", () => {
+      it("it updates expected indicators", () => {
+        appNamespace.selected_tab_index(1);
+        assertTrue(namespace.account_request_tab_selected_requested());
+        assertFalse(namespace.account_request_tab_selected_pending());
+        assertFalse(namespace.account_request_tab_selected_accepted());
+      });
+    });
+
+    describe("to pending", () => {
+      it("it updates expected indicators", () => {
+        appNamespace.selected_tab_index(2);
+        assertFalse(namespace.account_request_tab_selected_requested());
+        assertTrue(namespace.account_request_tab_selected_pending());
+        assertFalse(namespace.account_request_tab_selected_accepted());
+      });
+    });
+
+    describe("to accepted", () => {
+      it("it updates expected indicators", () => {
+        appNamespace.selected_tab_index(3);
+        assertFalse(namespace.account_request_tab_selected_requested());
+        assertFalse(namespace.account_request_tab_selected_pending());
+        assertTrue(namespace.account_request_tab_selected_accepted());
+      });
+    });
+  });
+
+  describe("when bound", function () {
+    let appHtml;
+
+    before(async () => {
+      const appFileHtml = await loadPublicFile("public/apps/migux/admin.html");
+      const dom = await parseHtmlFromString(appFileHtml);
+      const scriptEls = dom.querySelectorAll("script");
+      for (const scriptEl of scriptEls) {
+        scriptEl.parentNode.removeChild(scriptEl);
+      }
+      appHtml = dom.body.innerHTML.trim();
+    });
+
+    /** @type {Document} */
+    let document;
+    let window;
+
+    browserHooksEach(this);
+
+    beforeEach(() => {
+      ({ window, document } = grabBrowserGlobals());
+      const rootEl = document.body;
+      rootEl.dataset.migrole = "app";
+      rootEl.dataset.migapp = "admin";
+      rootEl.innerHTML = appHtml;
+    });
+
+    it("should close itself on click of the x icon", () => {
+      bootstrap(document.body);
+      const closeIconEl = document.querySelector(".modal-close");
+
+      closeIconEl.dispatchEvent(new window.MouseEvent("click"));
+
+      assertEqual(document.body.children.length, 0);
+    });
+
+    it("should close itself on click of the close button", () => {
+      bootstrap(document.body);
+      const closeIconEl = document.querySelector(".modal-footer .btn");
+
+      closeIconEl.dispatchEvent(new window.MouseEvent("click"));
+
+      assertEqual(document.body.children.length, 0);
+    });
+
+    it("should show a placeholder with no search", () => {
+      bootstrap(document);
+
+      const tbodyEl = document.querySelector(
+        '[data-bind-observe-html="results"]',
+      );
+      assertEqual(tbodyEl.children.length, 0);
+      const placeholderEl = document.querySelector(
+        '[data-bind-observe-html="results_placeholder"]',
+      );
+      assertNotEqual(placeholderEl, null);
+      assertEqual(placeholderEl.style.display, "");
+    });
+
+    it("should toggle submitted when searching", async () => {
+      const app = bootstrap(document);
+      app._fetch = makeFakeFetch({ body: FETCH_ACCREQS_REQUESTED_HTML });
+      const accountRequestsRequestSpy = sinon.spy(
+        app,
+        "accountRequestsRequest",
+      );
+      const namespace = app.state.formState("account_requests");
+
+      const queryEl = document.querySelector("#account_requests_query");
+      queryEl.value = "foo";
+      queryEl.dispatchEvent(new window.InputEvent("input"));
+      queryEl.dispatchEvent(
+        new window.KeyboardEvent("keyup", { key: "Enter" }),
+      );
+
+      assertTrue(namespace.submitted());
+
+      await accountRequestsRequestSpy.returnValues[0];
+
+      assertFalse(namespace.submitted());
+    });
+
+    describe("when initializing", () => {
+      const fetch = sinon.stub();
+
+      beforeEach(() => {
+        fetch.reset();
+        fetch
+          .onCall(0)
+          .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
+        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch
+          .onCall(3)
+          .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
+      });
+
+      it("fetches account requests summary", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(0).args, [
+          "/admin/accountreqs/summary",
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            body: undefined,
+          },
+        ]);
+      });
+
+      it("fetches users summary", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(1).args, [
+          "/admin/users/summary",
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            body: undefined,
+          },
+        ]);
+      });
+
+      it("fetches users", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(2).args, [
+          "/admin/users/table",
+          { method: "GET" },
+        ]);
+      });
+
+      it("fetches requested account requests", async () => {
+        bootstrap(document, { _fetch: fetch });
+
+        assertEqual(fetch.callCount, 4);
+        assertEqual(fetch.getCall(3).args, [
+          "/admin/accountreqs/table?query=&state=requested",
+          { method: "GET" },
+        ]);
+      });
+    });
+
+    describe("when initialized", () => {
+      const fetch = sinon.stub();
+
+      beforeEach(() => {
+        fetch.reset();
+        fetch
+          .onCall(0)
+          .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+        fetch.onCall(1).returns(resolve(fetchJSON(FETCH_USER_SUMMARY_RESULT)));
+        fetch.onCall(2).returns(resolve(fetchHTML(FETCH_USERS_HTML)));
+        fetch
+          .onCall(3)
+          .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
+
+        bootstrap(document, { _fetch: fetch });
+      });
+
+      describe("when listing created users", () => {
+        beforeEach(() => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(1)",
+          );
+          assertEqual(tab.textContent, "Created");
+
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(1)",
+          );
+          assertEqual(tab.textContent, "Created");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("can view user popup", async () => {
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const userPopupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          userPopupButton.click();
+          const userPopupItems = Array.from(
+            await awaitQuerySelectorAll(
+              "form[name='user_popup'] > div > div .modal-body.view > dl > *",
+            ),
+          );
+
+          // create an object with the popup labels as keys, and the popup
+          // values as values
+          const actual = {};
+          for (let i = 0; i < userPopupItems.length - 1; i += 2) {
+            actual[userPopupItems[i].textContent] =
+              userPopupItems[i + 1].textContent.trim();
+          }
+
+          const expected = {
+            "User unique ID":
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "Full name": "Anders Andersen",
+            "E-mail": "aa@au.dk",
+            Organization: "Aarhus Universitet",
+            "Organizational unit": "Antropologisk Enhed",
+            Country: "DK",
+            State: "NA",
+            Locality: "",
+            Created: "2024/09/27 13:00",
+            "Distinguished name":
+              "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
+            "Expires at": "",
+            "OpenID names": "openid1, openid2",
+            Comment: "a comment about user a",
+            Roles: "",
+          };
+          assertEqual(userPopupButton.textContent, "View user");
+          assertEqual(
+            JSON.stringify(actual, null, 2),
+            JSON.stringify(expected, null, 2),
+          );
+        });
+
+        it("can close user popup", async () => {
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          popupButton.click();
+          const closeButton = await awaitQuerySelector(
+            "form[name='user_popup'] > div > div .modal-footer > button",
+          );
+          assertEqual(closeButton.textContent.trim(), "Close");
+          closeButton.click();
+
+          // wait for user popup to be gone
+          await awaitNotQuerySelector(
+            "form[name='user_popup'] > div > div > *",
+          );
+          const popupContainer = document.querySelector(
+            "form[name='user_popup'] > div > div",
+          );
+
+          assertEqual(popupContainer.parentElement.style.display, "none");
+          assertEqual(popupContainer.childElementCount, 0);
+        });
+
+        it("displays user popup error", async () => {
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchError("error fetching user popup")));
+
+          const firstRow = await awaitQuerySelector(
+            "table#created_users_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+          );
+          popupButton.click();
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='created_users'] .tab-actions__error",
+          );
+          const popupContainer = document.querySelector(
+            "form[name='user_popup'] > div > div",
+          );
+
+          assertEqual(errorMessage, "error fetching user popup");
+          assertEqual(popupContainer.childElementCount, 0);
+        });
+
+        describe("when resetting two-factor key", () => {
+          let twoFactorResetButton;
+
+          beforeEach(async () => {
+            const firstRow = await awaitQuerySelector(
+              "table#created_users_table > tbody > tr",
+            );
+            twoFactorResetButton = firstRow.querySelector(
+              "ul.row-menu > li > a[data-bind-onclick='userResetTwoFactorKey']",
+            );
+          });
+
+          it("sends request", async () => {
+            fetch.onCall(4).returns(resolve(fetchJSON({})));
+
+            twoFactorResetButton.click();
+
+            const reset2FAKeyFetchCall = await awaitResult(
+              () => fetch.getCall(4) || null,
+            );
+            assertEqual(reset2FAKeyFetchCall.args, [
+              "/admin/users/reset2fakey",
+              {
+                method: "POST",
+                body: JSON.stringify({
+                  distinguished_name:
+                    "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders " +
+                    "Andersen/emailAddress=aa@au.dk",
+                }),
+                headers: { "Content-Type": "application/json" },
+              },
+            ]);
+          });
+
+          it("displays popup with result", async () => {
+            fetch.onCall(4).returns(resolve(fetchJSON({})));
+
+            twoFactorResetButton.click();
+
+            const popupTitle = await awaitQuerySelectorTextContent(
+              "#admin-modal-popup [data-bind-observe='title']",
+            );
+            const popupMessage = await awaitQuerySelectorTextContent(
+              "#admin-modal-popup [data-bind-observe='message']",
+            );
+
+            assertEqual(popupTitle, "Successfully reset two-factor key");
+            assertEqual(
+              popupMessage,
+              "The two-factor key for Anders Andersen has been reset.",
+            );
+          });
+
+          it("displays errors", async () => {
+            fetch
+              .onCall(4)
+              .returns(resolve(fetchError("error fetching user popup")));
+
+            twoFactorResetButton.click();
+            const errorMessage = await awaitQuerySelectorTextContent(
+              "form[name='created_users'] .tab-actions__error",
+            );
+
+            assertEqual(errorMessage, "error fetching user popup");
+          });
+        });
+      });
+
+      describe("when listing requested account requests", () => {
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(2)",
+          );
+          assertEqual(tab.textContent, "Requested");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches requested account requests", () => {
+          assertEqual(fetch.getCall(3).args, [
+            "/admin/accountreqs/table?query=&state=requested",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Requested Peer User");
+        });
+
+        describe("tooltips", () => {
+          it("are initially not visible", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            assertEqual(tooltip.style.display, "none");
+          });
+
+          it("tooltips become visible when focused", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            tooltipButton.focus();
+            assertNotEqual(tooltip.style.display, "none");
+          });
+
+          it("tooltips become invisible when unfocused", () => {
+            const tooltipButton = document.querySelector(".tooltip-button");
+            const tooltip = tooltipButton.querySelector(".MiguxTooltip");
+            tooltipButton.focus();
+            assertNotEqual(tooltip.style.display, "none");
+            tooltipButton.blur();
+            assertEqual(tooltip.style.display, "none");
+          });
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has visible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("displays placeholder if no results are found", async () => {
+          // due to the test setup the easiest way to test this is to re-trigger
+          // the tab reload, by changing to the pending tab and then back
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_PENDING_HTML)));
+          fetch.onCall(5).returns(resolve(fetchHTML(FETCH_TABLE_EMPTY_HTML)));
+          const requestedTab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(2)",
+          );
+          assertEqual(requestedTab.textContent, "Requested");
+          const pendingTab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(pendingTab.textContent, "Pending");
+
+          pendingTab.click();
+          await awaitQuerySelector("table#account_requests_table > tbody > tr");
+
+          requestedTab.click();
+          const placeholder = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] [data-bind-observe-html='results_placeholder']",
+          );
+
+          assertEqual(placeholder, "Found no account requests.");
+        });
+
+        it("can forward selected account request", async () => {
+          fetch.onCall(4).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: { errors: {}, successes: ["tmp11111111"] },
+              }),
+            }),
+          );
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          // assert that expected forward request was sent
+          const forwardFetchCall = fetch.getCall(4);
+          assertEqual(forwardFetchCall.args, [
+            "/admin/accountreqs/forward",
+            {
+              method: "POST",
+              body: JSON.stringify({ accreq_ids: ["tmp11111111"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("displays error if forwarding without selecting", async () => {
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to forward.",
+          );
+          // assert that no forward request was sent
+          assertEqual(fetch.callCount, 4);
+        });
+
+        it("displays forward fetch error", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error occurred forwarding account request")),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click forward button
+          const forwardEl = document.querySelector(
+            "button[data-bind-onclick='forwardRequest']",
+          );
+          forwardEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(
+            errorMessage,
+            "error occurred forwarding account request",
+          );
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(4).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp11111111"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(4) || null,
+          );
+          assertEqual(rejectFetchCall.args, [
+            "/admin/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                accreq_ids: ["tmp11111111"],
+                reject_reason: "reason to reject",
+              }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("can cancel rejecting selected account request", async () => {
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // cancel the reject reason dialog
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonCancel = reasonDialog.querySelector(
+            "button[type='button']",
+          );
+          reasonCancel.click();
+
+          // wait for account request popup to be gone
+          await awaitNotQuerySelector("#rejectReasonDialog");
+
+          // assert that no forward request was sent
+          assertEqual(fetch.callCount, 4);
+        });
+
+        it("displays error if rejecting without selecting", async () => {
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to reject.",
+          );
+          // assert that no reject request was sent
+          assertEqual(fetch.callCount, 4);
+        });
+
+        it("displays reject fetch error", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error occurred rejecting account request")),
+            );
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp11111111']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // accept reason dialog
+          const reasonSubmit = await awaitQuerySelector(
+            "#rejectReasonDialog button[type='submit']",
+          );
+          reasonSubmit.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(errorMessage, "error occurred rejecting account request");
+        });
+
+        it("can view account request popup", async () => {
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const popupItems = await awaitQuerySelectorAll(
+            "form[name='account_request_popup'] > div > div .modal-body.view > dl > *",
+          );
+
+          // create an object with the popup labels as keys, and the popup
+          // values as values
+          const actual = {};
+          for (let i = 0; i < popupItems.length - 1; i += 2) {
+            actual[popupItems[i].textContent] =
+              popupItems[i + 1].textContent.trim();
+          }
+
+          const expected = {
+            "Account request ID": "tmp11111111",
+            "Full name": "Requested Peer User",
+            "E-mail": "requested@example.com",
+            Organization: "Test Org",
+            "Organizational unit": "Test Dep",
+            Country: "DK",
+            State: "NA",
+            Locality: "",
+            "Peer's full name": "Peer Contact A",
+            "Peer's e-mail": "peercontacta@ku.dk",
+            "Expires at": "2024/09/27 13:00",
+            "Distinguished name":
+              "/C=DK/ST=NA/L=NA/O=Test Org/OU=NA/CN=Test User/emailAddress=requested@example.com",
+            "OpenID names": "",
+            Comment: "an account request with the email requested@example.com",
+          };
+          assertEqual(popupButton.textContent, "View account request");
+          assertEqual(
+            JSON.stringify(actual, null, 2),
+            JSON.stringify(expected, null, 2),
+          );
+        });
+
+        it("can close account request popup", async () => {
+          fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const closeButton = await awaitQuerySelector(
+            "form[name='account_request_popup'] > div > div > div .modal-footer" +
+              " > button",
+          );
+          assertEqual(closeButton.textContent.trim(), "Close");
+          closeButton.click();
+
+          // wait for account request popup to be gone
+          await awaitNotQuerySelector(
+            "form[name='account_request_popup'] > div > div > *",
+          );
+          const popupContainer = document.querySelector(
+            "form[name='account_request_popup'] > div > div",
+          );
+
+          assertEqual(popupContainer.childElementCount, 0);
+          assertEqual(popupContainer.parentElement.style.display, "none");
+        });
+
+        it("displays account request popup error", async () => {
+          fetch
+            .onCall(4)
+            .returns(
+              resolve(fetchError("error fetching account request popup")),
+            );
+
+          const firstRow = await awaitQuerySelector(
+            "table#account_requests_table > tbody > tr",
+          );
+          const popupButton = firstRow.querySelector(
+            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+          );
+          popupButton.click();
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          const popupContainer = document.querySelector(
+            "form[name='account_request_popup'] > div > div",
+          );
+
+          assertEqual(errorMessage, "error fetching account request popup");
+          assertEqual(popupContainer.childElementCount, 0);
+        });
+      });
+
+      describe("when listing pending account requests", () => {
+        beforeEach(() => {
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_PENDING_HTML)));
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(tab.textContent, "Pending");
+
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(3)",
+          );
+          assertEqual(tab.textContent, "Pending");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches pending account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/admin/accountreqs/table?query=&state=pending",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Pending Peer");
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(5).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp22222222"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp22222222']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // insert a reject reason into the reject reason dialog, and accept
+          const rejectDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const rejectReasonTextarea = rejectDialog.querySelector("textarea");
+          rejectReasonTextarea.value = "reason to reject";
+          rejectReasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const rejectSubmit = rejectDialog.querySelector(
+            "button[type='submit']",
+          );
+          rejectSubmit.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
+          assertEqual(rejectFetchCall.args, [
+            "/admin/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                accreq_ids: ["tmp22222222"],
+                reject_reason: "reason to reject",
+              }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+      });
+
+      describe("when listing accepted account requests", () => {
+        beforeEach(() => {
+          fetch
+            .onCall(4)
+            .returns(resolve(fetchHTML(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(4)",
+          );
+          assertEqual(tab.textContent, "Accepted");
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(4)",
+          );
+          assertEqual(tab.textContent, "Accepted");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches accepted account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/admin/accountreqs/table?query=&state=accepted",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Accepted Peer");
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has visible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(5).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp33333333"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp33333333']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
+          assertEqual(rejectFetchCall.args, [
+            "/admin/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                accreq_ids: ["tmp33333333"],
+                reject_reason: "reason to reject",
+              }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("can create user for selected account request", async () => {
+          fetch.onCall(5).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp33333333"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp33333333']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          // assert that expected create user request was sent
+          const createUserFetchCall = fetch.getCall(5);
+          assertEqual(createUserFetchCall.args, [
+            "/admin/accountreqs/create_user",
+            {
+              method: "POST",
+              body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+
+        it("displays error if create user fetch errors", async () => {
+          fetch
+            .onCall(5)
+            .returns(resolve(fetchError("error occurred creating user")));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp33333333']",
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+          assertEqual(errorMessage, "error occurred creating user");
+        });
+
+        it("displays error if creating user without selecting", async () => {
+          // find and click create user button
+          const createUserEl = document.querySelector(
+            "button[data-bind-onclick='createUserRequest']",
+          );
+          createUserEl.click();
+
+          const errorMessage = await awaitQuerySelectorTextContent(
+            "form[name='account_requests'] .tab-actions__error",
+          );
+
+          assertEqual(
+            errorMessage,
+            "You must select at least one account request to create user for.",
+          );
+          // assert that no create user request was sent
+          assertEqual(fetch.callCount, 5);
+        });
+      });
+
+      describe("when listing accepted invalid_peer_contact requests", () => {
+        beforeEach(() => {
+          fetch.onCall(4).returns(
+            resolve({
+              ok: true,
+              text: async () => FETCH_ACCREQS_INVALID_PEER_CONTACT_HTML,
+            }),
+          );
+
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(5)",
+          );
+          assertEqual(tab.textContent, "Invalid peer contact");
+          tab.click();
+        });
+
+        it("has active tab", () => {
+          const tab = document.querySelector(
+            "ul.Tabs > li.TabsItem:nth-child(5)",
+          );
+          assertEqual(tab.textContent, "Invalid peer contact");
+          assertTrue(tab.classList.contains("TabsItem--active"));
+        });
+
+        it("searches invalid_peer_contact account requests", () => {
+          assertEqual(fetch.lastCall.args, [
+            "/admin/accountreqs/table?query=&state=invalid_peer_contact",
+            { method: "GET" },
+          ]);
+        });
+
+        it("loads the rows", async () => {
+          const rows = await awaitQuerySelectorAll(
+            "table#account_requests_table > tbody > tr",
+          );
+          assertEqual(rows.length, 1);
+          const fullName = rows[0].querySelector(
+            "td:nth-child(2) > div:nth-child(1)",
+          ).textContent;
+          assertEqual(fullName, "Invalid Peer Contact Peer");
+        });
+
+        it("has visible reject button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='rejectRequest']",
+          );
+          assertEqual(rejectButton.style.display, "");
+        });
+
+        it("has invisible create user button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='createUserRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("has invisible forward button", async () => {
+          const rejectButton = await awaitQuerySelector(
+            ".tab-actions button[data-bind-onclick='forwardRequest']",
+          );
+          assertEqual(rejectButton.style.display, "none");
+        });
+
+        it("can reject selected account request", async () => {
+          fetch.onCall(5).returns(
+            resolve({
+              ok: true,
+              json: async () => ({
+                status: 200,
+                error: null,
+                data: {
+                  errors: {},
+                  successes: ["tmp44444444"],
+                },
+              }),
+            }),
+          );
+          fetch
+            .onCall(6)
+            .returns(resolve(fetchJSON(FETCH_ACCREQ_SUMMARY_RESULT)));
+          fetch
+            .onCall(7)
+            .returns(resolve(fetchJSON(FETCH_ACCREQS_ACCEPTED_HTML)));
+
+          // find select checkbox element
+          const idSelEl = await awaitQuerySelector(
+            "[name='accreq_id'][value='tmp44444444']",
+            1000,
+          );
+          const selCell = idSelEl.parentElement;
+          const selEl = selCell.querySelector("input[type='checkbox']");
+
+          // select account request
+          selEl.click();
+
+          // find and click reject button
+          const rejectEl = document.querySelector(
+            "button[data-bind-onclick='rejectRequest']",
+          );
+          rejectEl.click();
+
+          // insert a reject reason into the reject reason dialog, and accept
+          const reasonDialog = await awaitQuerySelector("#rejectReasonDialog");
+          const reasonTextarea = reasonDialog.querySelector("textarea");
+          reasonTextarea.value = "reason to reject";
+          reasonTextarea.dispatchEvent(new window.InputEvent("input"));
+          const reasonSubmit = reasonDialog.querySelector(
+            "button[type='submit']",
+          );
+          reasonSubmit.click();
+
+          // assert that expected reject request was sent
+          const rejectFetchCall = await awaitResult(
+            () => fetch.getCall(5) || null,
+          );
+          assertEqual(rejectFetchCall.args, [
+            "/admin/accountreqs/reject",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                accreq_ids: ["tmp44444444"],
+                reject_reason: "reason to reject",
+              }),
+              headers: { "Content-Type": "application/json" },
+            },
+          ]);
+        });
+      });
+    });
+  });
+});
