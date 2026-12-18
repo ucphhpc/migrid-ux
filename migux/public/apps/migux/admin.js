@@ -221,10 +221,37 @@ export class AdminApp extends AppBase {
       });
   }
 
+  accountRequestSelectionChanged() {
+    const namespace = this.state.formState("account_requests");
+    if (namespace.selecting_all()) {
+      // do not process selection changed while all items are being (un)selected
+      return;
+    }
+
+    const selectAll = namespace.select_all();
+
+    // check if any account request row is _not_ selected
+    for (const item of namespace.results_rows()) {
+      if (!item.selected()) {
+        if (selectAll) {
+          namespace.select_all(false);
+        }
+        return;
+      }
+    }
+
+    // all account request rows were selected
+    if (!selectAll) {
+      namespace.select_all(true);
+    }
+  }
+
   accountRequestsSelectAll({ value: selectedValue }, namespace) {
+    namespace.selecting_all(true);
     for (const item of namespace.results_rows()) {
       item.selected(selectedValue);
     }
+    namespace.selecting_all(false);
   }
 
   getSelectedAccountRequestIDs(namespace) {
@@ -735,6 +762,9 @@ export const App = AdminApp;
       },
       account_requests: {
         select_all: false,
+        // keep track of whether select_all handler is changing selections, to
+        // avoid recursive events
+        selecting_all: false,
         // search
         search_query: "",
         // current tab filtering
