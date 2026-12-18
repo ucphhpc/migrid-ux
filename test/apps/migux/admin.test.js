@@ -323,7 +323,7 @@ describe("apps/admin", function () {
 
     beforeEach(() => {
       const arranged = arrangeAppInstance();
-      arranged.instance._initializeSearchStateHandling();
+      arranged.instance._initializeTabChangedHandling();
       namespace = arranged.accountRequestsNamespace;
       appNamespace = arranged.appNamespace;
     });
@@ -489,10 +489,6 @@ describe("apps/admin", function () {
           "/admin/users/table",
           { method: "GET" },
         ]);
-
-        await new Promise((resolve) => {
-          setTimeout(() => resolve(), 200);
-        });
       });
 
       it("fetches requested account requests", async () => {
@@ -606,13 +602,16 @@ describe("apps/admin", function () {
           assertEqual(closeButton.textContent.trim(), "Close");
           closeButton.click();
 
-          // wait for account request popup to be gone
-          await awaitNotQuerySelector("form[name='user_popup'] > div > *");
-          const popupForm = document.querySelector(
-            "form[name='user_popup'] > div",
+          // wait for user popup to be gone
+          await awaitNotQuerySelector(
+            "form[name='user_popup'] > div > div > *",
+          );
+          const popupContainer = document.querySelector(
+            "form[name='user_popup'] > div > div",
           );
 
-          assertEqual(popupForm.childElementCount, 0);
+          assertEqual(popupContainer.parentElement.style.display, "none");
+          assertEqual(popupContainer.childElementCount, 0);
         });
 
         it("displays user popup error", async () => {
@@ -630,12 +629,12 @@ describe("apps/admin", function () {
           const errorMessage = await awaitQuerySelectorTextContent(
             "form[name='created_users'] .tab-actions__error",
           );
-          const popupForm = document.querySelector(
-            "form[name='user_popup'] > div",
+          const popupContainer = document.querySelector(
+            "form[name='user_popup'] > div > div",
           );
 
           assertEqual(errorMessage, "error fetching user popup");
-          assertEqual(popupForm.childElementCount, 0);
+          assertEqual(popupContainer.childElementCount, 0);
         });
 
         describe("when resetting two-factor key", () => {
@@ -1110,20 +1109,22 @@ describe("apps/admin", function () {
           );
           popupButton.click();
           const closeButton = await awaitQuerySelector(
-            "form[name='account_request_popup'] > div > div .modal-footer > button",
+            "form[name='account_request_popup'] > div > div > div .modal-footer" +
+              " > button",
           );
           assertEqual(closeButton.textContent.trim(), "Close");
           closeButton.click();
 
           // wait for account request popup to be gone
           await awaitNotQuerySelector(
-            "form[name='account_request_popup'] > div > *",
+            "form[name='account_request_popup'] > div > div > *",
           );
-          const popupForm = document.querySelector(
-            "form[name='account_request_popup'] > div",
+          const popupContainer = document.querySelector(
+            "form[name='account_request_popup'] > div > div",
           );
 
-          assertEqual(popupForm.childElementCount, 0);
+          assertEqual(popupContainer.childElementCount, 0);
+          assertEqual(popupContainer.parentElement.style.display, "none");
         });
 
         it("displays account request popup error", async () => {
@@ -1143,12 +1144,12 @@ describe("apps/admin", function () {
           const errorMessage = await awaitQuerySelectorTextContent(
             "form[name='account_requests'] .tab-actions__error",
           );
-          const popupForm = document.querySelector(
-            "form[name='account_request_popup'] > div",
+          const popupContainer = document.querySelector(
+            "form[name='account_request_popup'] > div > div",
           );
 
           assertEqual(errorMessage, "error fetching account request popup");
-          assertEqual(popupForm.childElementCount, 0);
+          assertEqual(popupContainer.childElementCount, 0);
         });
       });
 

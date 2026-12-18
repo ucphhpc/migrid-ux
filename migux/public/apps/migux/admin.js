@@ -111,10 +111,12 @@ export class AdminApp extends AppBase {
       .then(async (res) => {
         const result = await res.text();
         namespace.viewed_user(result);
+        namespace.visible(true);
         this.rebind(namespace, "html", "viewed_user");
       })
       .catch((error) => {
         namespace.viewed_user("");
+        namespace.visible(false);
         createdUsersNamespace.error_message(messageFromError(error));
       });
   }
@@ -122,6 +124,7 @@ export class AdminApp extends AppBase {
   userPopupClose() {
     const namespace = this.state.formState("user_popup");
     namespace.viewed_user("");
+    namespace.visible(false);
   }
 
   userResetTwoFactorKey(_detail, _namespace, _inputEl, user) {
@@ -369,22 +372,24 @@ export class AdminApp extends AppBase {
       method: "GET",
       query: { accreq_id: accreqID },
     };
-
     const namespace = this.state.formState("account_request_popup");
     return this.request("/admin/accountreqs/popup", requestOptions)
       .then(async (res) => {
         const result = await res.text();
         namespace.viewed_account_request(result);
+        namespace.visible(true);
         this.rebind(namespace, "html", "viewed_account_request");
       })
       .catch((error) => {
         namespace.viewed_account_request("");
+        namespace.visible(false);
         accountRequestsNamespace.error_message(messageFromError(error));
       });
   }
 
   accountRequestPopupClose() {
     const namespace = this.state.formState("account_request_popup");
+    namespace.visible(false);
     namespace.viewed_account_request("");
   }
 
@@ -546,7 +551,7 @@ export class AdminApp extends AppBase {
     // event handler being called when added, which may be a bug
     // this.accountRequestsRequest("");
     this.createdUsersRequest();
-    this._initializeSearchStateHandling();
+    this._initializeTabChangedHandling();
 
     // Get the initial csrf tokens for the available operations
     this.refreshCsrfTokens();
@@ -605,7 +610,7 @@ export class AdminApp extends AppBase {
     popupState.primary_label(primary_label);
   }
 
-  _initializeSearchStateHandling() {
+  _initializeTabChangedHandling() {
     const appNamespace = this.state.namespace("__app__");
     const namespace = this.state.formState("account_requests");
     asObservable(appNamespace.selected_tab_index).addEventListener(
@@ -625,6 +630,8 @@ export class AdminApp extends AppBase {
         if (state == "created") {
           return;
         }
+
+        namespace.select_all(false);
 
         this.accountRequestsRequest();
       },
@@ -769,9 +776,11 @@ export const App = AdminApp;
         error_message: "",
       },
       account_request_popup: {
+        visible: false,
         viewed_account_request: observedHtml(NO_VALUE),
       },
       user_popup: {
+        visible: false,
         viewed_user: observedHtml(NO_VALUE),
       },
     },
