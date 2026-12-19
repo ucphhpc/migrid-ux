@@ -565,6 +565,24 @@ describe("apps/admin", function () {
           assertTrue(tab.classList.contains("TabsItem--active"));
         });
 
+        it("displays tab heading interval", async () => {
+          const headingEl = document.querySelector(
+            "form[name='created_users'] > h5",
+          );
+          // normalize whitespace caused by nested elements
+          const headingText = headingEl.textContent
+            .split(" ")
+            .map((s) => s.trim())
+            .filter((s) => s)
+            .join(" ");
+
+          const expected = "Created user accounts (1 to 10 of 30)";
+          // we don't want to assert the tooltip, so we slice to the
+          // expected prefix
+          const actual = headingText.slice(0, expected.length);
+          assertEqual(actual, expected);
+        });
+
         it("can view user popup", async () => {
           fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
 
@@ -817,6 +835,24 @@ describe("apps/admin", function () {
                 { method: "GET" },
               ]);
             });
+
+            it("displays updated tab heading interval", async () => {
+              const headingEl = document.querySelector(
+                "form[name='created_users'] > h5",
+              );
+              // normalize whitespace caused by nested elements
+              const headingText = headingEl.textContent
+                .split(" ")
+                .map((s) => s.trim())
+                .filter((s) => s)
+                .join(" ");
+
+              const expected = "Created user accounts (11 to 20 of 30)";
+              // we don't want to assert the tooltip, so we slice to the
+              // expected prefix
+              const actual = headingText.slice(0, expected.length);
+              assertEqual(actual, expected);
+            });
           });
 
           describe("when going to previous page", () => {
@@ -932,6 +968,24 @@ describe("apps/admin", function () {
                 "/admin/users/table?offset=0&limit=25",
                 { method: "GET" },
               ]);
+            });
+
+            it("displays updated tab heading interval", async () => {
+              const headingEl = document.querySelector(
+                "form[name='created_users'] > h5",
+              );
+              // normalize whitespace caused by nested elements
+              const headingText = headingEl.textContent
+                .split(" ")
+                .map((s) => s.trim())
+                .filter((s) => s)
+                .join(" ");
+
+              const expected = "Created user accounts (1 to 25 of 30)";
+              // we don't want to assert the tooltip, so we slice to the
+              // expected prefix
+              const actual = headingText.slice(0, expected.length);
+              assertEqual(actual, expected);
             });
 
             it("contains expected page items", async () => {
