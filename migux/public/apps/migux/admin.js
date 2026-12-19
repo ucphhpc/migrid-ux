@@ -150,8 +150,8 @@ export class AdminApp extends AppBase {
         }
 
         this.setPopup(
-          "Successfully reset two-factor key",
-          `The two-factor key for ${user.fullName} has been reset.`,
+          "Successfully reset two-factor authentication key",
+          `The two-factor authentication key for ${user.fullName} has been reset.`,
         );
         this.showPopup();
       })

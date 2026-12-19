@@ -52,8 +52,10 @@
             </div>
             <div class="modal-subtitle">
               <p class="modal-subtitle">
-                Here you can search users, reset their two-factor keys, and manage account requests. Account requests
-                can be rejected, forwarded to their peer contact, and finally the user can be created.
+                Here you can view users, reset their two-factor authentication
+                keys, and manage account requests. Account requests can be
+                rejected, forwarded to their peer contact, and finally the user
+                can be created.
               </p>
             </div>
           </div>
@@ -139,7 +141,7 @@
             <form name="account_requests" class="TabsPanel" data-bind-form="DEFINED"
               data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index">
               <h5>
-                <span data-bind-observe="account_request_tab_label"></span> Account Requests (<span
+                <span data-bind-observe="account_request_tab_label"></span> account requests (<span
                   data-bind-observe="count"></span> of <span data-bind-show="account_request_tab_selected_requested"
                   data-bind-observe="summary_requested"></span><span
                   data-bind-show="account_request_tab_selected_pending" data-bind-observe="summary_pending"></span><span
@@ -158,7 +160,7 @@
               </h5>
 
               <div class="fields-horizontal">
-                <span class="form-label">Account Request Query
+                <span class="form-label">Free-text query
                   <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
                     tabindex="0">
                     <i>&quest;</i>
