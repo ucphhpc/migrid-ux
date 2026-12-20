@@ -422,23 +422,12 @@
 .AdminApp .row-menu-button::before {
   content: "⋯";
 }
-.AdminApp .row-menu-button ul.row-menu {
-  display: none;
-  position: absolute;
-  padding: 0.5em;
-  list-style: none;
-  background-color: white;
-  border: 1px solid black;
-  right: 0;
-  width: 200px;
-  cursor: default;
-  z-index: 1;
-}
-.AdminApp .row-menu-button ul.row-menu a {
+.AdminApp .row-menu-button ul.row-menu button {
   cursor: pointer;
-}
-.AdminApp .row-menu-button ul.row-menu a:hover {
-  text-decoration: underline;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.5em;
 }
 .AdminApp .row-menu-button:focus-within .row-menu {
   display: block;
