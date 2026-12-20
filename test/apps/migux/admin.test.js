@@ -942,26 +942,28 @@ describe("apps/admin", function () {
           });
 
           describe("when changing users per page", () => {
-            beforeEach(async () => {
+            async function changePage(
+              limit = 25,
+              html = FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML,
+              callIdx = 4,
+            ) {
               const limitSelect = document.querySelector(
                 "select[name='limit']",
               );
 
-              fetch
-                .onCall(4)
-                .returns(
-                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML)),
-                );
+              fetch.onCall(callIdx).returns(resolve(fetchHTML(html)));
 
-              limitSelect.value = "25";
+              limitSelect.value = `${limit}`;
               limitSelect.dispatchEvent(new window.InputEvent("input"));
 
               await awaitResult(() => {
-                return fetch.getCall(4)?.args || null;
+                return fetch.getCall(callIdx)?.args || null;
               });
-            });
+            }
 
             it("performs expected request", async () => {
+              await changePage();
+
               const args = fetch.getCall(4).args;
 
               assertEqual(args, [
@@ -971,6 +973,8 @@ describe("apps/admin", function () {
             });
 
             it("displays updated tab heading interval", async () => {
+              await changePage();
+
               const headingEl = document.querySelector(
                 "form[name='created_users'] > h5",
               );
@@ -989,6 +993,8 @@ describe("apps/admin", function () {
             });
 
             it("contains expected page items", async () => {
+              await changePage();
+
               const pageLinks = paginationNav.querySelectorAll(
                 "li.page-item > button.page-link",
               );
@@ -1005,6 +1011,8 @@ describe("apps/admin", function () {
             });
 
             it("sets expected active page", async () => {
+              await changePage();
+
               const pageLinksActive = Array.from(
                 paginationNav.querySelectorAll(
                   "li.page-item > button.page-link",
@@ -1012,6 +1020,36 @@ describe("apps/admin", function () {
               ).map((pageLink) => pageLink.classList.contains("active"));
 
               assertEqual(pageLinksActive, [false, true, false, false]);
+            });
+
+            it("resets offset to proper increment", async () => {
+              // first go to next page, to get an offset that is not in
+              // alignment, with the later selected limit
+              fetch
+                .onCall(4)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_10_HTML)),
+                );
+
+              // find and click next page button
+              const nextPageLi = paginationNav.querySelector(
+                "li.page-item.page-next",
+              );
+              const nextPageButton = nextPageLi.querySelector("button");
+              nextPageButton.click();
+
+              // await expected row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Kevin King",
+              );
+
+              await changePage(25, FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML, 5);
+
+              assertEqual(fetch.getCall(5).args, [
+                "/admin/users/table?offset=0&limit=25",
+                { method: "GET" },
+              ]);
             });
           });
         });
@@ -1062,10 +1100,13 @@ describe("apps/admin", function () {
               "#admin-modal-popup [data-bind-observe='message']",
             );
 
-            assertEqual(popupTitle, "Successfully reset two-factor key");
+            assertEqual(
+              popupTitle,
+              "Successfully reset two-factor authentication key",
+            );
             assertEqual(
               popupMessage,
-              "The two-factor key for Anders Andersen has been reset.",
+              "The two-factor authentication key for Anders Andersen has been reset.",
             );
           });
 

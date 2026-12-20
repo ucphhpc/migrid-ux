@@ -859,9 +859,20 @@ export const App = AdminApp;
         offset: 0,
         limit_selection: "10",
         limit: (state) => {
+          const created_users_ns = state.forms.form__created_users;
           const observing = new Set();
-          observing.add(state.forms.form__created_users.limit_selection);
-          return computedValue((values) => parseInt(values[0]), observing);
+          observing.add(created_users_ns.limit_selection);
+          return computedValue((values) => {
+            const limit = parseInt(values[0]);
+
+            // align offset to limit multiple
+            const offset = created_users_ns.offset();
+            if (offset % limit != 0) {
+              created_users_ns.offset(Math.floor(offset / limit) * limit);
+            }
+
+            return limit;
+          }, observing);
         },
         // table
         results: observedHtml(NO_VALUE, {
