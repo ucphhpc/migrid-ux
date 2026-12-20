@@ -332,12 +332,15 @@ export class AdminApp extends AppBase {
 
     const selectAll = namespace.select_all();
 
+    namespace.selecting_one(true);
+
     // check if any account request row is _not_ selected
     for (const item of namespace.results_rows()) {
       if (!item.selected()) {
         if (selectAll) {
           namespace.select_all(false);
         }
+        namespace.selecting_one(false);
         return;
       }
     }
@@ -346,9 +349,16 @@ export class AdminApp extends AppBase {
     if (!selectAll) {
       namespace.select_all(true);
     }
+
+    namespace.selecting_one(false);
   }
 
   accountRequestsSelectAll({ value: selectedValue }, namespace) {
+    if (namespace.selecting_one()) {
+      // do not process selection changed while a single item is being (un)selected
+      return;
+    }
+
     namespace.selecting_all(true);
     for (const item of namespace.results_rows()) {
       item.selected(selectedValue);
@@ -890,6 +900,7 @@ export const App = AdminApp;
         // keep track of whether select_all handler is changing selections, to
         // avoid recursive events
         selecting_all: false,
+        selecting_one: false,
         // search
         search_query: "",
         // current tab filtering

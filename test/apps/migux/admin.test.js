@@ -1595,6 +1595,98 @@ describe("apps/admin", function () {
           assertEqual(errorMessage, "error fetching account request popup");
           assertEqual(popupContainer.childElementCount, 0);
         });
+
+        describe("selecting checkboxes", () => {
+          let selectAllCheckbox;
+          let checkboxes = [];
+
+          beforeEach(async () => {
+            selectAllCheckbox = await awaitQuerySelector(
+              "#account_requests_table th > input[type='checkbox']",
+            );
+            checkboxes = Array.from(
+              await awaitQuerySelectorAll(
+                "#account_requests_table td:nth-child(1) > input[type='checkbox']",
+              ),
+            );
+          });
+
+          it("checks all account request rows when checked", async () => {
+            selectAllCheckbox.click();
+
+            const actual = checkboxes.map((checkbox) => checkbox.checked);
+            const expected = [true, true, true];
+
+            assertEqual(actual, expected);
+            assertTrue(selectAllCheckbox.checked);
+          });
+
+          it("unchecks all account requests when unchecked", async () => {
+            selectAllCheckbox.click();
+            assertTrue(selectAllCheckbox.checked);
+            // uncheck
+            selectAllCheckbox.click();
+
+            const actual = checkboxes.map((checkbox) => checkbox.checked);
+            const expected = [false, false, false];
+            assertEqual(actual, expected);
+            assertFalse(selectAllCheckbox.checked);
+          });
+
+          it("select all is unchecked when an account request row is unchecked", async () => {
+            // check all
+            selectAllCheckbox.click();
+            assertEqual(
+              checkboxes.map((checkbox) => checkbox.checked),
+              [true, true, true],
+            );
+
+            // uncheck one
+            checkboxes[1].click();
+
+            const actual = checkboxes.map((checkbox) => checkbox.checked);
+            const expected = [true, false, true];
+            assertEqual(actual, expected);
+            assertFalse(selectAllCheckbox.checked);
+          });
+
+          it("is checked when all account requests are checked", async () => {
+            // is unchecked
+            assertEqual(
+              checkboxes.map((checkbox) => checkbox.checked),
+              [false, false, false],
+            );
+
+            // check all one
+            checkboxes.forEach((cb) => cb.click());
+
+            assertTrue(selectAllCheckbox.checked);
+          });
+
+          it("can select all after select all has been unchecked indirectly", async () => {
+            // check all
+            selectAllCheckbox.click();
+            assertEqual(
+              checkboxes.map((checkbox) => checkbox.checked),
+              [true, true, true],
+            );
+            // uncheck one
+            checkboxes[1].click();
+            assertEqual(
+              checkboxes.map((checkbox) => checkbox.checked),
+              [true, false, true],
+            );
+            assertFalse(selectAllCheckbox.checked);
+
+            // re-check all
+            selectAllCheckbox.click();
+
+            const actual = checkboxes.map((checkbox) => checkbox.checked);
+            const expected = [true, true, true];
+            assertEqual(actual, expected);
+            assertTrue(selectAllCheckbox.checked);
+          });
+        });
       });
 
       describe("when listing pending account requests", () => {
