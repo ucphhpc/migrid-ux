@@ -292,6 +292,9 @@
 .AdminApp form {
   padding-top: 16px;
 }
+.AdminApp td {
+  font-size: 0.9rem;
+}
 .AdminApp form[name=account_requests] h5 {
   padding-bottom: 24px;
 }
