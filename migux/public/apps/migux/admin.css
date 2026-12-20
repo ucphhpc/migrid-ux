@@ -432,6 +432,9 @@
   background: none;
   padding: 0.5em;
 }
+.AdminApp .row-menu-button ul.row-menu button:hover {
+  padding: 0.5em;
+}
 .AdminApp .row-menu-button:focus-within .row-menu {
   display: block;
 }
