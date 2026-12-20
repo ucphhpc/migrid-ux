@@ -590,7 +590,7 @@ describe("apps/admin", function () {
             "table#created_users_table > tbody > tr",
           );
           const userPopupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='userPopup']",
           );
           userPopupButton.click();
           const userPopupItems = Array.from(
@@ -639,7 +639,7 @@ describe("apps/admin", function () {
             "table#created_users_table > tbody > tr",
           );
           const popupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='userPopup']",
           );
           popupButton.click();
           const closeButton = await awaitQuerySelector(
@@ -669,7 +669,7 @@ describe("apps/admin", function () {
             "table#created_users_table > tbody > tr",
           );
           const popupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='userPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='userPopup']",
           );
           popupButton.click();
           const errorMessage = await awaitQuerySelectorTextContent(
@@ -1062,7 +1062,7 @@ describe("apps/admin", function () {
               "table#created_users_table > tbody > tr",
             );
             twoFactorResetButton = firstRow.querySelector(
-              "ul.row-menu > li > a[data-bind-onclick='userResetTwoFactorKey']",
+              "ul.row-menu > li > button[data-bind-onclick='userResetTwoFactorKey']",
             );
           });
 
@@ -1501,7 +1501,7 @@ describe("apps/admin", function () {
             "table#account_requests_table > tbody > tr",
           );
           const popupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='accountRequestPopup']",
           );
           popupButton.click();
           const popupItems = await awaitQuerySelectorAll(
@@ -1549,7 +1549,7 @@ describe("apps/admin", function () {
             "table#account_requests_table > tbody > tr",
           );
           const popupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='accountRequestPopup']",
           );
           popupButton.click();
           const closeButton = await awaitQuerySelector(
@@ -1582,7 +1582,7 @@ describe("apps/admin", function () {
             "table#account_requests_table > tbody > tr",
           );
           const popupButton = firstRow.querySelector(
-            "ul.row-menu > li > a[data-bind-onclick='accountRequestPopup']",
+            "ul.row-menu > li > button[data-bind-onclick='accountRequestPopup']",
           );
           popupButton.click();
           const errorMessage = await awaitQuerySelectorTextContent(
