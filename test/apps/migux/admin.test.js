@@ -1167,11 +1167,11 @@ describe("apps/admin", function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
-          assertEqual(rows.length, 1);
+          assertEqual(rows.length, 3);
           const fullName = rows[0].querySelector(
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
-          assertEqual(fullName, "Requested Peer User");
+          assertEqual(fullName, "Alice Andersen");
         });
 
         describe("tooltips", () => {
@@ -1518,20 +1518,22 @@ describe("apps/admin", function () {
 
           const expected = {
             "Account request ID": "tmp11111111",
-            "Full name": "Requested Peer User",
-            "E-mail": "requested@example.com",
-            Organization: "Test Org",
-            "Organizational unit": "Test Dep",
+            "Full name": "Alice Andersen",
+            "E-mail": "alice.andersen@example.com",
+            Organization: "University of Copenhagen",
+            "Organizational unit": "Department of Computer Science",
             Country: "DK",
             State: "NA",
             Locality: "",
-            "Peer's full name": "Peer Contact A",
-            "Peer's e-mail": "peercontacta@ku.dk",
+            "Peer's full name": "Carsten Christensen",
+            "Peer's e-mail": "cc@ku.dk",
             "Expires at": "2024/09/27 13:00",
             "Distinguished name":
-              "/C=DK/ST=NA/L=NA/O=Test Org/OU=NA/CN=Test User/emailAddress=requested@example.com",
+              "/C=DK/ST=NA/L=NA/O=University of Copenhagen/OU=Department of Computer Science" +
+              "/CN=Alice Andersen/emailAddress=alice.andersen@example.com",
             "OpenID names": "",
-            Comment: "an account request with the email requested@example.com",
+            Comment:
+              "an account request with the email alice.andersen@example.com",
           };
           assertEqual(popupButton.textContent, "View account request");
           assertEqual(
@@ -1632,7 +1634,7 @@ describe("apps/admin", function () {
           const fullName = rows[0].querySelector(
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
-          assertEqual(fullName, "Pending Peer");
+          assertEqual(fullName, "Robert Rasmussen");
         });
 
         it("has visible reject button", async () => {
@@ -1753,11 +1755,11 @@ describe("apps/admin", function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
-          assertEqual(rows.length, 1);
+          assertEqual(rows.length, 3);
           const fullName = rows[0].querySelector(
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
-          assertEqual(fullName, "Accepted Peer");
+          assertEqual(fullName, "Emily Evans");
         });
 
         it("has visible reject button", async () => {
@@ -1980,7 +1982,7 @@ describe("apps/admin", function () {
           const fullName = rows[0].querySelector(
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
-          assertEqual(fullName, "Invalid Peer Contact Peer");
+          assertEqual(fullName, "Michael Mitchell");
         });
 
         it("has visible reject button", async () => {
