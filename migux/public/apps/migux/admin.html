@@ -71,9 +71,11 @@
             <form name="created_users" class="TabsPanel" data-bind-form="DEFINED"
               data-bind-css="{ TabsPanel--active: $() === 0 }" data-bind-css-watch="selected_tab_index">
               <h5>
-                Created user accounts (<span data-bind-observe="interval_start"></span> to
-                <span data-bind-observe="interval_end"></span> of
-                <span data-bind-observe="summary_total"></span>)
+                Created user accounts
+                <small>(<span data-bind-observe="interval_start"></span> to
+                  <span data-bind-observe="interval_end"></span> of
+                  <span data-bind-observe="summary_total"></span>)
+                </small>
                 <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
                   tabindex="0">
                   <i>&quest;</i>
@@ -141,14 +143,17 @@
             <form name="account_requests" class="TabsPanel" data-bind-form="DEFINED"
               data-bind-css="{ TabsPanel--active: 1 <= $() && $() <= 4 }" data-bind-css-watch="selected_tab_index">
               <h5>
-                <span data-bind-observe="account_request_tab_label"></span> account requests (<span
-                  data-bind-observe="count"></span> of <span data-bind-show="account_request_tab_selected_requested"
-                  data-bind-observe="summary_requested"></span><span
-                  data-bind-show="account_request_tab_selected_pending" data-bind-observe="summary_pending"></span><span
-                  data-bind-show="account_request_tab_selected_accepted"
-                  data-bind-observe="summary_accepted"></span><span
-                  data-bind-show="account_request_tab_selected_invalid_peer_contact"
-                  data-bind-observe="summary_invalid_peer_contact"></span>)
+                <span data-bind-observe="account_request_tab_label"></span> account requests
+                <small>(<span data-bind-observe="count"></span> of <span
+                    data-bind-show="account_request_tab_selected_requested"
+                    data-bind-observe="summary_requested"></span><span
+                    data-bind-show="account_request_tab_selected_pending"
+                    data-bind-observe="summary_pending"></span><span
+                    data-bind-show="account_request_tab_selected_accepted"
+                    data-bind-observe="summary_accepted"></span><span
+                    data-bind-show="account_request_tab_selected_invalid_peer_contact"
+                    data-bind-observe="summary_invalid_peer_contact"></span>)
+                </small>
                 <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
                   tabindex="0">
                   <i>&quest;</i>
