@@ -718,7 +718,7 @@ export class AdminApp extends AppBase {
       case 3:
         return "Accepted";
       case 4:
-        return "Invalid Peer Contact";
+        return "Invalid peer contact";
       default:
         return "Unknown";
     }
