@@ -630,6 +630,14 @@ describe("apps/admin", function () {
             JSON.stringify(actual, null, 2),
             JSON.stringify(expected, null, 2),
           );
+          const expectedQueryParams = new URLSearchParams({
+            user_dn:
+              "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders Andersen/emailAddress=aa@au.dk",
+          });
+          assertEqual(fetch.getCall(4).args, [
+            `/admin/users/popup?${expectedQueryParams.toString()}`,
+            { method: "GET" },
+          ]);
         });
 
         it("can close user popup", async () => {
@@ -1079,7 +1087,7 @@ describe("apps/admin", function () {
               {
                 method: "POST",
                 body: JSON.stringify({
-                  distinguished_name:
+                  user_dn:
                     "/C=DK/ST=NA/L=NA/O=Aarhus Universitet/OU=NA/CN=Anders " +
                     "Andersen/emailAddress=aa@au.dk",
                 }),
@@ -1540,6 +1548,13 @@ describe("apps/admin", function () {
             JSON.stringify(actual, null, 2),
             JSON.stringify(expected, null, 2),
           );
+          const expectedQueryParams = new URLSearchParams({
+            accreq_id: "tmp11111111",
+          });
+          assertEqual(fetch.getCall(4).args, [
+            `/admin/accountreqs/popup?${expectedQueryParams.toString()}`,
+            { method: "GET" },
+          ]);
         });
 
         it("can close account request popup", async () => {

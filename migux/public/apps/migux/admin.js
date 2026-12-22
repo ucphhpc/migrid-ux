@@ -104,7 +104,7 @@ export class AdminApp extends AppBase {
 
     let requestOptions = {
       method: "GET",
-      query: { distinguished_name: distinguishedName },
+      query: { user_dn: distinguishedName },
     };
 
     const namespace = this.state.formState("user_popup");
@@ -134,7 +134,7 @@ export class AdminApp extends AppBase {
 
     let requestOptions = {
       method: "POST",
-      data: { distinguished_name: user.dn },
+      data: { user_dn: user.dn },
     };
 
     const csrfToken = this.getCsrfToken("POST", "/admin/users/reset2fakey");
