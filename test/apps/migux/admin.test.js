@@ -1079,11 +1079,11 @@ describe("apps/admin", function () {
 
             twoFactorResetButton.click();
 
-            const reset2FAKeyFetchCall = await awaitResult(
+            const reset_twofactor_keyFetchCall = await awaitResult(
               () => fetch.getCall(4) || null,
             );
-            assertEqual(reset2FAKeyFetchCall.args, [
-              "/admin/users/reset2fakey",
+            assertEqual(reset_twofactor_keyFetchCall.args, [
+              "/admin/users/reset_twofactor_key",
               {
                 method: "POST",
                 body: JSON.stringify({

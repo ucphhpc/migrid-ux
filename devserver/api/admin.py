@@ -149,20 +149,20 @@ def accountreqs_view():
     )
 
 
-@blueprint.post("/users/reset2fakey")
-def users_reset2fakey():
+@blueprint.post("/users/reset_twofactor_key")
+def users_reset_twofactor_key():
     """
-    Request handler: POST /users/reset2fakey
+    Request handler: POST /users/reset_twofactor_key
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/admin/users/reset2fakey")
+    expected_token = make_csrf_token("POST", "/admin/users/reset_twofactor_key")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:
         return create_handler_response(403, error=error)
 
-    distinguished_name = payload.get("distinguished_name", None)
-    if not distinguished_name:
+    user_dn = payload.get("user_dn", None)
+    if not user_dn:
         return create_handler_response(422, error="Invalid distinguished name")
 
     return create_handler_response(200)
@@ -360,11 +360,9 @@ def users_view():
     Request handler: GET /users/popup
     """
     template_route = TEMPLATE_ROUTES["GET /users/popup"]
-    user_dn = request.args.get("distinguished_name")
+    user_dn = request.args.get("user_dn")
     if user_dn is None:
-        return create_handler_response(
-            422, error="No user specified for viewing"
-        )
+        return create_handler_response(422, error="No user specified for popup")
 
     user = next(
         (
