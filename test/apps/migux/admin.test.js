@@ -58,6 +58,10 @@ const FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML = await loadTextualFixture(
   "admin/fragment_users_table_limit_25_offset_0.html",
 );
 
+const FETCH_USERS_TABLE_LIMIT_25_OFFSET_25_HTML = await loadTextualFixture(
+  "admin/fragment_users_table_limit_25_offset_25.html",
+);
+
 const FETCH_USER_POPUP_HTML = await loadTextualFixture(
   "admin/fragment_user_popup.html",
 );
@@ -950,7 +954,7 @@ describe("apps/admin", function () {
           });
 
           describe("when changing users per page", () => {
-            async function changePage(
+            async function changePagesLimit(
               limit = 25,
               html = FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML,
               callIdx = 4,
@@ -970,7 +974,7 @@ describe("apps/admin", function () {
             }
 
             it("performs expected request", async () => {
-              await changePage();
+              await changePagesLimit();
 
               const args = fetch.getCall(4).args;
 
@@ -981,7 +985,7 @@ describe("apps/admin", function () {
             });
 
             it("displays updated tab heading interval", async () => {
-              await changePage();
+              await changePagesLimit();
 
               const headingEl = document.querySelector(
                 "form[name='created_users'] > h5",
@@ -1000,8 +1004,43 @@ describe("apps/admin", function () {
               assertEqual(actual, expected);
             });
 
+            it("displays tab heading interval capped at total", async () => {
+              await changePagesLimit();
+              fetch
+                .onCall(5)
+                .returns(
+                  resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_25_OFFSET_25_HTML)),
+                );
+              const nextPageLi = paginationNav.querySelector(
+                "li.page-item.page-next",
+              );
+              const nextPageButton = nextPageLi.querySelector("button");
+              nextPageButton.click();
+              // await expected row being visible
+              await awaitQuerySelectorTextContent(
+                "table#created_users_table > tbody > tr > td",
+                "Zacharias Ziegler",
+              );
+
+              const headingEl = document.querySelector(
+                "form[name='created_users'] > h5",
+              );
+              // normalize whitespace caused by nested elements
+              const headingText = headingEl.textContent
+                .split(" ")
+                .map((s) => s.trim())
+                .filter((s) => s)
+                .join(" ");
+
+              const expected = "Created user accounts (26 to 30 of 30)";
+              // we don't want to assert the tooltip, so we slice to the
+              // expected prefix
+              const actual = headingText.slice(0, expected.length);
+              assertEqual(actual, expected);
+            });
+
             it("contains expected page items", async () => {
-              await changePage();
+              await changePagesLimit();
 
               const pageLinks = paginationNav.querySelectorAll(
                 "li.page-item > button.page-link",
@@ -1019,7 +1058,7 @@ describe("apps/admin", function () {
             });
 
             it("sets expected active page", async () => {
-              await changePage();
+              await changePagesLimit();
 
               const pageLinksActive = Array.from(
                 paginationNav.querySelectorAll(
@@ -1052,7 +1091,11 @@ describe("apps/admin", function () {
                 "Kevin King",
               );
 
-              await changePage(25, FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML, 5);
+              await changePagesLimit(
+                25,
+                FETCH_USERS_TABLE_LIMIT_25_OFFSET_0_HTML,
+                5,
+              );
 
               assertEqual(fetch.getCall(5).args, [
                 "/admin/users/table?offset=0&limit=25",

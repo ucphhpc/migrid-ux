@@ -172,7 +172,7 @@ export class AdminApp extends AppBase {
     const limit = namespace.limit();
     const offset = namespace.offset();
     namespace.interval_start(offset + 1);
-    namespace.interval_end(offset + limit);
+    namespace.interval_end(Math.min(offset + limit, total));
     const curPage = Math.floor(offset / limit);
     const totalPages = Math.ceil(total / limit);
 
