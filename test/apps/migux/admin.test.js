@@ -273,7 +273,7 @@ function awaitQuerySelectorAll(selectors, timeout = 1000) {
 }
 
 describe("apps/admin", function () {
-  before(async () => {
+  before(async function () {
     // Disable the refreshCsrfTokens that is for instance used during initialization
     // We are not testing the csrf token functionality here.
     sinon.stub(AdminApp.prototype, "refreshCsrfTokens");
@@ -288,7 +288,7 @@ describe("apps/admin", function () {
   });
 
   describe("when issuing a search request", () => {
-    it("should issue a request for an empty search term", async () => {
+    it("should issue a request for an empty search term", async function () {
       const { instance, fetch } = arrangeAppInstance();
 
       await instance.accountRequestsRequest();
@@ -299,7 +299,7 @@ describe("apps/admin", function () {
     });
 
     describe("and requested tab is selected", () => {
-      it("should issue a request with requested state", async () => {
+      it("should issue a request with requested state", async function () {
         const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(1);
@@ -313,7 +313,7 @@ describe("apps/admin", function () {
     });
 
     describe("and pending tab is selected", () => {
-      it("should issue a request with pending state", async () => {
+      it("should issue a request with pending state", async function () {
         const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(2);
@@ -327,7 +327,7 @@ describe("apps/admin", function () {
     });
 
     describe("and accepted tab is selected", () => {
-      it("should issue a request with accepted state", async () => {
+      it("should issue a request with accepted state", async function () {
         const { instance, fetch, appNamespace } = arrangeAppInstance();
 
         appNamespace.selected_tab_index(3);
@@ -383,7 +383,7 @@ describe("apps/admin", function () {
   describe("when bound", function () {
     let appHtml;
 
-    before(async () => {
+    before(async function () {
       const appFileHtml = await loadPublicFile("public/apps/migux/admin.html");
       const dom = await parseHtmlFromString(appFileHtml);
       const scriptEls = dom.querySelectorAll("script");
@@ -439,7 +439,7 @@ describe("apps/admin", function () {
       assertEqual(placeholderEl.style.display, "");
     });
 
-    it("should toggle submitted when searching", async () => {
+    it("should toggle submitted when searching", async function () {
       const app = bootstrap(document);
       app._fetch = makeFakeFetch({ body: FETCH_ACCREQS_REQUESTED_HTML });
       const accountRequestsRequestSpy = sinon.spy(
@@ -481,7 +481,7 @@ describe("apps/admin", function () {
           .returns(resolve(fetchHTML(FETCH_ACCREQS_REQUESTED_HTML)));
       });
 
-      it("fetches account requests summary", async () => {
+      it("fetches account requests summary", async function () {
         bootstrap(document, { _fetch: fetch });
 
         assertEqual(fetch.callCount, 4);
@@ -495,7 +495,7 @@ describe("apps/admin", function () {
         ]);
       });
 
-      it("fetches users summary", async () => {
+      it("fetches users summary", async function () {
         bootstrap(document, { _fetch: fetch });
 
         assertEqual(fetch.callCount, 4);
@@ -509,7 +509,7 @@ describe("apps/admin", function () {
         ]);
       });
 
-      it("fetches users", async () => {
+      it("fetches users", async function () {
         bootstrap(document, { _fetch: fetch });
 
         assertEqual(fetch.callCount, 4);
@@ -519,7 +519,7 @@ describe("apps/admin", function () {
         ]);
       });
 
-      it("fetches requested account requests", async () => {
+      it("fetches requested account requests", async function () {
         bootstrap(document, { _fetch: fetch });
 
         assertEqual(fetch.callCount, 4);
@@ -569,7 +569,7 @@ describe("apps/admin", function () {
           assertTrue(tab.classList.contains("TabsItem--active"));
         });
 
-        it("displays tab heading interval", async () => {
+        it("displays tab heading interval", async function () {
           const headingEl = document.querySelector(
             "form[name='created_users'] > h5",
           );
@@ -587,7 +587,7 @@ describe("apps/admin", function () {
           assertEqual(actual, expected);
         });
 
-        it("can view user popup", async () => {
+        it("can view user popup", async function () {
           fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
@@ -644,7 +644,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("can close user popup", async () => {
+        it("can close user popup", async function () {
           fetch.onCall(4).returns(resolve(fetchHTML(FETCH_USER_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
@@ -672,7 +672,7 @@ describe("apps/admin", function () {
           assertEqual(popupContainer.childElementCount, 0);
         });
 
-        it("displays user popup error", async () => {
+        it("displays user popup error", async function () {
           fetch
             .onCall(4)
             .returns(resolve(fetchError("error fetching user popup")));
@@ -705,7 +705,7 @@ describe("apps/admin", function () {
             );
           });
 
-          it("contains expected page items", async () => {
+          it("contains expected page items", async function () {
             const pageLinks = paginationNav.querySelectorAll(
               "li.page-item > button.page-link",
             );
@@ -725,7 +725,7 @@ describe("apps/admin", function () {
           describe("when navigating to first page", () => {
             // already on first page
 
-            it("disables previous button", async () => {
+            it("disables previous button", async function () {
               const prevBtn = paginationNav.querySelector(
                 "li.page-prev > button",
               );
@@ -734,7 +734,7 @@ describe("apps/admin", function () {
               assertTrue(prevBtn.classList.contains("disabled"));
             });
 
-            it("enables next button", async () => {
+            it("enables next button", async function () {
               const nextBtn = paginationNav.querySelector(
                 "li.page-next > button",
               );
@@ -745,7 +745,7 @@ describe("apps/admin", function () {
           });
 
           describe("when navigating to last page", () => {
-            beforeEach(async () => {
+            beforeEach(async function () {
               fetch
                 .onCall(4)
                 .returns(
@@ -767,14 +767,14 @@ describe("apps/admin", function () {
               );
             });
 
-            it("performs expected request", async () => {
+            it("performs expected request", async function () {
               assertEqual(fetch.getCall(4).args, [
                 "/admin/users/table?offset=20&limit=10",
                 { method: "GET" },
               ]);
             });
 
-            it("enables previous button", async () => {
+            it("enables previous button", async function () {
               const prevBtn = paginationNav.querySelector(
                 "li.page-prev > button",
               );
@@ -783,7 +783,7 @@ describe("apps/admin", function () {
               assertFalse(prevBtn.classList.contains("disabled"));
             });
 
-            it("disables next button", async () => {
+            it("disables next button", async function () {
               const nextBtn = paginationNav.querySelector(
                 "li.page-next > button",
               );
@@ -796,7 +796,7 @@ describe("apps/admin", function () {
           describe("when going to next page", () => {
             let nextPageButton;
 
-            beforeEach(async () => {
+            beforeEach(async function () {
               fetch
                 .onCall(4)
                 .returns(
@@ -823,14 +823,14 @@ describe("apps/admin", function () {
               );
             });
 
-            it("performs expected request", async () => {
+            it("performs expected request", async function () {
               assertEqual(fetch.getCall(4).args, [
                 "/admin/users/table?offset=10&limit=10",
                 { method: "GET" },
               ]);
             });
 
-            it("performs expected second request", async () => {
+            it("performs expected second request", async function () {
               assertEqual(fetch.getCall(4).args, [
                 "/admin/users/table?offset=10&limit=10",
                 { method: "GET" },
@@ -848,7 +848,7 @@ describe("apps/admin", function () {
               ]);
             });
 
-            it("displays updated tab heading interval", async () => {
+            it("displays updated tab heading interval", async function () {
               const headingEl = document.querySelector(
                 "form[name='created_users'] > h5",
               );
@@ -870,7 +870,7 @@ describe("apps/admin", function () {
           describe("when going to previous page", () => {
             let prevPageButton;
 
-            beforeEach(async () => {
+            beforeEach(async function () {
               fetch
                 .onCall(4)
                 .returns(
@@ -911,14 +911,14 @@ describe("apps/admin", function () {
               );
             });
 
-            it("performs expected request", async () => {
+            it("performs expected request", async function () {
               assertEqual(fetch.getCall(5).args, [
                 "/admin/users/table?offset=10&limit=10",
                 { method: "GET" },
               ]);
             });
 
-            it("performs expected second request", async () => {
+            it("performs expected second request", async function () {
               fetch
                 .onCall(6)
                 .returns(
@@ -942,7 +942,7 @@ describe("apps/admin", function () {
               ]);
             });
 
-            it("sets expected active page", async () => {
+            it("sets expected active page", async function () {
               const pageLinksActive = Array.from(
                 paginationNav.querySelectorAll(
                   "li.page-item > button.page-link",
@@ -973,7 +973,7 @@ describe("apps/admin", function () {
               });
             }
 
-            it("performs expected request", async () => {
+            it("performs expected request", async function () {
               await changePagesLimit();
 
               const args = fetch.getCall(4).args;
@@ -984,7 +984,7 @@ describe("apps/admin", function () {
               ]);
             });
 
-            it("displays updated tab heading interval", async () => {
+            it("displays updated tab heading interval", async function () {
               await changePagesLimit();
 
               const headingEl = document.querySelector(
@@ -1004,7 +1004,7 @@ describe("apps/admin", function () {
               assertEqual(actual, expected);
             });
 
-            it("displays tab heading interval capped at total", async () => {
+            it("displays tab heading interval capped at total", async function () {
               await changePagesLimit();
               fetch
                 .onCall(5)
@@ -1039,7 +1039,7 @@ describe("apps/admin", function () {
               assertEqual(actual, expected);
             });
 
-            it("contains expected page items", async () => {
+            it("contains expected page items", async function () {
               await changePagesLimit();
 
               const pageLinks = paginationNav.querySelectorAll(
@@ -1057,7 +1057,7 @@ describe("apps/admin", function () {
               }
             });
 
-            it("sets expected active page", async () => {
+            it("sets expected active page", async function () {
               await changePagesLimit();
 
               const pageLinksActive = Array.from(
@@ -1069,7 +1069,7 @@ describe("apps/admin", function () {
               assertEqual(pageLinksActive, [false, true, false, false]);
             });
 
-            it("resets offset to proper increment", async () => {
+            it("resets offset to proper increment", async function () {
               // first go to next page, to get an offset that is not in
               // alignment, with the later selected limit
               fetch
@@ -1108,7 +1108,7 @@ describe("apps/admin", function () {
         describe("when resetting two-factor key", () => {
           let twoFactorResetButton;
 
-          beforeEach(async () => {
+          beforeEach(async function () {
             const firstRow = await awaitQuerySelector(
               "table#created_users_table > tbody > tr",
             );
@@ -1117,7 +1117,7 @@ describe("apps/admin", function () {
             );
           });
 
-          it("sends request", async () => {
+          it("sends request", async function () {
             fetch.onCall(4).returns(resolve(fetchJSON({})));
 
             twoFactorResetButton.click();
@@ -1139,7 +1139,7 @@ describe("apps/admin", function () {
             ]);
           });
 
-          it("displays popup with result", async () => {
+          it("displays popup with result", async function () {
             fetch.onCall(4).returns(resolve(fetchJSON({})));
 
             twoFactorResetButton.click();
@@ -1161,7 +1161,7 @@ describe("apps/admin", function () {
             );
           });
 
-          it("can close result popup", async () => {
+          it("can close result popup", async function () {
             fetch.onCall(4).returns(resolve(fetchJSON({})));
 
             twoFactorResetButton.click();
@@ -1183,7 +1183,7 @@ describe("apps/admin", function () {
             });
           });
 
-          it("displays errors", async () => {
+          it("displays errors", async function () {
             fetch
               .onCall(4)
               .returns(resolve(fetchError("error fetching user popup")));
@@ -1214,7 +1214,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("loads the rows", async () => {
+        it("loads the rows", async function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
@@ -1249,28 +1249,28 @@ describe("apps/admin", function () {
           });
         });
 
-        it("has visible reject button", async () => {
+        it("has visible reject button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='rejectRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("has invisible create user button", async () => {
+        it("has invisible create user button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='createUserRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("has visible forward button", async () => {
+        it("has visible forward button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='forwardRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("displays placeholder if no results are found", async () => {
+        it("displays placeholder if no results are found", async function () {
           // due to the test setup the easiest way to test this is to re-trigger
           // the tab reload, by changing to the pending tab and then back
           fetch
@@ -1297,7 +1297,7 @@ describe("apps/admin", function () {
           assertEqual(placeholder, "Found no account requests.");
         });
 
-        it("can forward selected account request", async () => {
+        it("can forward selected account request", async function () {
           fetch.onCall(4).returns(
             resolve({
               ok: true,
@@ -1343,7 +1343,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("displays error if forwarding without selecting", async () => {
+        it("displays error if forwarding without selecting", async function () {
           // find and click forward button
           const forwardEl = document.querySelector(
             "button[data-bind-onclick='forwardRequest']",
@@ -1362,7 +1362,7 @@ describe("apps/admin", function () {
           assertEqual(fetch.callCount, 4);
         });
 
-        it("displays forward fetch error", async () => {
+        it("displays forward fetch error", async function () {
           fetch
             .onCall(4)
             .returns(
@@ -1394,7 +1394,7 @@ describe("apps/admin", function () {
           );
         });
 
-        it("can reject selected account request", async () => {
+        it("can reject selected account request", async function () {
           fetch.onCall(4).returns(
             resolve({
               ok: true,
@@ -1459,7 +1459,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("can cancel rejecting selected account request", async () => {
+        it("can cancel rejecting selected account request", async function () {
           // find select checkbox element
           const idSelEl = await awaitQuerySelector(
             "[name='accreq_id'][value='tmp11111111']",
@@ -1491,7 +1491,7 @@ describe("apps/admin", function () {
           assertEqual(fetch.callCount, 4);
         });
 
-        it("displays error if rejecting without selecting", async () => {
+        it("displays error if rejecting without selecting", async function () {
           // find and click reject button
           const rejectEl = document.querySelector(
             "button[data-bind-onclick='rejectRequest']",
@@ -1510,7 +1510,7 @@ describe("apps/admin", function () {
           assertEqual(fetch.callCount, 4);
         });
 
-        it("displays reject fetch error", async () => {
+        it("displays reject fetch error", async function () {
           fetch
             .onCall(4)
             .returns(
@@ -1545,7 +1545,7 @@ describe("apps/admin", function () {
           assertEqual(errorMessage, "error occurred rejecting account request");
         });
 
-        it("can view account request popup", async () => {
+        it("can view account request popup", async function () {
           fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
@@ -1600,7 +1600,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("can close account request popup", async () => {
+        it("can close account request popup", async function () {
           fetch.onCall(4).returns(resolve(fetchHTML(FETCH_ACCREQ_POPUP_HTML)));
 
           const firstRow = await awaitQuerySelector(
@@ -1629,7 +1629,7 @@ describe("apps/admin", function () {
           assertEqual(popupContainer.parentElement.style.display, "none");
         });
 
-        it("displays account request popup error", async () => {
+        it("displays account request popup error", async function () {
           fetch
             .onCall(4)
             .returns(
@@ -1658,7 +1658,7 @@ describe("apps/admin", function () {
           let selectAllCheckbox;
           let checkboxes = [];
 
-          beforeEach(async () => {
+          beforeEach(async function () {
             selectAllCheckbox = await awaitQuerySelector(
               "#account_requests_table th > input[type='checkbox']",
             );
@@ -1669,7 +1669,7 @@ describe("apps/admin", function () {
             );
           });
 
-          it("checks all account request rows when checked", async () => {
+          it("checks all account request rows when checked", async function () {
             selectAllCheckbox.click();
 
             const actual = checkboxes.map((checkbox) => checkbox.checked);
@@ -1679,7 +1679,7 @@ describe("apps/admin", function () {
             assertTrue(selectAllCheckbox.checked);
           });
 
-          it("unchecks all account requests when unchecked", async () => {
+          it("unchecks all account requests when unchecked", async function () {
             selectAllCheckbox.click();
             assertTrue(selectAllCheckbox.checked);
             // uncheck
@@ -1691,7 +1691,7 @@ describe("apps/admin", function () {
             assertFalse(selectAllCheckbox.checked);
           });
 
-          it("select all is unchecked when an account request row is unchecked", async () => {
+          it("select all is unchecked when an account request row is unchecked", async function () {
             // check all
             selectAllCheckbox.click();
             assertEqual(
@@ -1708,7 +1708,7 @@ describe("apps/admin", function () {
             assertFalse(selectAllCheckbox.checked);
           });
 
-          it("is checked when all account requests are checked", async () => {
+          it("is checked when all account requests are checked", async function () {
             // is unchecked
             assertEqual(
               checkboxes.map((checkbox) => checkbox.checked),
@@ -1721,7 +1721,7 @@ describe("apps/admin", function () {
             assertTrue(selectAllCheckbox.checked);
           });
 
-          it("can select all after select all has been unchecked indirectly", async () => {
+          it("can select all after select all has been unchecked indirectly", async function () {
             // check all
             selectAllCheckbox.click();
             assertEqual(
@@ -1776,7 +1776,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("loads the rows", async () => {
+        it("loads the rows", async function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
@@ -1787,28 +1787,28 @@ describe("apps/admin", function () {
           assertEqual(fullName, "Robert Rasmussen");
         });
 
-        it("has visible reject button", async () => {
+        it("has visible reject button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='rejectRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("has invisible create user button", async () => {
+        it("has invisible create user button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='createUserRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("has invisible forward button", async () => {
+        it("has invisible forward button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='forwardRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("can reject selected account request", async () => {
+        it("can reject selected account request", async function () {
           fetch.onCall(5).returns(
             resolve({
               ok: true,
@@ -1901,7 +1901,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("loads the rows", async () => {
+        it("loads the rows", async function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
@@ -1912,28 +1912,28 @@ describe("apps/admin", function () {
           assertEqual(fullName, "Emily Evans");
         });
 
-        it("has visible reject button", async () => {
+        it("has visible reject button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='rejectRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("has visible create user button", async () => {
+        it("has visible create user button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='createUserRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("has invisible forward button", async () => {
+        it("has invisible forward button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='forwardRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("can reject selected account request", async () => {
+        it("can reject selected account request", async function () {
           fetch.onCall(5).returns(
             resolve({
               ok: true,
@@ -1997,7 +1997,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("can create user for selected account request", async () => {
+        it("can create user for selected account request", async function () {
           fetch.onCall(5).returns(
             resolve({
               ok: true,
@@ -2046,7 +2046,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("displays error if create user fetch errors", async () => {
+        it("displays error if create user fetch errors", async function () {
           fetch
             .onCall(5)
             .returns(resolve(fetchError("error occurred creating user")));
@@ -2073,7 +2073,7 @@ describe("apps/admin", function () {
           assertEqual(errorMessage, "error occurred creating user");
         });
 
-        it("displays error if creating user without selecting", async () => {
+        it("displays error if creating user without selecting", async function () {
           // find and click create user button
           const createUserEl = document.querySelector(
             "button[data-bind-onclick='createUserRequest']",
@@ -2124,7 +2124,7 @@ describe("apps/admin", function () {
           ]);
         });
 
-        it("loads the rows", async () => {
+        it("loads the rows", async function () {
           const rows = await awaitQuerySelectorAll(
             "table#account_requests_table > tbody > tr",
           );
@@ -2135,28 +2135,28 @@ describe("apps/admin", function () {
           assertEqual(fullName, "Michael Mitchell");
         });
 
-        it("has visible reject button", async () => {
+        it("has visible reject button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='rejectRequest']",
           );
           assertEqual(rejectButton.style.display, "");
         });
 
-        it("has invisible create user button", async () => {
+        it("has invisible create user button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='createUserRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("has invisible forward button", async () => {
+        it("has invisible forward button", async function () {
           const rejectButton = await awaitQuerySelector(
             ".tab-actions button[data-bind-onclick='forwardRequest']",
           );
           assertEqual(rejectButton.style.display, "none");
         });
 
-        it("can reject selected account request", async () => {
+        it("can reject selected account request", async function () {
           fetch.onCall(5).returns(
             resolve({
               ok: true,
