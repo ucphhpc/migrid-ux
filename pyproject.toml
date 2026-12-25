@@ -23,7 +23,7 @@ build-backend = "setuptools.build_meta"
 # build tools
 
 [tool.setuptools]
-packages = ["migux", "migux.apps", "migux.apps.peers"]
+packages = ["migux", "migux.apps", "migux.apps.peers", "migux.apps.admin"]
 
 [tool.setuptools.package-dir]
 myproj = "migux"
