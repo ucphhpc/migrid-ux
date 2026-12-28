@@ -2624,6 +2624,14 @@
   padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
 }
 [data-migrole=app] {
+  /* undo pagination page-link style shadowing */
+}
+[data-migrole=app] .page-link {
+  border-radius: unset;
+  border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+  padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
+}
+[data-migrole=app] {
   /* restore font sizing to semantic header elements */
 }
 [data-migrole=app] h1 {
