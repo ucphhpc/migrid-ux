@@ -77,8 +77,8 @@ def accountreqs_summary():
                 _accountreqs_of_state("invalid_peer_contact")
             ),
             "requested": len(_accountreqs_of_state("requested")),
-            "pending": len(_accountreqs_of_state("pending")),
-            "accepted": len(_accountreqs_of_state("accepted")),
+            "peer_pending": len(_accountreqs_of_state("pending")),
+            "peer_accepted": len(_accountreqs_of_state("accepted")),
         },
     }
 

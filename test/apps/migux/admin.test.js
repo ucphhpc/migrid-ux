@@ -35,8 +35,8 @@ const FETCH_ACCREQ_SUMMARY_RESULT = {
     total: 10,
     invalid_peer_contact: 1,
     requested: 3,
-    pending: 3,
-    accepted: 3,
+    peer_pending: 3,
+    peer_accepted: 3,
   },
 };
 

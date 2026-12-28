@@ -64,8 +64,8 @@ export class AdminApp extends AppBase {
         const summary = result.data.summary;
         namespace.summary_total(summary.total);
         namespace.summary_requested(summary.requested);
-        namespace.summary_pending(summary.pending);
-        namespace.summary_accepted(summary.accepted);
+        namespace.summary_pending(summary.peer_pending);
+        namespace.summary_accepted(summary.peer_accepted);
         namespace.summary_invalid_peer_contact(summary.invalid_peer_contact);
       })
       .catch((error) => {
