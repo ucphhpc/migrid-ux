@@ -93,4 +93,9 @@
       }
     }
   }
+
+  .dropdown-item {
+    --bs-dropdown-padding-x: 1rem;
+    --bs-dropdown-padding-y: 0.25rem;
+  }
 }

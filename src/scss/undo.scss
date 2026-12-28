@@ -15,14 +15,14 @@
   }
 
   /* undo unilaterally added input padding on hover */
-  [type="button"]:not(:disabled, .page-link):hover,
+  [type="button"]:not(:disabled, .page-link, .dropdown-item):hover,
   [type="reset"]:not(:disabled):hover,
   [type="submit"]:not(:disabled):hover,
-  button:not(:disabled, .page-link):hover {
+  button:not(:disabled, .page-link, .dropdown-item):hover {
     padding: var(--bs-btn-padding-y) var(--bs-btn-padding-x);
   }
 
-  /* undo pagination page-link style shadowing */
+  /* undo bootstrap pagination page-link style shadowing */
   .page-link {
     border-radius: unset;
     border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
@@ -31,6 +31,17 @@
 
   .page-link:not(:disabled):hover {
     padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
+  }
+
+  /* undo bootstrap dropdown menu dropdown-item style shadowing */
+  .dropdown-item,
+  .dropdown-item:hover {
+    padding: var(--bs-dropdown-padding-y) var(--bs-dropdown-padding-x);
+  }
+
+  [type="button"].dropdown-item:hover,
+  button.dropdown-item:hover {
+    border: none;
   }
 
   /* restore font sizing to semantic header elements */
