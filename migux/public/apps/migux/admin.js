@@ -227,11 +227,23 @@ export class AdminApp extends AppBase {
     }
   }
 
+  resultPlaceholderSpinner(namespace, message) {
+    namespace.results_placeholder(`
+      <span class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </span>
+      <span style="vertical-align: center">${message}</span>
+    `);
+  }
+
   createdUsersRequest() {
     const namespace = this.state.formState("created_users");
 
     namespace.results("");
-    namespace.results_placeholder("Fetching created user accounts...");
+    this.resultPlaceholderSpinner(
+      namespace,
+      "Fetching created user accounts...",
+    );
     namespace.error_message("");
 
     const requestOptions = {
@@ -300,7 +312,7 @@ export class AdminApp extends AppBase {
     };
 
     namespace.results("");
-    namespace.results_placeholder("Fetching account requests...");
+    this.resultPlaceholderSpinner(namespace, "Fetching account requests...");
     namespace.error_message("");
 
     this.request("/admin/accountreqs/table", requestOptions, namespace)

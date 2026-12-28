@@ -122,6 +122,8 @@
                 </tbody>
               </table>
 
+              <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
+
               <nav id="created_users_table_pagination" aria-label="Navigate pages of users">
                 <ul class="pagination">
                   <li class="page-item page-prev"><button class="page-link" data-bind-onclick="usersTablePrevious"
@@ -131,8 +133,6 @@
                 </ul>
               </nav>
 
-
-              <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
               <div class="tab-actions">
                 <span class="tab-actions__grabheight"></span>
                 <span class="tab-actions__error" data-bind-observe="error_message">
@@ -153,7 +153,7 @@
                     data-bind-observe="summary_accepted"></span><span
                     data-bind-show="account_request_tab_selected_invalid_peer_contact"
                     data-bind-observe="summary_invalid_peer_contact"></span>, of
-                    <span data-bind-observe="summary_total"></span> total)
+                  <span data-bind-observe="summary_total"></span> total)
                 </small>
                 <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
                   tabindex="0">

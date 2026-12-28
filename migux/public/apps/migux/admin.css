@@ -291,6 +291,7 @@
   width: 100%;
   align-content: center;
   text-align: center;
+  padding: 2em;
 }
 .AdminApp form {
   padding-top: 16px;
