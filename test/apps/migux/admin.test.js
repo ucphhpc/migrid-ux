@@ -2081,7 +2081,7 @@ describe("apps/admin", function () {
           // assert that expected create user request was sent
           const createUserFetchCall = fetch.getCall(5);
           assertEqual(createUserFetchCall.args, [
-            "/admin/accountreqs/create_user",
+            "/admin/users/create",
             {
               method: "POST",
               body: JSON.stringify({ accreq_ids: ["tmp33333333"] }),

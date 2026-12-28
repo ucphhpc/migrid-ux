@@ -2641,10 +2641,12 @@
 [data-migrole=app] {
   /* undo bootstrap dropdown menu dropdown-item style shadowing */
 }
-[data-migrole=app] .dropdown-item, [data-migrole=app] .dropdown-item:hover {
+[data-migrole=app] .dropdown-item,
+[data-migrole=app] .dropdown-item:hover {
   padding: var(--bs-dropdown-padding-y) var(--bs-dropdown-padding-x);
 }
-[data-migrole=app] [type=button].dropdown-item:hover, [data-migrole=app] button.dropdown-item:hover {
+[data-migrole=app] [type=button].dropdown-item:hover,
+[data-migrole=app] button.dropdown-item:hover {
   border: none;
 }
 [data-migrole=app] {

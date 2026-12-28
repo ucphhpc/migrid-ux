@@ -255,13 +255,13 @@ def accountreqs_forward():
     )
 
 
-@blueprint.post("/accountreqs/create_user")
-def accountreqs_create_user():
+@blueprint.post("/users/create")
+def users_create():
     """
-    Request handler: POST /accountreqs/create_user
+    Request handler: POST /users/create
     """
     payload = request.json
-    expected_token = make_csrf_token("POST", "/admin/accountreqs/create_user")
+    expected_token = make_csrf_token("POST", "/admin/users/create")
 
     is_valid, error = validate_csrf_token(payload, expected_token)
     if not is_valid:

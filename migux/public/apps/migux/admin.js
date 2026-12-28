@@ -485,16 +485,13 @@ export class AdminApp extends AppBase {
       data: { accreq_ids: accreq_ids },
     };
 
-    const csrfToken = this.getCsrfToken(
-      "POST",
-      "/admin/accountreqs/create_user",
-    );
+    const csrfToken = this.getCsrfToken("POST", "/admin/users/create");
 
     if (csrfToken) {
       requestOptions.data.csrf_token = csrfToken.csrf_token();
     }
 
-    return this.request("/admin/accountreqs/create_user", requestOptions)
+    return this.request("/admin/users/create", requestOptions)
       .then(async (res) => {
         const result = await res.json();
         if (typeof result.error === "string" && result.error) {
@@ -805,11 +802,11 @@ AdminApp.CONST_ACCOUNT_REQUESTS_LISTING_COLNAMES = [
 ];
 
 AdminApp.CONST_STATE_CHANGE_REQUESTS = [
-  "method=POST&operation=/admin/accountreqs/create_user",
   "method=POST&operation=/admin/accountreqs/fetch",
   "method=POST&operation=/admin/accountreqs/forward",
   "method=POST&operation=/admin/accountreqs/reject",
   "method=POST&operation=/admin/accountreqs/save",
+  "method=POST&operation=/admin/users/create",
   "method=POST&operation=/admin/users/reset_twofactor_key",
 ];
 
