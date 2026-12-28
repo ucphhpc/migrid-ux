@@ -311,6 +311,7 @@ export class AdminApp extends AppBase {
       },
     };
 
+    namespace.count(0);
     namespace.results("");
     this.resultPlaceholderSpinner(namespace, "Fetching account requests...");
     namespace.error_message("");
