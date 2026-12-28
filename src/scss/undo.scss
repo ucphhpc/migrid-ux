@@ -29,6 +29,10 @@
     padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
   }
 
+  .page-link:not(:disabled):hover {
+    padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
+  }
+
   /* restore font sizing to semantic header elements */
   h1 {
     font-size: calc(1.375rem + 1.5vw);
