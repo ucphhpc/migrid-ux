@@ -2631,6 +2631,9 @@
   border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
   padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
 }
+[data-migrole=app] .page-link:not(:disabled):hover {
+  padding: var(--bs-pagination-padding-y) var(--bs-pagination-padding-x);
+}
 [data-migrole=app] {
   /* restore font sizing to semantic header elements */
 }
