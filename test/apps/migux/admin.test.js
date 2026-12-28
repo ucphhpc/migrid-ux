@@ -31,15 +31,19 @@ import { bootstrap, AdminApp } from "../../../public/apps/migux/admin.js";
 import { makeFakeFetch } from "./fakefetch.js";
 
 const FETCH_ACCREQ_SUMMARY_RESULT = {
-  total: 4,
-  invalid_peer_contact: 1,
-  requested: 1,
-  pending: 1,
-  accepted: 1,
+  summary: {
+    total: 10,
+    invalid_peer_contact: 1,
+    requested: 3,
+    pending: 3,
+    accepted: 3,
+  },
 };
 
 const FETCH_USER_SUMMARY_RESULT = {
-  total: 30,
+  summary: {
+    total: 30,
+  },
 };
 
 const FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML = await loadTextualFixture(
@@ -89,6 +93,28 @@ const FETCH_ACCREQS_INVALID_PEER_CONTACT_HTML = await loadTextualFixture(
 const FETCH_ACCREQ_POPUP_HTML = await loadTextualFixture(
   "admin/fragment_accreq_popup.html",
 );
+
+/**
+ * Fetches text content of a tree of nodes, skipping hidden nodes.
+ * @param {Node} elem
+ */
+function visibleTextContent(elem) {
+  if (elem.nodeType == 3) {
+    // 3 == Node.TEXT_NODE
+    return elem.textContent;
+  }
+
+  if (window.getComputedStyle(elem)?.display == "none") {
+    return "";
+  }
+
+  let childText = "";
+  for (let child of elem.childNodes) {
+    childText += visibleTextContent(child);
+  }
+
+  return childText;
+}
 
 function fetchJSON(json) {
   return {
@@ -1223,6 +1249,24 @@ describe("apps/admin", function () {
             "td:nth-child(2) > div:nth-child(1)",
           ).textContent;
           assertEqual(fullName, "Alice Andersen");
+        });
+
+        it("displays tab heading interval", async function () {
+          const headingEl = document.querySelector(
+            "form[name='account_requests'] > h5",
+          );
+          // normalize whitespace caused by nested elements
+          const headingText = visibleTextContent(headingEl)
+            .split(" ")
+            .map((s) => s.trim())
+            .filter((s) => s)
+            .join(" ");
+
+          const expected = "Requested account requests (3 of 3, of 10 total)";
+          // we don't want to assert the tooltip, so we slice to the
+          // expected prefix
+          const actual = headingText.slice(0, expected.length);
+          assertEqual(actual, expected);
         });
 
         describe("tooltips", () => {

@@ -71,13 +71,15 @@ def accountreqs_summary():
     """
 
     return {
-        "total": len(EXAMPLE_DATA["GET /accountreqs/table"]),
-        "invalid_peer_contact": len(
-            _accountreqs_of_state("invalid_peer_contact")
-        ),
-        "requested": len(_accountreqs_of_state("requested")),
-        "pending": len(_accountreqs_of_state("pending")),
-        "accepted": len(_accountreqs_of_state("accepted")),
+        "summary": {
+            "total": len(EXAMPLE_DATA["GET /accountreqs/table"]),
+            "invalid_peer_contact": len(
+                _accountreqs_of_state("invalid_peer_contact")
+            ),
+            "requested": len(_accountreqs_of_state("requested")),
+            "pending": len(_accountreqs_of_state("pending")),
+            "accepted": len(_accountreqs_of_state("accepted")),
+        },
     }
 
 
@@ -386,4 +388,4 @@ def users_summary():
     Request handler: GET /users/summary
     """
 
-    return {"total": len(EXAMPLE_DATA["GET /users/table"])}
+    return {"summary": {"total": len(EXAMPLE_DATA["GET /users/table"])}}

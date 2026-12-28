@@ -61,13 +61,12 @@ export class AdminApp extends AppBase {
           throw new Error(result.error);
         }
 
-        namespace.summary_total(result.data.total);
-        namespace.summary_requested(result.data.requested);
-        namespace.summary_pending(result.data.pending);
-        namespace.summary_accepted(result.data.accepted);
-        namespace.summary_invalid_peer_contact(
-          result.data.invalid_peer_contact,
-        );
+        const summary = result.data.summary;
+        namespace.summary_total(summary.total);
+        namespace.summary_requested(summary.requested);
+        namespace.summary_pending(summary.pending);
+        namespace.summary_accepted(summary.accepted);
+        namespace.summary_invalid_peer_contact(summary.invalid_peer_contact);
       })
       .catch((error) => {
         namespace.error_message(messageFromError(error));
@@ -89,7 +88,7 @@ export class AdminApp extends AppBase {
           throw new Error(result.error);
         }
 
-        namespace.summary_total(result.data.total);
+        namespace.summary_total(result.data.summary.total);
         this.createdUsersPagination();
       })
       .catch((error) => {
