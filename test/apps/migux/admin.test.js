@@ -606,7 +606,8 @@ describe("apps/admin", function () {
             .filter((s) => s)
             .join(" ");
 
-          const expected = "Created user accounts (1 to 10 of 30 found, and 30 total)";
+          const expected =
+            "Created user accounts (1 to 10 of 30 found, and 30 total)";
           // we don't want to assert the tooltip, so we slice to the
           // expected prefix
           const actual = headingText.slice(0, expected.length);
@@ -719,6 +720,153 @@ describe("apps/admin", function () {
 
           assertEqual(errorMessage, "error fetching user popup");
           assertEqual(popupContainer.childElementCount, 0);
+        });
+
+        describe("when searching", () => {
+          /**
+           * @type HTMLElement
+           */
+          let createdUsersForm, createdUsersRefresh;
+
+          beforeEach(async () => {
+            fetch
+              .onCall(4)
+              .returns(
+                resolve(fetchHTML(FETCH_USERS_TABLE_LIMIT_10_OFFSET_0_HTML)),
+              );
+            createdUsersForm = document.querySelector(
+              "form[name='created_users']",
+            );
+            createdUsersRefresh = createdUsersForm.querySelector(
+              "button[data-bind-onclick='createdUsersRequest']",
+            );
+          });
+
+          it("adds full_name to query", async () => {
+            const fullNameInput = createdUsersForm.querySelector(
+              "input[name='full_name']",
+            );
+            fullNameInput.value = "full name query";
+            fullNameInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&full_name=full+name+query",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds email to query", async () => {
+            const emailInput = createdUsersForm.querySelector(
+              "input[name='email']",
+            );
+            emailInput.value = "email query";
+            emailInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&email=email+query",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds organization to query", async () => {
+            const organizationInput = createdUsersForm.querySelector(
+              "input[name='organization']",
+            );
+            organizationInput.value = "organization query";
+            organizationInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&organization=organization+query",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds country to query", async () => {
+            const countryInput = createdUsersForm.querySelector(
+              "input[name='country']",
+            );
+            countryInput.value = "country query";
+            countryInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&country=country+query",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds created to query", async () => {
+            const createdInput = createdUsersForm.querySelector(
+              "input[name='created']",
+            );
+            createdInput.value = "2026-01-01";
+            createdInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&created=2026-01-01",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds expire to query", async () => {
+            const expireInput = createdUsersForm.querySelector(
+              "input[name='expire']",
+            );
+            expireInput.value = "2026-01-01";
+            expireInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&expire=2026-01-01",
+              { method: "GET" },
+            ]);
+          });
+
+          it("adds comment to query", async () => {
+            const commentInput = createdUsersForm.querySelector(
+              "input[name='comment']",
+            );
+            commentInput.value = "comment query";
+            commentInput.dispatchEvent(new window.InputEvent("input"));
+            createdUsersRefresh.click();
+
+            const fetchArgs = await awaitResult(
+              () => fetch.getCall(4)?.args || null,
+            );
+
+            assertEqual(fetchArgs, [
+              "/admin/users/table?offset=0&limit=10&comment=comment+query",
+              { method: "GET" },
+            ]);
+          });
         });
 
         describe("when paginating", () => {
@@ -885,7 +1033,8 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (11 to 20 of 30 found, and 30 total)";
+              const expected =
+                "Created user accounts (11 to 20 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
@@ -1023,7 +1172,8 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (1 to 25 of 30 found, and 30 total)";
+              const expected =
+                "Created user accounts (1 to 25 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
@@ -1058,7 +1208,8 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (26 to 30 of 30 found, and 30 total)";
+              const expected =
+                "Created user accounts (26 to 30 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
