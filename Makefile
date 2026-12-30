@@ -190,7 +190,7 @@ local: development
 	@echo "the CSS source files for change."
 	@echo
 	@echo "The result will be accessible at http://localhost:8880"
-	@parallel make ::: local-frontend local-backend watch-css
+	@parallel -u make ::: local-frontend local-backend watch-css
 
 .PHONY: local-backend
 local-backend: ./envhelp/local.depends
@@ -206,4 +206,24 @@ watch-css: ./envhelp/local.depends
 		./src/scss/reset.scss:./public/build/reset.css \
 		./src/scss/main.scss:./public/build/main.css \
 		./src/components:./public/components \
-		./src/apps/peers.scss:./migux/public/apps/migux/peers.css
+		./src/apps/peers.scss:./migux/public/apps/migux/peers.css \
+		./src/apps/admin.scss:./migux/public/apps/migux/admin.css
+
+.PHONY: fragments-admin
+fragments-admin:
+	curl 'http://localhost:8881/api/admin/users/table?offset=0&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_0.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=10&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_10.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=20&limit=10' > ./test/fixtures/admin/fragment_users_table_limit_10_offset_20.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=0&limit=25' > ./test/fixtures/admin/fragment_users_table_limit_25_offset_0.html
+	curl 'http://localhost:8881/api/admin/users/table?offset=25&limit=25' > ./test/fixtures/admin/fragment_users_table_limit_25_offset_25.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=requested' > ./test/fixtures/admin/fragment_accreq_table_requested.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=pending' > ./test/fixtures/admin/fragment_accreq_table_pending.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=accepted' > ./test/fixtures/admin/fragment_accreq_table_accepted.html
+	curl 'http://localhost:8881/api/admin/accountreqs/table?state=invalid_peer_contact' > ./test/fixtures/admin/fragment_accreq_table_invalid_peer_contact.html
+	curl 'http://localhost:8881/api/admin/users/popup?user_dn=%2FC%3DDK%2FST%3DNA%2FL%3DNA%2FO%3DAarhus+Universitet%2FOU%3DNA%2FCN%3DAnders+Andersen%2FemailAddress%3Daa%40au.dk' > ./test/fixtures/admin/fragment_user_popup.html
+	curl 'http://localhost:8881/api/admin/accountreqs/popup?accreq_id=tmp11111111' > ./test/fixtures/admin/fragment_accreq_popup.html
+
+
+.PHONY: watch-local
+watch-local:
+	find src migux devserver -regex '.*\.\(py\|js\|html\|json\|scss\|jinja\)$$' | entr -rs 'echo "$$(tput bold)Changed: $$0$$(tput sgr0)"; make local'
