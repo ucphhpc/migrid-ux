@@ -606,7 +606,7 @@ describe("apps/admin", function () {
             .filter((s) => s)
             .join(" ");
 
-          const expected = "Created user accounts (1 to 10 of 30)";
+          const expected = "Created user accounts (1 to 10 of 30 found, and 30 total)";
           // we don't want to assert the tooltip, so we slice to the
           // expected prefix
           const actual = headingText.slice(0, expected.length);
@@ -885,7 +885,7 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (11 to 20 of 30)";
+              const expected = "Created user accounts (11 to 20 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
@@ -1023,7 +1023,7 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (1 to 25 of 30)";
+              const expected = "Created user accounts (1 to 25 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
@@ -1058,7 +1058,7 @@ describe("apps/admin", function () {
                 .filter((s) => s)
                 .join(" ");
 
-              const expected = "Created user accounts (26 to 30 of 30)";
+              const expected = "Created user accounts (26 to 30 of 30 found, and 30 total)";
               // we don't want to assert the tooltip, so we slice to the
               // expected prefix
               const actual = headingText.slice(0, expected.length);
