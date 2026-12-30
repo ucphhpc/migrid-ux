@@ -125,6 +125,10 @@
       align-items: center;
       gap: 3em;
     }
+
+    ul.pagination {
+      margin-bottom: 0;
+    }
   }
 
   .fields-grid {

@@ -379,6 +379,9 @@
   align-items: center;
   gap: 3em;
 }
+.AdminApp .tab-actions__controls ul.pagination {
+  margin-bottom: 0;
+}
 .AdminApp .fields-grid {
   display: grid;
   grid-template-columns: 50% 50%;

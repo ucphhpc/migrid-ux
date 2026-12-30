@@ -37,16 +37,17 @@ def accountreqs_table_generate_args(
     }
 
 
-def users_table_generate_args(
-    _request, data: list[dict[str, Any]] | None = None
-):
+def users_table_generate_args(_request, data: dict[str, Any] | None = None):
     """
     Generate render_info for the listing of created users.
     """
 
+    data = data or {}
+
     return {
         "template_args": {
-            "users": data or [],
+            "users": data.get("users", []),
+            "users_search_total": data.get("users_search_total", 0),
         },
         "template_name": "users_table",
     }

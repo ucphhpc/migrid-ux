@@ -74,7 +74,8 @@
                 Created user accounts
                 <small>(<span data-bind-observe="interval_start"></span> to
                   <span data-bind-observe="interval_end"></span> of
-                  <span data-bind-observe="summary_total"></span>)
+                  <span data-bind-observe="search_total"></span> found, and
+                  <span data-bind-observe="summary_total"></span> total)
                 </small>
                 <span class="tooltip-button" data-bind-onfocus="tooltipShow" data-bind-onfocusout="tooltipHide"
                   tabindex="0">
@@ -108,13 +109,34 @@
               <table class="migux-table migux-table--striped fields-table" id="created_users_table">
                 <thead>
                   <tr>
-                    <th>Full name</th>
-                    <th>Email</th>
-                    <th>Organization</th>
-                    <th>Country</th>
-                    <th>Created at</th>
-                    <th>Expires at</th>
-                    <th>Comment</th>
+                    <th>
+                      Full name
+                      <input class="form-control" type="text" name="full_name" data-bind-observe="full_name" placeholder="Full name" />
+                    </th>
+                    <th>
+                      E-mail
+                      <input class="form-control" type="text" name="email" data-bind-observe="email" placeholder="E-mail" />
+                    </th>
+                    <th>
+                      Organization
+                      <input class="form-control" type="text" name="organization" data-bind-observe="organization" placeholder="Organization" />
+                    </th>
+                    <th>
+                      Country
+                      <input class="form-control" type="text" name="country" data-bind-observe="country" placeholder="Country" />
+                    </th>
+                    <th>
+                      Created at
+                      <input class="form-control" type="date" name="created" data-bind-observe="created" placeholder="Created at" />
+                    </th>
+                    <th>
+                      Expires at
+                      <input class="form-control" type="date" name="expire" data-bind-observe="expire" placeholder="Expires at" />
+                    </th>
+                    <th>
+                      Comment
+                      <input class="form-control" type="text" name="comment" data-bind-observe="comment" placeholder="Comment" />
+                    </th>
                     <th></th>
                   </tr>
                 </thead>
@@ -124,19 +146,22 @@
 
               <div data-bind-observe-html="results_placeholder" data-bind-show="results_placeholder"></div>
 
-              <nav id="created_users_table_pagination" aria-label="Navigate pages of users">
-                <ul class="pagination">
-                  <li class="page-item page-prev"><button class="page-link" data-bind-onclick="usersTablePrevious"
-                      type="button">&laquo;</button></li>
-                  <li class="page-item page-next"><button class="page-link" data-bind-onclick="usersTableNext"
-                      type="button">&raquo;</button></li>
-                </ul>
-              </nav>
 
               <div class="tab-actions">
                 <span class="tab-actions__grabheight"></span>
                 <span class="tab-actions__error" data-bind-observe="error_message">
                 </span>
+              </div>
+              <div class="tab-actions__controls">
+                <nav id="created_users_table_pagination" aria-label="Navigate pages of users">
+                  <ul class="pagination">
+                    <li class="page-item page-prev"><button class="page-link" data-bind-onclick="usersTablePrevious"
+                        type="button">&laquo;</button></li>
+                    <li class="page-item page-next"><button class="page-link" data-bind-onclick="usersTableNext"
+                        type="button">&raquo;</button></li>
+                  </ul>
+                </nav>
+                <button class="btn btn-primary" data-bind-onclick="createdUsersRequest">Search</button>
               </div>
             </form>
 

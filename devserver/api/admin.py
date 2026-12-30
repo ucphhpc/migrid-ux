@@ -19,6 +19,8 @@ Development facing implementation of a admin API.
 
 from __future__ import annotations
 
+from datetime import datetime
+from fnmatch import fnmatch
 from types import SimpleNamespace
 from typing import Any
 
@@ -39,7 +41,15 @@ EXAMPLE_DATA = {
     ),
     "GET /users/table": server_common.import_example_data("admin/users.json"),
 }
-
+USERS_TABLE_SEARCH_FIELDS = {
+    "full_name",
+    "email",
+    "organization",
+    "country",
+    "created",
+    "expire",
+    "comment",
+}
 
 blueprint = Blueprint("accountreqs", __name__, template_folder=TEMPLATE_FOLDER)
 
@@ -349,10 +359,44 @@ def users_table():
     except ValueError:
         return create_handler_response(400, "invalid limit")
 
-    example_data = EXAMPLE_DATA["GET /users/table"][offset : offset + limit]
+    def search_filter(field, search_pattern):
+        def _include_row(row):
+            if field not in row:
+                return False
+            value = row[field]
+
+            if field in ["expire", "created"]:
+                search_date = datetime.strptime(
+                    search_pattern, "%Y-%m-%d"
+                ).date()
+                row_date = datetime.fromtimestamp(value).date()
+                return search_date == row_date
+
+            return search_pattern in value or fnmatch(value, search_pattern)
+
+        return _include_row
+
+    search_filters = [
+        search_filter(field, search_pattern)
+        for field, search_pattern in request.values.items()
+        if field in USERS_TABLE_SEARCH_FIELDS
+    ]
+
+    example_users = EXAMPLE_DATA["GET /users/table"]
+    searched_users = [
+        row
+        for row in example_users
+        if all(search_filter(row) for search_filter in search_filters)
+    ]
+    limited_users = searched_users[offset : offset + limit]
 
     return server_common.render_app_template(
-        template_route, request_info=request_info, data=example_data
+        template_route,
+        request_info=request_info,
+        data={
+            "users": limited_users,
+            "users_search_total": len(searched_users),
+        },
     )
 
 

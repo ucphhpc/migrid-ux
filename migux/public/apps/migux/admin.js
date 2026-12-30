@@ -167,13 +167,13 @@ export class AdminApp extends AppBase {
     const paginationUl = document.querySelector(
       "nav#created_users_table_pagination > ul",
     );
-    const total = namespace.summary_total();
+    const search_total = namespace.search_total();
     const limit = namespace.limit();
     const offset = namespace.offset();
     namespace.interval_start(offset + 1);
-    namespace.interval_end(Math.min(offset + limit, total));
+    namespace.interval_end(Math.min(offset + limit, search_total));
     const curPage = Math.floor(offset / limit);
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(search_total / limit);
 
     // remove old navigation page elements
     const pageItemLis = paginationUl.querySelectorAll(
@@ -250,14 +250,29 @@ export class AdminApp extends AppBase {
       query: {
         offset: namespace.offset(),
         limit: namespace.limit(),
+        full_name: namespace.full_name(),
+        email: namespace.email(),
+        organization: namespace.organization(),
+        country: namespace.country(),
+        created: namespace.created(),
+        expire: namespace.expire(),
+        comment: namespace.comment(),
       },
     };
+
+    // remove empty fields from query
+    for (let key of Object.keys(requestOptions.query)) {
+      if (requestOptions.query[key] === "") {
+        delete requestOptions.query[key];
+      }
+    }
 
     this.request("/admin/users/table", requestOptions, namespace)
       .then(async (resp) => {
         const html = await resp.text();
-        const { rowCount } = namespace.results(html);
+        const { rowCount, userSearchTotal } = namespace.results(html);
         namespace.count(rowCount);
+        namespace.search_total(userSearchTotal);
         if (rowCount === 0) {
           namespace.results_placeholder("Found no created user accounts.");
         } else {
@@ -874,6 +889,7 @@ export const App = AdminApp;
     forms: {
       created_users: {
         count: 0,
+        search_total: 0,
         summary_total: 0,
         // pagination
         interval_start: 0,
@@ -896,12 +912,30 @@ export const App = AdminApp;
             return limit;
           }, observing);
         },
+        // user search filtres
+        full_name: "",
+        email: "",
+        organization: "",
+        country: "",
+        created: "",
+        expire: "",
+        comment: "",
         // table
         results: observedHtml(NO_VALUE, {
           select: "tbody",
-          decodeHtml: (subtreeEl) => ({
-            rowCount: Array.from(subtreeEl.querySelectorAll("tr")).length,
-          }),
+          decodeHtml: (subtreeEl) => {
+            const userSearchTotalInput = subtreeEl.querySelector(
+              "input[name='users_search_total']",
+            );
+            const userSearchTotal = userSearchTotalInput
+              ? parseInt(userSearchTotalInput.value)
+              : 0;
+
+            return {
+              rowCount: Array.from(subtreeEl.querySelectorAll("tr")).length,
+              userSearchTotal,
+            };
+          },
         }),
         results_placeholder: observedHtml(NO_VALUE),
         // tab controls
